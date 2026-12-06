@@ -1,0 +1,66 @@
+import NextAuth from "next-auth";
+import Keycloak from "next-auth/providers/keycloak";
+import { serverEnv } from "@/config/serverEnv";
+import { clientSecretOf, issuerOf, kindOfProvider, providerIdOf, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/keycloak";
+import { linkLogin } from "@/lib/auth/linkLogin";
+import { needsRefresh, refreshAccessToken } from "@/lib/auth/refreshAccessToken";
+
+/**
+ * Authentication with Keycloak (Auth.js / NextAuth v5).
+ *
+ * Renters and hosts are separate Keycloak realms, so there are two providers. Each runs the Authorization Code flow
+ * with PKCE against its realm; the code is exchanged for tokens here, on the server. The tokens live only in the
+ * encrypted, httpOnly session cookie. The browser's session object carries the access token (for API calls) but
+ * never the refresh token or the id token.
+ */
+
+export { issuerOf, providerIdOf } from "@/lib/auth/keycloak";
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
+  session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SECONDS },
+  providers: (["renter", "host"] as const).map((kind) =>
+    Keycloak({
+      id: providerIdOf(kind),
+      name: kind === "renter" ? "Renter" : "Host",
+      clientId: serverEnv.keycloakClientId,
+      clientSecret: clientSecretOf(kind),
+      issuer: issuerOf(kind),
+    }),
+  ),
+  pages: { signIn: "/login" },
+  callbacks: {
+    async jwt({ token, account }) {
+      // First request after the login: keep the tokens and link the login to its account in the backend.
+      if (account) {
+        const kind = kindOfProvider(account.provider);
+        if (account.access_token) {
+          await linkLogin(kind, account.access_token).catch((error) =>
+            console.warn(`Could not link the ${kind} login to its account`, error),
+          );
+        }
+        return {
+          ...token,
+          kind,
+          accessToken: account.access_token,
+          refreshToken: account.refresh_token,
+          idToken: account.id_token,
+          expiresAt: account.expires_at ?? Math.floor(Date.now() / 1000) + 300,
+          error: undefined,
+        };
+      }
+      // Normally the proxy has already refreshed the token before the request got here (src/proxy.ts). This covers
+      // route handlers and server actions, which can save the new cookie themselves.
+      if (!needsRefresh(token)) {
+        return token;
+      }
+      return refreshAccessToken(token);
+    },
+    session({ session, token }) {
+      session.accountKind = token.kind;
+      session.accessToken = token.accessToken;
+      session.error = token.error;
+      return session;
+    },
+  },
+});

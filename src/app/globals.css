@@ -153,6 +153,31 @@
   --elevation-xl: 0 24px 48px -12px rgb(0 0 0 / 0.65);
 }
 
+/*
+ * Host mode. The app has two sides with separate logins, renter and host. Renter mode is Midnight Pink
+ * as is; host mode swaps the pink for the theme's sky blue (#0ea5e9 family), so the person always sees which side
+ * they are logging in to. Set by class="mode-host" on the host portal's layout
+ * (app/host/(portal)/layout.tsx) and on <html> of the Keycloak login theme (keycloak-theme/, a copy of these tokens).
+ */
+.mode-host {
+  --primary: oklch(0.500 0.119 242.7); /* #0369a1 */
+  --primary-foreground: oklch(1.000 0 0); /* #ffffff */
+  --ring: oklch(0.588 0.139 242.0); /* #0284c7 */
+  --brand: oklch(0.685 0.148 237.3); /* #0ea5e9 */
+  --brand-foreground: oklch(0.208 0.040 265.8); /* #0f172a */
+  --primary-soft: oklch(0.977 0.012 236.6); /* #f0f9ff */
+  --primary-soft-foreground: oklch(0.500 0.119 242.7); /* #0369a1 */
+}
+
+.dark .mode-host,
+.dark.mode-host {
+  --primary: oklch(0.746 0.160 232.7); /* #38bdf8 */
+  --primary-foreground: oklch(0.185 0.059 278.9); /* #0e0e2c */
+  --ring: oklch(0.746 0.160 232.7); /* #38bdf8 */
+  --primary-soft: oklch(0.293 0.066 243.2); /* #0c4a6e */
+  --primary-soft-foreground: oklch(0.901 0.058 230.9); /* #bae6fd */
+}
+
 @theme inline {
   /* Font: Onest only. next/font sets --font-onest on <html>. Mono uses the system font (no web font). */
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

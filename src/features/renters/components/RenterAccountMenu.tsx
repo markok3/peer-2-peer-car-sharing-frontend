@@ -1,0 +1,112 @@
+import Link from "next/link";
+import { Menu, UserRound } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { authRoutes } from "@/config/authRoutes";
+import { getCurrentAccount, LogOutMenuItem } from "@/features/auth";
+
+/** The round menu button of the renter site's header. Also the placeholder while the session is read. */
+export function RenterAccountMenuButton(props: React.ComponentProps<typeof Button>) {
+  return (
+    <Button variant="outline" className="rounded-full pr-2 pl-3" aria-label="Open menu" {...props}>
+      <Menu />
+      <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+        <UserRound className="size-4" />
+      </span>
+    </Button>
+  );
+}
+
+/**
+ * Account menu of the renter site. Reads the session, so it must be rendered inside <Suspense> (see SiteHeader).
+ * A guest gets log in and sign up; a renter gets trips and the account; someone logged in to the host portal is
+ * sent back there, because a host login is not a renter account. Login links are plain <a>, not <Link>, so they are
+ * never prefetched: they start the Keycloak login.
+ */
+export async function RenterAccountMenu() {
+  const account = await getCurrentAccount();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <RenterAccountMenuButton />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        {account?.kind === "renter" && (
+          <>
+            <DropdownMenuLabel className="flex flex-col gap-1">
+              <span className="truncate">{account.name}</span>
+              <span className="truncate text-xs font-normal text-muted-foreground">{account.email}</span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/trips">Trips</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/favorites">Favourites</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/inbox">Inbox</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/account/profile">Account</Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/help">Contact support</Link>
+            </DropdownMenuItem>
+            <LogOutMenuItem />
+          </>
+        )}
+        {account?.kind === "host" && (
+          <>
+            <DropdownMenuLabel className="flex flex-col gap-1">
+              <span className="truncate">{account.name}</span>
+              <Badge variant="secondary">Host account</Badge>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href={authRoutes.host.home}>Go to the host portal</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a href={authRoutes.renter.login}>Log in as a renter</a>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <LogOutMenuItem />
+          </>
+        )}
+        {!account && (
+          <>
+            <DropdownMenuItem asChild>
+              <a href={authRoutes.renter.login}>Log in</a>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a href={authRoutes.renter.signup}>Sign up</a>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/list-your-car">Become a host</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a href={authRoutes.host.login}>Host login</a>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/how-it-works">How it works</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/help">Contact support</Link>
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

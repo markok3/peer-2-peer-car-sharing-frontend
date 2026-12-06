@@ -1,14 +1,8 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { Heart, Menu, UserRound } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { RenterAccountMenu, RenterAccountMenuButton } from "@/features/renters";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -20,7 +14,7 @@ type SiteHeaderProps = {
   fluid?: boolean;
 };
 
-/** Top bar: logo, optional centre slot, "Become a host", theme toggle, favourites and the account menu. */
+/** Top bar of the renter site: logo, optional centre slot, "Become a host", theme toggle, favourites and the renter account menu. The host portal has its own layout (app/host). */
 export function SiteHeader({ children, fluid = false }: SiteHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
@@ -42,34 +36,9 @@ export function SiteHeader({ children, fluid = false }: SiteHeaderProps) {
               <Heart />
             </Link>
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="rounded-full pr-2 pl-3" aria-label="Open menu">
-                <Menu />
-                <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-                  <UserRound className="size-4" />
-                </span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem asChild>
-                <Link href="/login">Log in</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/signup">Sign up</Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/list-your-car">Become a host</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/how-it-works">How it works</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/help">Contact support</Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Suspense fallback={<RenterAccountMenuButton disabled />}>
+            <RenterAccountMenu />
+          </Suspense>
         </nav>
       </div>
     </header>
