@@ -1,0 +1,114 @@
+import Link from "next/link";
+import { MapPin, Trophy, Truck, Zap } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { FavoriteButton } from "@/features/favorites";
+import { cn } from "@/lib/utils";
+import type { CarSummary } from "../models/CarSummary";
+import { CarPhoto } from "./CarPhoto";
+import { CarPhotoCarousel } from "./CarPhotoCarousel";
+import { CarPrice } from "./CarPrice";
+import { CarRating } from "./CarRating";
+
+type CarCardProps = {
+  car: CarSummary;
+  /** "result": photo carousel and full details (search page). "compact": one photo (home rows). */
+  variant?: "result" | "compact";
+  priceUnit?: "day" | "month";
+  /** Outlined when its map pin is hovered. */
+  highlighted?: boolean;
+  onHoverChange?: (hovered: boolean) => void;
+  className?: string;
+};
+
+const photoSizes = "(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw";
+
+/** A car in a grid or row: photo, name and year, rating and trips, location, price. */
+export function CarCard({
+  car,
+  variant = "result",
+  priceUnit = "day",
+  highlighted = false,
+  onHoverChange,
+  className,
+}: CarCardProps) {
+  const name = `${car.make} ${car.model} ${car.year}`;
+  const discount = car.originalPricePerDay
+    ? Math.round((1 - car.pricePerDay / car.originalPricePerDay) * 100)
+    : 0;
+
+  return (
+    <article
+      className={cn(
+        "group/card relative flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-shadow duration-150 ease-standard hover:shadow-md",
+        highlighted && "shadow-md ring-2 ring-primary",
+        className,
+      )}
+      onMouseEnter={onHoverChange ? () => onHoverChange(true) : undefined}
+      onMouseLeave={onHoverChange ? () => onHoverChange(false) : undefined}
+    >
+      <div className="relative aspect-[3/2] overflow-hidden bg-muted">
+        {variant === "result" && car.photos.length > 1 ? (
+          <CarPhotoCarousel photos={car.photos} alt={name} sizes={photoSizes} />
+        ) : (
+          <CarPhoto
+            src={car.photos[0]}
+            alt={name}
+            sizes={photoSizes}
+            className="transition-transform duration-300 ease-standard group-hover/card:scale-105"
+          />
+        )}
+        <div className="pointer-events-none absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            {discount > 0 && <Badge variant="overlay">Save {discount}%</Badge>}
+            {car.allStarHost && variant === "compact" && (
+              <Badge variant="overlay">
+                <Trophy className="text-primary" /> All-Star host
+              </Badge>
+            )}
+          </div>
+          <FavoriteButton label={name} className="pointer-events-auto" />
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="text-label font-semibold">
+          {/* Stretched link: the whole card opens the car page; the heart and photo arrows stay clickable above it. */}
+          <Link href={`/cars/${car.id}`} className="after:absolute after:inset-0 after:z-0 focus-visible:outline-none">
+            {name}
+          </Link>
+        </h3>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <CarRating rating={car.rating} trips={car.trips} />
+          {car.allStarHost && variant === "result" && (
+            <Badge variant="primary-soft">
+              <Trophy /> All-Star host
+            </Badge>
+          )}
+        </div>
+        {variant === "result" && (
+          <div className="flex flex-col gap-1 text-body-sm text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="size-4" /> {car.city} · {car.distanceKm.toFixed(1)} km away
+            </span>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {car.deliveryAvailable && (
+                <span className="flex items-center gap-1.5">
+                  <Truck className="size-4" /> Delivery available
+                </span>
+              )}
+              {car.instantBook && (
+                <span className="flex items-center gap-1.5">
+                  <Zap className="size-4 fill-highlight text-highlight" /> Book instantly
+                </span>
+              )}
+            </span>
+          </div>
+        )}
+        {variant === "compact" && <p className="text-body-sm text-muted-foreground">{car.city}</p>}
+        <div className="mt-auto flex justify-end pt-1">
+          <CarPrice car={car} unit={priceUnit} />
+        </div>
+      </div>
+    </article>
+  );
+}
