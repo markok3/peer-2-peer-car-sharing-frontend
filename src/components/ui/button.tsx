@@ -20,6 +20,10 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Midnight Pink: filter chips on the search page. data-active marks a chip whose filter is set
+        chip: "border border-border bg-card text-foreground hover:border-foreground/40 data-[active=true]:border-primary data-[active=true]:bg-primary-soft data-[active=true]:text-primary-soft-foreground",
+        // Midnight Pink: white button floating on photos and maps (favourite heart, map zoom)
+        overlay: "bg-card/95 text-foreground shadow-sm backdrop-blur hover:bg-card",
       },
       size: {
         // Midnight Pink: 40px default, 48px lg for the main mobile CTA (Book now)
@@ -31,6 +35,9 @@ const buttonVariants = cva(
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
         "icon-lg": "size-12",
+        // Midnight Pink: pill shapes for filter chips and the round search button
+        pill: "h-9 rounded-full px-4 has-[>svg]:px-3",
+        "icon-pill": "size-12 rounded-full [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
