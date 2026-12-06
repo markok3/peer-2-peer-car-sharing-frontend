@@ -1,7 +1,8 @@
 # Car sharing frontend: project rules
 
 Next.js (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui + Redux Toolkit.
-The backend is the Spring Modulith app in `../peer-2-peer-car-sharing` (modules `accounts`, `listing`, `booking`).
+The backend is the Spring Modulith app in `../peer-2-peer-car-sharing` (modules `renters`, `hosts`, `listing`, `booking`).
+Login is Keycloak (realms `renters`, `hosts`, `staff`) through Auth.js / NextAuth v5; see "Auth" below.
 Next.js-specific agent notes are in `AGENTS.md`.
 
 > Scope: do not build features (pages, slices, API calls) until Marko asks for them.
@@ -32,54 +33,56 @@ until the feature is built; a route goes live when it gets a `page.tsx`.
 src/
 ├── app/
 │   ├── layout.tsx                 # Fonts, <AppProviders>
-│   ├── page.tsx                   # Home: hero search (where, from, until)
-│   ├── globals.css                # Midnight Pink theme (design system source of truth)
-│   ├── (marketing)/
-│   │   ├── how-it-works/
-│   │   ├── list-your-car/         # "Become a host" landing
-│   │   └── help/
-│   ├── (auth)/
-│   │   ├── login/  signup/  forgot-password/
-│   ├── (guest)/
-│   │   ├── search/                # Results list + map with price pins, filters, sort
-│   │   ├── cars/[carId]/          # Car page: photos, dates, location, price, host, features, reviews, policies
-│   │   ├── checkout/[carId]/      # Trip summary, protection plan, extras, payment, driver verification
-│   │   ├── trips/                 # Upcoming and past trips
-│   │   ├── trips/[tripId]/        # Trip details, check-in/check-out photos, modify, cancel
-│   │   └── favorites/
-│   ├── (account)/
-│   │   ├── inbox/  inbox/[conversationId]/
-│   │   └── account/ profile/ verification/ payment-methods/ notifications/ transactions/
-│   ├── profiles/[userId]/         # Public profile of a host or guest, with reviews
-│   └── host/                      # Host dashboard (own layout with sidebar)
-│       ├── vehicles/              # My cars
-│       ├── vehicles/new/          # Multi-step listing flow: car details, photos, pricing, availability
-│       ├── vehicles/[carId]/      # Manage a car: details, photos, pricing, availability, delivery
-│       ├── trips/  trips/[tripId]/
-│       ├── calendar/
-│       ├── earnings/
-│       ├── performance/
-│       └── reviews/
+│   ├── globals.css                # Midnight Pink theme (design system source of truth), .mode-host colours
+│   ├── api/auth/[...nextauth]/    # Auth.js routes (Keycloak callbacks)
+│   ├── (renter)/                  # RENTER SIDE: the public site and the renter's own pages (SiteHeader)
+│   │   ├── page.tsx               # Home: hero search (where, from, until)
+│   │   ├── (marketing)/           # how-it-works/, list-your-car/ ("Become a host" landing), help/
+│   │   ├── (auth)/                # login/ and signup/ are route handlers that start the Keycloak login; forgot-password/
+│   │   ├── (guest)/
+│   │   │   ├── search/            # Results list + map with price pins, filters, sort
+│   │   │   ├── cars/[carId]/      # Car page: photos, dates, location, price, host, features, reviews, policies
+│   │   │   ├── checkout/[carId]/  # Trip summary, protection plan, extras, payment, driver verification (renter login)
+│   │   │   ├── trips/  trips/[tripId]/   # Upcoming and past trips (renter login)
+│   │   │   └── favorites/
+│   │   ├── (account)/             # inbox/, account/ profile/ verification/ payment-methods/ ... (renter login)
+│   │   └── profiles/[userId]/     # Public profile of a host or guest, with reviews
+│   └── host/                      # HOST PORTAL: separate login, own layout, host colours
+│       ├── (auth)/                # login/ and signup/ route handlers (hosts realm)
+│       └── (portal)/              # layout.tsx: sidebar (HostSidebar), class mode-host; every page needs a host login
+│           ├── page.tsx           # Dashboard
+│           ├── vehicles/  vehicles/new/  vehicles/[carId]/
+│           ├── trips/  trips/[tripId]/
+│           └── calendar/  earnings/  performance/  reviews/
+├── auth.ts                        # NextAuth config: one Keycloak provider per realm, jwt/session callbacks
+├── proxy.ts                       # Runs before every page: refreshes the token, guards /host/** and renter pages
 ├── features/                      # One folder per domain, each with components/ hooks/ store/ api/ models/
-│   ├── accounts/                  # Auth, profile, driver verification   (backend: accounts)
+│   ├── auth/                      # Login plumbing shared by both sides: startLogin, logOut, getCurrentAccount
+│   ├── renters/                   # Renter side: account menu, RenterAccount   (backend: renters)
+│   ├── hosts/                     # Host portal: sidebar, account menu, HostAccount, host promo (backend: hosts)
 │   ├── listing/                   # Cars, photos, pricing, availability    (backend: listing)
 │   ├── search/                    # Search bar, filters, results, map
 │   ├── booking/                   # Checkout, trips, check-in/out          (backend: booking)
 │   ├── messaging/                 # Inbox and trip conversations
 │   ├── reviews/                   # Ratings and reviews of cars, hosts, guests
 │   ├── favorites/                 # Saved cars
-│   ├── payments/                  # Payment methods, transactions, payouts
-│   └── hosting/                   # Host dashboard: earnings, performance, calendar
+│   └── payments/                  # Payment methods, transactions, payouts
 ├── components/
 │   ├── ui/                        # shadcn/ui components, restyled for Midnight Pink
-│   ├── layout/                    # Header, footer, host sidebar (placeholder)
+│   ├── layout/                    # SiteHeader (renter side), SiteFooter, BrandLogo, ThemeToggle
 │   └── providers/                 # AppProviders, StoreProvider, ThemeProvider
+├── config/                        # env.ts, serverEnv.ts (server-only Keycloak settings), authRoutes.ts, site.ts
+├── lib/
+│   ├── api/httpClient.ts          # fetch wrapper: base URL, Bearer token, ApiError
+│   └── auth/                      # keycloak.ts (realms), refreshAccessToken.ts, sessionCookie.ts, linkLogin.ts
+├── models/                        # Shared types (ApiError)
 ├── store/                         # makeStore, rootReducer, typed hooks
-├── hooks/                         # Generic hooks (use-mobile from shadcn)
-└── lib/                           # utils.ts (cn)
+├── types/next-auth.d.ts           # Session and JWT fields
+└── hooks/                         # Generic hooks (use-mobile from shadcn)
+
+keycloak-theme/                    # Separate Vite project: the Keycloak login theme (see "Auth")
 ```
 
-When a feature needs them, add: `src/lib/api/` (the shared HTTP client), `src/models/` (shared types such as `ApiError`, `Page`), `src/config/` (env access).
 
 ## Rules
 
@@ -92,3 +95,27 @@ When a feature needs them, add: `src/lib/api/` (the shared HTTP client), `src/mo
 - **Naming.** Components `PascalCase.tsx`; hooks `useCamelCase.ts`; slices `<feature>Slice.ts`; thunks `<feature>Thunks.ts`; selectors `<feature>Selectors.ts`; services `<feature>Api.ts`; types `PascalCase.ts`, one per file, named like the backend record.
 - **Styling.** Tailwind utilities with the design system's semantic colours (`bg-primary`, `text-muted-foreground`, `bg-success-soft`...). No hex values in components. Rules in `design-system/README.md`.
 - **shadcn/ui.** Components live in `src/components/ui` and are already restyled for the design system (sizes, radius, shadows, extra `Badge`/`Alert`/`Button` variants; changes are marked `Midnight Pink`). Add more with `npx shadcn@latest add <name>`, then align them the same way.
+
+## Auth
+
+- **Two sides, two logins.** Renters and hosts are separate Keycloak realms with separate accounts (backend modules
+  `renters` and `hosts`), and separate areas of this app: `app/(renter)` and `app/host`. One browser session is
+  exactly one kind (`session.accountKind`). Never mix renter and host UI in one page.
+- **No login form in the app.** `/login`, `/signup` (renter, or `?as=host`) and `/host/login`, `/host/signup` are
+  route handlers that call `startLogin`, which redirects to Keycloak (code flow + PKCE). Link to them with a plain
+  `<a>`, not `<Link>`, so they are never prefetched.
+- **The login page is `keycloak-theme/`** (Keycloakify, Vite, shadcn): the renter/host double slider. Switching side
+  there goes back to `/login?as=...` (another realm needs a new login request). Keep its `src/index.css` tokens in sync
+  with `src/app/globals.css`; it has its own `package.json`, lint and build, and is excluded from this app's.
+- **Tokens stay on the server.** Access, refresh and id tokens live only in the encrypted httpOnly session cookie.
+  Server code reads the session with `getCurrentAccount()` (inside `<Suspense>`, Cache Components) or `auth()`, and
+  calls the API with `httpClient(path, { accessToken })`.
+- **Refresh:** `proxy.ts` refreshes the access token before it expires and writes the new cookie to the response and
+  to the request, so the page renders with it. Refresh tokens are single-use, so parallel requests share one refresh
+  (`lib/auth/refreshAccessToken.ts`). A failed refresh clears the session.
+- **Route guard:** `proxy.ts` sends `/host/**` without a host login to `/host/login`, and trips, checkout, account and
+  inbox without a renter login to `/login`. This only picks the right login; the backend enforces roles and the
+  aggregates enforce business rules.
+- **Colours:** the host side uses `.mode-host` (sky blue primary) on the portal layout and the login theme.
+- Env: `AUTH_SECRET`, `AUTH_URL`, `KEYCLOAK_URL`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_RENTERS_CLIENT_SECRET`,
+  `KEYCLOAK_HOSTS_CLIENT_SECRET` (see `.env.example`).
