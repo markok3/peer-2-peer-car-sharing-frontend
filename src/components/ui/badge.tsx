@@ -29,6 +29,8 @@ const badgeVariants = cva(
         "info-soft": "bg-info-soft text-info-soft-foreground",
         "destructive-soft": "bg-destructive-soft text-destructive-soft-foreground",
         "neutral-soft": "bg-neutral-soft text-neutral-soft-foreground",
+        // Midnight Pink: readable badge on top of car photos ("Save 15%", "All-Star host")
+        overlay: "bg-card/95 text-foreground shadow-sm backdrop-blur",
       },
     },
     defaultVariants: {

@@ -28,6 +28,10 @@ type CarouselContextProps = {
   scrollNext: () => void
   canScrollPrev: boolean
   canScrollNext: boolean
+  // Midnight Pink: slide position for CarouselDots
+  selectedIndex: number
+  snapCount: number
+  scrollTo: (index: number) => void
 } & CarouselProps
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null)
@@ -60,12 +64,23 @@ function Carousel({
   )
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
   const [canScrollNext, setCanScrollNext] = React.useState(false)
+  const [selectedIndex, setSelectedIndex] = React.useState(0)
+  const [snapCount, setSnapCount] = React.useState(0)
 
   const onSelect = React.useCallback((api: CarouselApi) => {
     if (!api) return
     setCanScrollPrev(api.canScrollPrev())
     setCanScrollNext(api.canScrollNext())
+    setSelectedIndex(api.selectedScrollSnap())
+    setSnapCount(api.scrollSnapList().length)
   }, [])
+
+  const scrollTo = React.useCallback(
+    (index: number) => {
+      api?.scrollTo(index)
+    },
+    [api]
+  )
 
   const scrollPrev = React.useCallback(() => {
     api?.scrollPrev()
@@ -101,6 +116,7 @@ function Carousel({
 
     return () => {
       api?.off("select", onSelect)
+      api?.off("reInit", onSelect)
     }
   }, [api, onSelect])
 
@@ -116,6 +132,9 @@ function Carousel({
         scrollNext,
         canScrollPrev,
         canScrollNext,
+        selectedIndex,
+        snapCount,
+        scrollTo,
       }}
     >
       <div
@@ -231,8 +250,40 @@ function CarouselNext({
   )
 }
 
+// Midnight Pink: dot indicators, used on car photo carousels
+function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
+  const { selectedIndex, snapCount, scrollTo } = useCarousel()
+  if (snapCount < 2) return null
+
+  return (
+    <div
+      data-slot="carousel-dots"
+      className={cn("flex items-center justify-center gap-1.5", className)}
+      {...props}
+    >
+      {Array.from({ length: snapCount }, (_, index) => (
+        <button
+          key={index}
+          type="button"
+          aria-label={`Go to slide ${index + 1}`}
+          aria-current={index === selectedIndex}
+          onClick={(event) => {
+            event.preventDefault()
+            scrollTo(index)
+          }}
+          className={cn(
+            "size-1.5 cursor-pointer rounded-full bg-card/60 transition-all duration-150",
+            index === selectedIndex && "w-3 bg-card"
+          )}
+        />
+      ))}
+    </div>
+  )
+}
+
 export {
   type CarouselApi,
+  CarouselDots,
   Carousel,
   CarouselContent,
   CarouselItem,
