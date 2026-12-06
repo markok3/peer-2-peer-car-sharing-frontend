@@ -57,7 +57,8 @@ const eslintConfig = defineConfig([
     },
   },
 
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  // keycloak-theme/ is a separate Vite project (the Keycloak login theme) with its own tooling.
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "keycloak-theme/**"]),
 ]);
 
 export default eslintConfig;
