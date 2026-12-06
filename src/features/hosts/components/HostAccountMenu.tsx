@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { ChevronsUpDown, KeyRound, LifeBuoy, UserRound } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { authRoutes } from "@/config/authRoutes";
+import { getCurrentAccount, LogOutMenuItem } from "@/features/auth";
+
+/** Sidebar footer button of the host portal. Also the placeholder while the session is read. */
+export function HostAccountMenuButton({ name, email }: { name?: string; email?: string }) {
+  return (
+    <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
+      <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+        <UserRound className="size-4" />
+      </span>
+      <span className="grid flex-1 text-left text-sm leading-tight">
+        <span className="truncate font-medium">{name ?? "Host"}</span>
+        <span className="truncate text-xs text-sidebar-foreground/70">{email ?? ""}</span>
+      </span>
+      <ChevronsUpDown className="ml-auto size-4" />
+    </SidebarMenuButton>
+  );
+}
+
+/**
+ * Account menu in the host portal's sidebar footer. Reads the session, so it renders inside <Suspense>.
+ * The proxy already guarantees a host login on every portal page.
+ */
+export async function HostAccountMenu() {
+  const account = await getCurrentAccount();
+
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <HostAccountMenuButton name={account?.name} email={account?.email} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Host account</DropdownMenuLabel>
+            <DropdownMenuItem asChild>
+              <Link href="/help">
+                <LifeBuoy />
+                Host support
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={authRoutes.renter.home}>
+                <KeyRound />
+                Rent a car instead
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <LogOutMenuItem />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}

@@ -1,0 +1,9 @@
+// Public API of the auth feature: Keycloak login for both sides of the app (renter site and host portal).
+// The NextAuth config is src/auth.ts, the route guard and token refresh src/proxy.ts, and the login page itself is
+// the Keycloak theme in keycloak-theme/.
+export { logOut } from "./actions/authActions";
+export { LogOutMenuItem } from "./components/LogOutMenuItem";
+export type { AccountKind } from "./models/AccountKind";
+export type { CurrentAccount } from "./models/CurrentAccount";
+export { startLogin } from "./server/startLogin";
+export { getCurrentAccount } from "./session/currentAccount";

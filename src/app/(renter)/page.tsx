@@ -1,6 +1,6 @@
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { HostPromoBanner } from "@/features/hosting";
+import { HostPromoBanner } from "@/features/hosts";
 import { BrowseDirectory, HeaderSearch, HeroSearch, HomeCollections, SearchBar } from "@/features/search";
 
 export default function HomePage() {
