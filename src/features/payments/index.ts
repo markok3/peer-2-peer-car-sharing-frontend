@@ -1,0 +1,7 @@
+// Public API of the payments feature: saved cards, payment history and host payouts (backend module `payments`,
+// planned in docs/payments/payments-v1-plan.md). The payment provider is hidden in provider/.
+export { HostPayoutsCard } from "./components/HostPayoutsCard";
+export { PaymentMethodsCard } from "./components/PaymentMethodsCard";
+export { TripPaymentsCard } from "./components/TripPaymentsCard";
+export type { PaymentMethod } from "./models/PaymentMethod";
+export { paymentsReducer } from "./store/paymentsSlice";

@@ -1,16 +1,22 @@
 import { createSlice, isFulfilled, isPending, isRejected } from "@reduxjs/toolkit";
 import type { ApiError } from "@/models/ApiError";
 import type { RenterAccount } from "../models/RenterAccount";
-import { beginLicenseCheck, fetchRenterAccount } from "./rentersThunks";
+import { beginLicenseCheck, closeRenterAccount, fetchRenterAccount, saveRenterEmailPreferences } from "./rentersThunks";
 
 export type RentersState = {
   account: RenterAccount | null;
   /** Loading the account (the first time) or opening a license check. */
   busy: boolean;
   error: ApiError | null;
+  /** Saving a setting (email preferences, closing the account). */
+  saving: boolean;
+  /** Why the last setting could not be saved. */
+  saveError: ApiError | null;
 };
 
-const initialState: RentersState = { account: null, busy: false, error: null };
+const initialState: RentersState = { account: null, busy: false, error: null, saving: false, saveError: null };
+
+const settingThunks = [saveRenterEmailPreferences, closeRenterAccount] as const;
 
 export const rentersSlice = createSlice({
   name: "renters",
@@ -41,6 +47,22 @@ export const rentersSlice = createSlice({
       })
       .addMatcher(isFulfilled(fetchRenterAccount), (state) => {
         state.error = null;
+      })
+      .addMatcher(isPending(...settingThunks), (state) => {
+        state.saving = true;
+        state.saveError = null;
+      })
+      .addMatcher(isFulfilled(...settingThunks), (state, action) => {
+        state.saving = false;
+        state.account = action.payload;
+      })
+      .addMatcher(isRejected(...settingThunks), (state, action) => {
+        state.saving = false;
+        state.saveError = action.payload ?? {
+          status: 0,
+          error: "Error",
+          message: action.error.message ?? "Something went wrong.",
+        };
       });
   },
 });

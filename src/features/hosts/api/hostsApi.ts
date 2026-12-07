@@ -1,6 +1,7 @@
 "use server";
 
 import { callApi } from "@/lib/api/serverApi";
+import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { HostAccount } from "../models/HostAccount";
 import type { ChangePayoutAccountRequest } from "../models/HostRequests";
 
@@ -33,4 +34,14 @@ export async function acceptAgreement(version: string) {
 
 export async function activateHostAccount() {
   return callApi<HostAccount>("/v1/hosts/me/activation", { method: "POST" });
+}
+
+/** Which optional emails the host gets (account and security emails are always sent). */
+export async function changeEmailPreferences(preferences: EmailPreferences) {
+  return callApi<HostAccount>("/v1/hosts/me/email-preferences", { method: "PUT", body: preferences });
+}
+
+/** Closes the host account: their cars are delisted. */
+export async function closeMyHostAccount() {
+  return callApi<HostAccount>("/v1/hosts/me/closure", { method: "POST" });
 }

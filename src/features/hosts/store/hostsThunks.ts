@@ -1,6 +1,7 @@
 import { unwrap } from "@/lib/api/apiResult";
 import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
+import type { EmailPreferences } from "@/models/EmailPreferences";
 import * as hostsApi from "../api/hostsApi";
 import type { ChangePayoutAccountRequest } from "../models/HostRequests";
 
@@ -34,6 +35,12 @@ export const acceptHostAgreement = accountThunk<string>("hosts/acceptAgreement",
 );
 
 export const activateHost = accountThunk<void>("hosts/activate", () => hostsApi.activateHostAccount());
+
+export const saveHostEmailPreferences = accountThunk<EmailPreferences>("hosts/saveEmailPreferences", (preferences) =>
+  hostsApi.changeEmailPreferences(preferences),
+);
+
+export const closeHostAccount = accountThunk<void>("hosts/closeAccount", () => hostsApi.closeMyHostAccount());
 
 /** Sends the SMS code; nothing to store, so it resolves with nothing. */
 export const sendPhoneCode = createAppAsyncThunk(
