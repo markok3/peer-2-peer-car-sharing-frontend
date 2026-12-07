@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -7,6 +8,7 @@ import {
   Car,
   ChartLine,
   LayoutDashboard,
+  LifeBuoy,
   MapPinned,
   MessagesSquare,
   Settings,
@@ -32,11 +34,17 @@ const NAV = [
   { href: "/host/earnings", label: "Earnings", icon: Wallet },
   { href: "/host/performance", label: "Performance", icon: ChartLine },
   { href: "/host/reviews", label: "Reviews", icon: Star },
+  { href: "/host/support", label: "Support", icon: LifeBuoy },
   { href: "/host/settings", label: "Settings", icon: Settings },
 ] as const;
 
+type HostSidebarNavProps = {
+  /** Slot on the Support item: the page puts the support feature's unread badge here. */
+  supportBadge?: ReactNode;
+};
+
 /** Main navigation of the host portal. Client component to highlight the current page and count unread messages. */
-export function HostSidebarNav() {
+export function HostSidebarNav({ supportBadge }: HostSidebarNavProps) {
   const pathname = usePathname();
   const unreadMessages = useUnreadMessages();
   return (
@@ -60,6 +68,7 @@ export function HostSidebarNav() {
                   {unreadMessages > 99 ? "99+" : unreadMessages}
                 </SidebarMenuBadge>
               )}
+              {href === "/host/support" && supportBadge}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>

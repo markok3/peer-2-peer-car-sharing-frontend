@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, Camera, KeyRound, MapPin, Plane, Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -33,6 +34,8 @@ type TripViewProps = {
   side: "renter" | "host";
   /** Host: open the cancel dialog right away (from the calendar, to free these days). */
   openCancel?: boolean;
+  /** Slot next to "Message": the page puts the support feature's "Get help" for this trip here. */
+  getHelp?: ReactNode;
 };
 
 const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
@@ -45,7 +48,7 @@ const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
  * trip the renter may ask to return early and the host answers (`EarlyReturnCard`). On phones
  * the action sits in a bar at the bottom of the screen.
  */
-export function TripView({ bookingId, side, openCancel = false }: TripViewProps) {
+export function TripView({ bookingId, side, openCancel = false, getHelp }: TripViewProps) {
   const view = useTrip(bookingId);
   const { trip } = view;
   const inspections = useTripInspections(bookingId, trip?.status);
@@ -200,11 +203,14 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
             {formatTripDate(trip.startDate)} to {formatTripDate(trip.endDate)}
             {trip.city ? ` · ${trip.city}` : ""}
           </p>
-          <MessageCounterpartButton
-            side={side}
-            counterpartId={side === "renter" ? trip.hostId : trip.renterId}
-            className="w-fit"
-          />
+          <div className="flex flex-wrap gap-2">
+            <MessageCounterpartButton
+              side={side}
+              counterpartId={side === "renter" ? trip.hostId : trip.renterId}
+              className="w-fit"
+            />
+            {getHelp}
+          </div>
         </div>
       </div>
 
