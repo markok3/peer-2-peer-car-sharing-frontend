@@ -1,7 +1,7 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { formatMoney, formatShortDate } from "@/lib/format";
 import type { RootState } from "@/store/store";
-import type { Money } from "../models/HostBalance";
+import type { Money, PayoutPause } from "../models/HostBalance";
 import type { HostBalanceTile, HostEarning, HostEarningView } from "../models/HostEarning";
 import type { Payout, PayoutView } from "../models/Payout";
 
@@ -34,9 +34,20 @@ export const selectOwed = createSelector([selectBalance], (balance) =>
   balance && balance.owed.amount > 0 ? money(balance.owed) : null,
 );
 
-export const selectBalanceFrozen = createSelector([selectBalance], (balance) => balance?.frozen ?? false);
+/** Why payouts are paused (by staff, or while a renter's bank disputes a trip), or null. */
+export const selectPayoutPause = createSelector([selectBalance], (balance): PayoutPause | null =>
+  balance?.frozen
+    ? {
+        reason: balance.frozenReason ?? "We are looking into a trip",
+        held: balance.underDispute.amount > 0 ? money(balance.underDispute) : null,
+      }
+    : null,
+);
 
 function statusLabel(earning: HostEarning): string {
+  if (earning.underDispute) {
+    return "Disputed";
+  }
   switch (earning.status) {
     case "PENDING_TRIP":
       return "Trip not ended";
