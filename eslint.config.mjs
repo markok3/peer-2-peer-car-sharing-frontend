@@ -16,8 +16,9 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ["@/features/*/*"],
-              message: "Import a feature through its public API (\"@/features/<name>\"), not its internals.",
+              group: ["@/features/*/*", "!@/features/*/server"],
+              message:
+                "Import a feature through its public API (\"@/features/<name>\", or \"@/features/<name>/server\" for server-only parts), not its internals.",
             },
           ],
         },
@@ -35,8 +36,9 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ["@/features/*/*"],
-              message: "Import a feature through its public API (\"@/features/<name>\"), not its internals.",
+              group: ["@/features/*/*", "!@/features/*/server"],
+              message:
+                "Import a feature through its public API (\"@/features/<name>\", or \"@/features/<name>/server\" for server-only parts), not its internals.",
             },
             {
               group: ["@/lib/api/*", "**/api/*", "axios"],
