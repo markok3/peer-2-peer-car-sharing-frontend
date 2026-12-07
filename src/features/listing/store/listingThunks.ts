@@ -91,7 +91,7 @@ export const loadCarDetails = createAppAsyncThunk(
   },
   {
     condition: (listingId, { getState }) => {
-      const status = getState().listing.details[listingId]?.status;
+      const status = getState().listing.details?.[listingId]?.status;
       return status === undefined || status === "failed";
     },
   },
