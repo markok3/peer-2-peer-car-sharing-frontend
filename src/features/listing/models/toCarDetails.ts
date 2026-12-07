@@ -43,6 +43,9 @@ export function toCarDetails(listing: PublicListing): CarDetails {
     year: car?.year ?? 0,
     bodyType: specs ? bodyTypeLabels[specs.bodyType] : null,
     city,
+    area: location
+      ? { latitude: location.latitude, longitude: location.longitude, radiusMeters: location.radiusMeters ?? 600 }
+      : null,
     photos: photos(listing),
     specs: [
       ...(specs

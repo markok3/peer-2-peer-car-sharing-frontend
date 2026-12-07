@@ -20,6 +20,9 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import { LocationPinPicker } from "@/components/location/LocationPinPicker";
+import { PlaceAutocomplete } from "@/components/location/PlaceAutocomplete";
 import { WizardActions } from "@/components/wizard/WizardActions";
 import { WizardStepHeader } from "@/components/wizard/WizardStepHeader";
 import { useCarStep } from "../hooks/useCarStep";
@@ -42,7 +45,10 @@ export function CarStep({ eyebrow, onBack, onContinue }: ListingStepProps) {
 
       <FieldSet>
         <FieldLegend>Where is your car?</FieldLegend>
-        <FieldDescription>Guests pick the car up here. We only show the area until a trip is booked.</FieldDescription>
+        <FieldDescription>
+          Guests pick the car up here. We only show the area until a trip is booked; then they get the address, the
+          pin and your instructions.
+        </FieldDescription>
         <FieldGroup className="grid gap-6 sm:grid-cols-[2fr_1fr]">
           <Controller
             name="address"
@@ -50,7 +56,19 @@ export function CarStep({ eyebrow, onBack, onContinue }: ListingStepProps) {
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor="car-address">Street address</FieldLabel>
-                <Input {...field} id="car-address" autoComplete="street-address" aria-invalid={fieldState.invalid} />
+                <PlaceAutocomplete
+                  id="car-address"
+                  name={field.name}
+                  ref={field.ref}
+                  value={field.value ?? ""}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  onPlaceSelect={step.choosePlace}
+                  kind="address"
+                  bias={step.bias}
+                  placeholder={step.hasMap ? "Start typing and choose your street" : undefined}
+                  aria-invalid={fieldState.invalid}
+                />
                 <FieldError errors={[fieldState.error]} />
               </Field>
             )}
@@ -67,17 +85,44 @@ export function CarStep({ eyebrow, onBack, onContinue }: ListingStepProps) {
             )}
           />
         </FieldGroup>
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <Button type="button" variant="outline" size="sm" onClick={() => step.locate()} disabled={step.locating}>
-            {step.locating ? <Spinner /> : <MapPin />}
-            Check address
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={step.useMyLocation} disabled={step.locating}>
-            <LocateFixed />
-            Use my location
-          </Button>
-          {step.locationMessage && <span className="text-muted-foreground">{step.locationMessage}</span>}
-        </div>
+        {step.pin && step.hasMap ? (
+          <Field>
+            <FieldTitle>Is the pin in the right spot?</FieldTitle>
+            <FieldDescription>Drag the map so the pin marks where the car is parked.</FieldDescription>
+            <LocationPinPicker value={step.pin} onChange={step.movePin} anchor={step.pinAnchor} label="Your car's pick-up spot" />
+          </Field>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <Button type="button" variant="outline" size="sm" onClick={() => step.locate()} disabled={step.locating}>
+              {step.locating ? <Spinner /> : <MapPin />}
+              {step.hasMap ? "Find on the map" : "Check address"}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={step.useMyLocation} disabled={step.locating}>
+              <LocateFixed />
+              Use my location
+            </Button>
+          </div>
+        )}
+        {step.locationMessage && <p className="text-body-sm text-muted-foreground">{step.locationMessage}</p>}
+        <Controller
+          name="pickupInstructions"
+          control={control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="car-pickup-instructions">Pick-up instructions, optional</FieldLabel>
+              <Textarea
+                {...field}
+                id="car-pickup-instructions"
+                rows={3}
+                maxLength={500}
+                placeholder="For example: underground garage, level -1, space 14. The entrance is on the side street."
+                aria-invalid={fieldState.invalid}
+              />
+              <FieldDescription>How guests find the car once they are there. Only booked guests see this.</FieldDescription>
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
       </FieldSet>
 
       <FieldSet>

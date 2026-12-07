@@ -23,6 +23,7 @@ import { CarThumbnail } from "./CarThumbnail";
 import { ConfirmActionButton } from "./ConfirmActionButton";
 import { EarlyReturnCard } from "./EarlyReturnCard";
 import { RequestActions } from "./RequestActions";
+import { TripPickupSpot } from "./TripPickupSpot";
 import { TripStatusAlert } from "./TripStatusAlert";
 
 type TripViewProps = {
@@ -236,13 +237,23 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
           </div>
           <div className="flex gap-3">
             <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div>
-              <p className="font-medium">Pick-up and return</p>
-              <p className="text-muted-foreground">
-                {trip.pickupAddress
-                  ? `${trip.pickupAddress}${trip.city ? `, ${trip.city}` : ""}`
-                  : `${trip.city ?? "The host's city"}. The address shows once the trip is confirmed.`}
-              </p>
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              <div>
+                <p className="font-medium">Pick-up and return</p>
+                <p className="text-muted-foreground">
+                  {trip.pickupAddress
+                    ? `${trip.pickupAddress}${trip.city ? `, ${trip.city}` : ""}`
+                    : trip.pickupSpot
+                      ? `${trip.city ?? "The host's city"}, at the pin below.`
+                      : `${trip.city ?? "The host's city"}. The address shows once the trip is confirmed.`}
+                </p>
+              </div>
+              {trip.pickupSpot && (
+                <TripPickupSpot
+                  spot={trip.pickupSpot}
+                  label={`Pick-up spot${trip.pickupAddress ? `: ${trip.pickupAddress}` : ""}`}
+                />
+              )}
             </div>
           </div>
           {side === "host" && <TripPerson role="Renter" name={trip.renterFirstName ?? "Renter"} photoUrl={null} />}

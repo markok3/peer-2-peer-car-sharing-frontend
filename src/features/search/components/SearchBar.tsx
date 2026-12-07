@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { PlaceAutocomplete } from "@/components/location/PlaceAutocomplete";
 import { cn } from "@/lib/utils";
 import { useSearchForm } from "../hooks/useSearchForm";
 import { SearchDateTimeField } from "./SearchDateTimeField";
@@ -41,13 +42,16 @@ export function SearchBar({ variant = "hero", defaultLocation, className }: Sear
         {!compact && <span className="text-caption text-muted-foreground">Where</span>}
         <span className="flex items-center gap-1.5">
           <MapPin className={cn("size-4 shrink-0", compact ? "text-primary" : "text-muted-foreground")} />
-          <input
+          <PlaceAutocomplete
             value={form.location}
-            onChange={(event) => form.setLocation(event.target.value)}
+            onValueChange={form.setLocation}
+            onPlaceSelect={form.choosePlace}
+            bias={form.bias}
+            aria-label="Where"
             placeholder="City, airport, address or hotel"
             className={cn(
-              "w-full min-w-0 bg-transparent outline-none placeholder:text-muted-foreground",
-              compact ? "text-body-sm" : "text-body",
+              "h-auto w-full min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent",
+              compact ? "text-body-sm md:text-body-sm" : "text-body md:text-body",
             )}
           />
         </span>

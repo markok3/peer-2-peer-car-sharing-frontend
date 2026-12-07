@@ -9,6 +9,7 @@ import {
   DoorOpen,
   Fuel,
   IdCard,
+  MapPin,
   PawPrint,
   RotateCw,
   Settings2,
@@ -27,6 +28,8 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { PersonAvatar } from "@/components/avatar/PersonAvatar";
+import { ApproximateAreaMap } from "@/components/location/ApproximateAreaMap";
+import { mapConfig } from "@/config/map";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
@@ -161,6 +164,7 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
           )}
           <CarReviewsSection listingId={carId} />
           {car.rules.length > 0 && <CarRules rules={car.rules} />}
+          {car.area && <CarArea area={car.area} city={car.city} />}
           <KnownDamageSection listingId={carId} />
         </div>
       </div>
@@ -229,6 +233,32 @@ const ruleIcons: Record<CarRuleKind, { allowed: LucideIcon; notAllowed: LucideIc
   smoking: { allowed: Cigarette, notAllowed: Ban },
   pets: { allowed: PawPrint, notAllowed: Ban },
 };
+
+/**
+ * Where the car is picked up, as Airbnb shows a home before booking: an area on the map, never the exact spot. The
+ * address, pin and the host's instructions come with a confirmed trip.
+ */
+function CarArea({ area, city }: { area: NonNullable<CarDetailsModel["area"]>; city: string }) {
+  return (
+    <CarSection title="Where you'll pick it up">
+      {mapConfig.apiKey && (
+        <ApproximateAreaMap
+          center={area}
+          radiusMeters={area.radiusMeters}
+          label={city ? `Approximate pick-up area in ${city}` : "Approximate pick-up area"}
+        />
+      )}
+      <p className="flex gap-2 text-body-sm text-muted-foreground">
+        <MapPin className="mt-0.5 size-4 shrink-0" />
+        <span>
+          {city ? `In ${city}, within the circle. ` : "Within the circle. "}
+          You get the exact address, the pin and the host&apos;s directions once your trip is confirmed. Pick-up and
+          return are at the same spot.
+        </span>
+      </p>
+    </CarSection>
+  );
+}
 
 /** Turo's "Rules of the road": the host's terms for drivers, smoking and pets. */
 function CarRules({ rules }: { rules: CarDetailsModel["rules"] }) {
