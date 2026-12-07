@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, CarFront, KeyRound, ShieldCheck } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { prepareFlow, type ApplyFlow } from "../flow";
+import { useShowKcContext } from "../FlowContext";
 import type { KcContext } from "../KcContext";
 import { switchSideUrl, type Side } from "../side";
 
@@ -55,32 +57,60 @@ const MESSAGE_VARIANT = { success: "success", warning: "warning", error: "error"
 /**
  * Login and sign-up layout, after the "Diprella Login" double slider by SELECTO (dribbble.com/shots/5311359).
  * The form sits on one half and a coloured panel on the other. The panel invites the other side of the
- * marketplace: clicking it slides the panel across, then loads the other realm's page, which opens with the
- * panel already on the other side. Renters have the form on the left, hosts on the right.
+ * marketplace: clicking it slides the panel across while the other realm's page is prepared in the background
+ * (flow.ts), then that page takes over in place, with the panel on the other side. No reload. Renters have the
+ * form on the left, hosts on the right. Log in / Sign up switch the same way.
  * On small screens the panel is hidden and a Renter/Host toggle sits above the form.
  */
 export function AuthShell({ kcContext, side, mode, title, description, loginUrl, registerUrl, children }: AuthShellProps) {
+  const show = useShowKcContext();
   const [switching, setSwitching] = useState(false);
+  const [pendingMode, setPendingMode] = useState<AuthMode>();
   const formOnRight = side === "host";
   const invite = side === "staff" ? null : INVITE[side];
   const message = kcContext.message;
   // Field errors are shown under their fields; the summary only repeats them.
   const showMessage = message && !(message.type === "error" && kcContext.messagesPerField.existsError("username", "password", "email", "firstName", "lastName", "password-confirm"));
 
-  function switchSide(to: "renter" | "host") {
-    if (to === side || switching) {
+  // A new page (another realm, or Log in / Sign up) ends any switch in progress.
+  useEffect(() => {
+    setSwitching(false);
+    setPendingMode(undefined);
+  }, [kcContext]);
+
+  function prepare(to: "renter" | "host", nextMode: AuthMode): Promise<ApplyFlow> {
+    if (!show) {
+      return Promise.resolve(() => window.location.assign(switchSideUrl(kcContext, to, nextMode)));
+    }
+    return prepareFlow(kcContext, to, nextMode, show);
+  }
+
+  async function switchSide(to: "renter" | "host") {
+    if (to === side || side === "staff" || switching || pendingMode) {
       return;
     }
     setSwitching(true);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => window.location.assign(switchSideUrl(kcContext, to, mode)), reduceMotion ? 0 : SLIDE_MS);
+    const slide = new Promise((resolve) => window.setTimeout(resolve, reduceMotion ? 0 : SLIDE_MS));
+    const [apply] = await Promise.all([prepare(to, mode), slide]);
+    apply();
   }
 
-  function switchMode(next: string) {
-    const url = next === "register" ? registerUrl : loginUrl;
-    if (next !== mode && url) {
-      window.location.assign(url);
+  async function switchMode(next: string) {
+    const nextMode = next as AuthMode;
+    if (nextMode === mode || switching || pendingMode) {
+      return;
     }
+    if (side === "staff") {
+      const url = nextMode === "register" ? registerUrl : loginUrl;
+      if (url) {
+        window.location.assign(url);
+      }
+      return;
+    }
+    setPendingMode(nextMode);
+    const apply = await prepare(side, nextMode);
+    apply();
   }
 
   return (
@@ -126,7 +156,7 @@ export function AuthShell({ kcContext, side, mode, title, description, loginUrl,
             </div>
 
             {registerUrl && (
-              <Tabs value={mode} onValueChange={switchMode}>
+              <Tabs value={pendingMode ?? mode} onValueChange={switchMode}>
                 <TabsList className="w-full">
                   <TabsTrigger value="login">Log in</TabsTrigger>
                   <TabsTrigger value="register">Sign up</TabsTrigger>

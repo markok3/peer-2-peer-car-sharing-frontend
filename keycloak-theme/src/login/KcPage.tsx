@@ -1,6 +1,8 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useCallback, useState } from "react";
 import type { ClassKey } from "keycloakify/login";
 import DefaultPage from "keycloakify/login/DefaultPage";
+import { applyPageClasses, type ShowKcContext } from "./flow";
+import { FlowProvider } from "./FlowContext";
 import { useI18n } from "./i18n";
 import type { KcContext } from "./KcContext";
 import Template from "./Template";
@@ -12,18 +14,32 @@ const Register = lazy(() => import("./pages/Register"));
 /**
  * Login and sign-up are our own pages (the renter/host double slider). Every other Keycloak page keeps Keycloak's
  * markup but renders in our Template with Midnight Pink classes instead of Keycloak's CSS.
+ *
+ * The kcContext is state: switching between renter and host, or between Log in and Sign up, swaps in the other
+ * realm's page without a reload (see flow.ts). The page is keyed by realm and page, so it starts fresh after a swap.
  */
-export default function KcPage({ kcContext }: { kcContext: KcContext }) {
+export default function KcPage({ kcContext: initialKcContext }: { kcContext: KcContext }) {
+  const [kcContext, setKcContext] = useState(initialKcContext);
   const { i18n } = useI18n({ kcContext });
+  const page = `${kcContext.realm.name}:${kcContext.pageId}`;
+
+  const show = useCallback<ShowKcContext>((next, url) => {
+    window.kcContext = next;
+    applyPageClasses(next.realm.name);
+    // Replace, not push: going back to the previous realm's page would restart a flow the app's cookies no longer match.
+    window.history.replaceState(null, "", url);
+    setKcContext(next);
+  }, []);
 
   return (
+    <FlowProvider value={show}>
     <Suspense>
       {(() => {
         switch (kcContext.pageId) {
           case "login.ftl":
-            return <Login kcContext={kcContext} />;
+            return <Login key={page} kcContext={kcContext} />;
           case "register.ftl":
-            return <Register kcContext={kcContext} i18n={i18n} />;
+            return <Register key={page} kcContext={kcContext} i18n={i18n} />;
           default:
             return (
               <DefaultPage
@@ -39,6 +55,7 @@ export default function KcPage({ kcContext }: { kcContext: KcContext }) {
         }
       })()}
     </Suspense>
+    </FlowProvider>
   );
 }
 

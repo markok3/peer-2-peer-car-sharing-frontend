@@ -110,8 +110,11 @@ keycloak-theme/                    # Separate Vite project: the Keycloak login t
   (discovery, code exchange, refresh) go straight to it through `keycloakFetch` / `toInternalUrl` in
   `lib/auth/keycloak.ts`. `proxy.ts` skips `/auth`.
 - **The login page is `keycloak-theme/`** (Keycloakify, Vite, shadcn): the renter/host double slider. Switching side
-  there goes back to `/login?as=...` (another realm needs a new login request). Keep its `src/index.css` tokens in sync
-  with `src/app/globals.css`; it has its own `package.json`, lint and build, and is excluded from this app's.
+  or Log in / Sign up does not reload: `keycloak-theme/src/login/flow.ts` fetches `/login?as=...` (or `/signup`) in the
+  background (a new login request for the other realm, same origin), reads that page's kcContext and swaps it in while
+  the panel slides. If that cannot work (Keycloak opened on 8180 directly, an error), it falls back to navigating.
+  Keep its `src/index.css` tokens in sync with `src/app/globals.css`; it has its own `package.json`, lint and build,
+  and is excluded from this app's.
 - **Tokens stay on the server.** Access, refresh and id tokens live only in the encrypted httpOnly session cookie.
   Server code reads the session with `getCurrentAccount()` (inside `<Suspense>`, Cache Components) or `auth()`, and
   calls the API with `httpClient(path, { accessToken })`.
