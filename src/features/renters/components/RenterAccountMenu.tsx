@@ -14,6 +14,7 @@ import {
 import { authRoutes } from "@/config/authRoutes";
 import { getCurrentAccount, LogOutMenuItem } from "@/features/auth";
 import { MessagingLive, UnreadMessagesBadge, UnreadMessagesDot } from "@/features/messaging";
+import { SupportUnreadBadge } from "@/features/support";
 
 /**
  * The round menu button of the renter site's header. Also the placeholder while the session is read. A logged-in
@@ -89,7 +90,10 @@ export async function RenterAccountMenu() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href="/help">Contact support</Link>
+              <Link href="/support">
+                Support
+                <SupportUnreadBadge className="ml-auto" />
+              </Link>
             </DropdownMenuItem>
             <LogOutMenuItem />
           </>
@@ -130,7 +134,10 @@ export async function RenterAccountMenu() {
               <Link href="/how-it-works">How it works</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href="/help">Contact support</Link>
+              <Link href="/support">
+                Support
+                <SupportUnreadBadge className="ml-auto" />
+              </Link>
             </DropdownMenuItem>
           </>
         )}

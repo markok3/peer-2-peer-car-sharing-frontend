@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { TripInspectionsCard, useTripInspections } from "@/features/inspections";
 import { MessageCounterpartButton } from "@/features/messaging";
 import { RenterReviewsCard, TripReviewCard } from "@/features/reviews";
+import { GetHelpButton } from "@/features/support";
 import { formatFee, formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
 import { daysBetween } from "../models/earlyReturn";
@@ -200,11 +201,14 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
             {formatTripDate(trip.startDate)} to {formatTripDate(trip.endDate)}
             {trip.city ? ` · ${trip.city}` : ""}
           </p>
-          <MessageCounterpartButton
-            side={side}
-            counterpartId={side === "renter" ? trip.hostId : trip.renterId}
-            className="w-fit"
-          />
+          <div className="flex flex-wrap gap-2">
+            <MessageCounterpartButton
+              side={side}
+              counterpartId={side === "renter" ? trip.hostId : trip.renterId}
+              className="w-fit"
+            />
+            <GetHelpButton side={side} bookingId={trip.id} />
+          </div>
         </div>
       </div>
 

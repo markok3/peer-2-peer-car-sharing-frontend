@@ -7,6 +7,7 @@ import {
   Car,
   ChartLine,
   LayoutDashboard,
+  LifeBuoy,
   MapPinned,
   MessagesSquare,
   Settings,
@@ -22,6 +23,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useUnreadMessages } from "@/features/messaging";
+import { SupportUnreadSidebarBadge } from "@/features/support";
 
 const NAV = [
   { href: "/host", label: "Dashboard", icon: LayoutDashboard },
@@ -32,10 +34,11 @@ const NAV = [
   { href: "/host/earnings", label: "Earnings", icon: Wallet },
   { href: "/host/performance", label: "Performance", icon: ChartLine },
   { href: "/host/reviews", label: "Reviews", icon: Star },
+  { href: "/host/support", label: "Support", icon: LifeBuoy },
   { href: "/host/settings", label: "Settings", icon: Settings },
 ] as const;
 
-/** Main navigation of the host portal. Client component to highlight the current page and count unread messages. */
+/** Main navigation of the host portal. Client component to highlight the current page and count unread messages and support replies. */
 export function HostSidebarNav() {
   const pathname = usePathname();
   const unreadMessages = useUnreadMessages();
@@ -60,6 +63,7 @@ export function HostSidebarNav() {
                   {unreadMessages > 99 ? "99+" : unreadMessages}
                 </SidebarMenuBadge>
               )}
+              {href === "/host/support" && <SupportUnreadSidebarBadge />}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
