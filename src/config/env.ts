@@ -26,4 +26,6 @@ export const env = {
    * backend. Without it the fake card fields are used.
    */
   stripePublishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "",
+  /** Roadside help's phone number, shown on the support pages next to 112; hidden when empty. */
+  roadsidePhone: process.env.NEXT_PUBLIC_ROADSIDE_PHONE ?? "",
 } as const;

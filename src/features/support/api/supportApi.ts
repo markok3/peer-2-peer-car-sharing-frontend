@@ -1,0 +1,72 @@
+"use server";
+
+import { callApi } from "@/lib/api/serverApi";
+import type { ApiResult } from "@/lib/api/apiResult";
+import type { CaseMessage, CaseMessagePage } from "../models/CaseMessage";
+import type { CaseThread } from "../models/CaseThread";
+import type { SupportCase } from "../models/SupportCase";
+import type { NewCaseInput } from "../schemas/newCaseSchema";
+import type { RateCaseInput } from "../schemas/rateCaseSchema";
+
+// Support (backend module `support`): a renter's or host's own requests, `/v1/support/**`. The caller is always the
+// requester; staff work cases in the separate staff app.
+
+const casePath = (caseId: string) => `/v1/support/cases/${encodeURIComponent(caseId)}`;
+
+/** My requests, latest activity first. */
+export async function getMyCases() {
+  return callApi<SupportCase[]>("/v1/support/cases");
+}
+
+/** Opens a request; `bookingId` ties it to one of my trips. */
+export async function openCase(input: NewCaseInput, bookingId: string | null) {
+  return callApi<SupportCase>("/v1/support/cases", {
+    method: "POST",
+    body: { topic: input.topic, subject: input.subject.trim(), message: input.message.trim(), bookingId },
+  });
+}
+
+/** A request with the latest page of its thread, in one round trip (the case page loads and polls this). */
+export async function getCaseThread(caseId: string): Promise<ApiResult<CaseThread>> {
+  const [supportCase, page] = await Promise.all([
+    callApi<SupportCase>(casePath(caseId)),
+    callApi<CaseMessagePage>(`${casePath(caseId)}/messages`),
+  ]);
+  if (!supportCase.ok) {
+    return supportCase;
+  }
+  if (!page.ok) {
+    return page;
+  }
+  return { ok: true, data: { supportCase: supportCase.data, page: page.data } };
+}
+
+/** Older messages, before the given sequence. */
+export async function getOlderMessages(caseId: string, before: number) {
+  return callApi<CaseMessagePage>(`${casePath(caseId)}/messages?before=${before}`);
+}
+
+export async function writeMessage(caseId: string, text: string) {
+  return callApi<CaseMessage>(`${casePath(caseId)}/messages`, { method: "POST", body: { text: text.trim() } });
+}
+
+export async function markCaseRead(caseId: string, upToSequence: number) {
+  return callApi<SupportCase>(`${casePath(caseId)}/read-marker`, { method: "PUT", body: { upToSequence } });
+}
+
+/** I say my problem is solved. */
+export async function solveCase(caseId: string) {
+  return callApi<SupportCase>(`${casePath(caseId)}/resolution`, { method: "POST" });
+}
+
+export async function rateCase(caseId: string, input: RateCaseInput) {
+  return callApi<SupportCase>(`${casePath(caseId)}/satisfaction`, {
+    method: "PUT",
+    body: { rating: input.rating, comment: input.comment.trim() === "" ? null : input.comment.trim() },
+  });
+}
+
+/** How many of my requests have a reply I haven't read. */
+export async function getUnreadCases() {
+  return callApi<{ cases: number }>("/v1/support/unread");
+}
