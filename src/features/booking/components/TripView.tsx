@@ -15,6 +15,7 @@ import { formatLongTripDate, formatTripDate } from "../models/tripDates";
 import { BookingStatusBadge } from "./BookingStatusBadge";
 import { TripViewSkeleton } from "./BookingSkeletons";
 import { CancelTripDialog } from "./CancelTripDialog";
+import { RenterCancelTripDialog } from "./RenterCancelTripDialog";
 import { CarThumbnail } from "./CarThumbnail";
 import { ConfirmActionButton } from "./ConfirmActionButton";
 import { RequestActions } from "./RequestActions";
@@ -33,7 +34,8 @@ const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 /**
  * One trip: car, dates, price and status, its check-in and check-out photos, and what this side can do now. The renter
  * checks in (photos, dashboard, damage) to start the trip and checks out to end it; the host answers a request or
- * cancels a confirmed trip before pick-up. On phones the action sits in a bar at the bottom of the screen.
+ * cancels a confirmed trip before pick-up, and so may the renter (seeing first what they get back). On phones the
+ * action sits in a bar at the bottom of the screen.
  */
 export function TripView({ bookingId, side, openCancel = false }: TripViewProps) {
   const view = useTrip(bookingId);
@@ -57,7 +59,8 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
   }
 
   const name = trip.carName ?? "Your car";
-  const renterActions = side === "renter" && (view.start.shown || view.end.shown);
+  const renterCancels = side === "renter" && view.cancel.allowed;
+  const renterActions = side === "renter" && (view.start.shown || view.end.shown || renterCancels);
   const hostAnswers = side === "host" && trip.status === "REQUESTED";
   const hostCancels = side === "host" && view.cancel.allowed;
   const hostActions = hostAnswers || hostCancels;
@@ -129,6 +132,18 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
             <p className="text-caption text-muted-foreground">You can end the trip on {formatTripDate(trip.endDate)}.</p>
           )}
         </div>
+      )}
+      {renterCancels && (
+        <RenterCancelTripDialog
+          trip={trip}
+          disabled={view.saving}
+          className="h-12 w-full sm:h-9 sm:w-auto"
+          onCancel={() =>
+            view.cancel
+              .run({ reason: null, message: null })
+              .then(() => toast.success("Trip cancelled. Any refund goes back to the card you paid with."))
+          }
+        />
       )}
       {hostAnswers && (
         <RequestActions

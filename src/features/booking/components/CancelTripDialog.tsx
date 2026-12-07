@@ -76,8 +76,8 @@ export function CancelTripDialog({ trip, onCancel, defaultOpen = false, disabled
             <DialogTitle>Cancel this trip?</DialogTitle>
             <DialogDescription>
               {renter}&apos;s trip from {formatTripDate(trip.startDate)} to {formatTripDate(trip.endDate)} is cancelled
-              and the days are free again on your calendar. {renter} won&apos;t be charged and gets an email with your
-              reason.
+              and the days are free again on your calendar. {renter} gets back everything they paid and an email with
+              your reason.
             </DialogDescription>
           </DialogHeader>
           <Controller
