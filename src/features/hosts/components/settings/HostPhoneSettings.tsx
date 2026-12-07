@@ -47,7 +47,7 @@ export function HostPhoneSettings() {
                 </Field>
               )}
             />
-            {phone.verificationRequired && phone.codeSent && (
+            {phone.codeSent && (
               <Controller
                 name="code"
                 control={control}

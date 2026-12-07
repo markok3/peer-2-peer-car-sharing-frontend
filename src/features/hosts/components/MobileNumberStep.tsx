@@ -13,7 +13,7 @@ import { WizardStepHeader } from "@/components/wizard/WizardStepHeader";
 import { useMobileNumberStep } from "../hooks/useMobileNumberStep";
 import type { HostStepProps } from "../models/HostStepProps";
 
-/** Host step "Mobile number" (a code by SMS only once verification is turned on). */
+/** Host step "Mobile number": we text a code and save the number with it. */
 export function MobileNumberStep({ eyebrow, onBack, onContinue }: HostStepProps) {
   const step = useMobileNumberStep(onContinue);
   const { control } = step.form;
@@ -51,7 +51,7 @@ export function MobileNumberStep({ eyebrow, onBack, onContinue }: HostStepProps)
             <CheckCircle2 className="size-4" /> {step.savedNumber} is saved.
           </p>
         )}
-        {step.verificationRequired && step.codeSent && (
+        {step.codeSent && (
           <Controller
             name="code"
             control={control}
