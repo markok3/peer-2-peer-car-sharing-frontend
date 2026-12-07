@@ -4,13 +4,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { applyServerErrors } from "@/lib/forms/applyServerErrors";
-import { phoneVerificationRequired } from "../models/phoneVerification";
 import { mobileNumberSchema, normalizePhone, type MobileNumberInput } from "../schemas/hostStepSchemas";
 import { useHostAccount } from "./useHostAccount";
 
 /**
- * Step "Mobile number". For now any well-formed number is saved as entered; with verification by SMS turned on
- * (`phoneVerificationRequired`) a code is sent first and the number is saved with it.
+ * Step "Mobile number": a code is texted to the number first, and the number is saved with it. Locally the backend's
+ * fake provider texts nothing; the code is in its log, or 000000 (PHONE_VERIFICATION_FIXED_CODE).
  */
 export function useMobileNumberStep(onSaved: () => void) {
   const host = useHostAccount();
@@ -40,12 +39,12 @@ export function useMobileNumberStep(onSaved: () => void) {
       onSaved();
       return;
     }
-    if (phoneVerificationRequired && !codeSent) {
+    if (!codeSent) {
       await sendCode();
       return;
     }
     try {
-      await host.verifyPhone(number, phoneVerificationRequired ? values.code : null);
+      await host.verifyPhone(number, values.code);
       onSaved();
     } catch (error) {
       applyServerErrors(form, error);
@@ -55,7 +54,6 @@ export function useMobileNumberStep(onSaved: () => void) {
   return {
     form,
     onSubmit,
-    verificationRequired: phoneVerificationRequired,
     codeSent,
     sendCode,
     changeNumber() {
@@ -65,7 +63,7 @@ export function useMobileNumberStep(onSaved: () => void) {
       host.clearError();
     },
     savedNumber,
-    continueLabel: phoneVerificationRequired ? (codeSent ? "Verify" : "Send code") : "Save and continue",
+    continueLabel: codeSent ? "Verify" : "Send code",
     busy: host.busy || form.formState.isSubmitting,
     error: host.error?.message ?? null,
   };
