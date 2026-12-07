@@ -88,13 +88,13 @@ export const listingSlice = createSlice({
         };
       })
       .addCase(loadCarDetails.pending, (state, action) => {
-        state.details[action.meta.arg] = { status: "loading", data: null, error: null };
+        (state.details ??= {})[action.meta.arg] = { status: "loading", data: null, error: null };
       })
       .addCase(loadCarDetails.fulfilled, (state, action) => {
-        state.details[action.meta.arg] = { status: "succeeded", data: action.payload, error: null };
+        (state.details ??= {})[action.meta.arg] = { status: "succeeded", data: action.payload, error: null };
       })
       .addCase(loadCarDetails.rejected, (state, action) => {
-        state.details[action.meta.arg] = {
+        (state.details ??= {})[action.meta.arg] = {
           status: "failed",
           data: null,
           error: action.payload ?? { status: 0, error: "Error", message: action.error.message ?? "Something went wrong." },

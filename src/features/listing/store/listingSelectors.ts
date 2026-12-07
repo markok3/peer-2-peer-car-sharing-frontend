@@ -76,7 +76,8 @@ export const makeSelectCarDetails = () =>
   createSelector(
     [(state: RootState) => state.listing.details, (_state: RootState, listingId: string) => listingId],
     (details, listingId) => {
-      const entry = details[listingId];
+      // `details` can be missing in a store created before this key existed (a tab kept open across a hot reload).
+      const entry = details?.[listingId];
       return {
         status: entry?.status ?? "idle",
         error: entry?.error ?? null,
