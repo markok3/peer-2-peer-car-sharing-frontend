@@ -1,28 +1,29 @@
 "use client";
 
 import { useRef } from "react";
-import { Camera, Pencil } from "lucide-react";
+import { Camera } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item";
 import { Spinner } from "@/components/ui/spinner";
+import { EmailSettingsCard } from "@/components/settings/EmailSettingsCard";
+import { NameSettingsCard } from "@/components/settings/NameSettingsCard";
 import { SettingsCardSkeleton } from "@/components/settings/SettingsCardSkeleton";
+import { useHostLoginDetails } from "../../hooks/useHostLoginSettings";
 import { useHostSettingsAccount } from "../../hooks/useHostSettings";
 import { useProfilePhotoStep } from "../../hooks/useProfilePhotoStep";
 import { HostLoadError } from "./HostLoadState";
 import { HostPhoneSettings } from "./HostPhoneSettings";
 
 /**
- * Settings → Profile for hosts: the profile photo guests see on every car, the name and email (Keycloak owns them:
- * "Edit name" opens Keycloak's form in our theme and comes back) and the mobile number.
- *
- * @param editNameHref link that starts the account action (from the auth feature, built by the page)
+ * Settings → Profile for hosts: the profile photo guests see on every car, the legal name and email (changed right
+ * here; the backend changes the login in Keycloak too, a new email only once its link is opened) and the mobile number.
  */
-export function HostProfileSettings({ editNameHref }: { editNameHref: string }) {
+export function HostProfileSettings() {
   const settings = useHostSettingsAccount();
+  const details = useHostLoginDetails();
   const photo = useProfilePhotoStep();
   const fileInput = useRef<HTMLInputElement>(null);
   const { account } = settings;
@@ -34,6 +35,7 @@ export function HostProfileSettings({ editNameHref }: { editNameHref: string }) 
       <div className="flex flex-col gap-6">
         <SettingsCardSkeleton rows={1} />
         <SettingsCardSkeleton rows={2} />
+        <SettingsCardSkeleton rows={1} />
       </div>
     );
   }
@@ -79,41 +81,11 @@ export function HostProfileSettings({ editNameHref }: { editNameHref: string }) 
         )}
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Personal details</CardTitle>
-          <CardDescription>Guests see your first name and photo; never your email or phone number.</CardDescription>
-          <CardAction>
-            <Button variant="outline" asChild>
-              <a href={editNameHref}>
-                <Pencil /> Edit name
-              </a>
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <ItemGroup>
-            <Item className="px-0">
-              <ItemContent>
-                <ItemTitle>Legal name</ItemTitle>
-                <ItemDescription>
-                  {account.firstName} {account.lastName}. Use the name on your ID and bank account.
-                </ItemDescription>
-              </ItemContent>
-            </Item>
-            <ItemSeparator />
-            <Item className="px-0">
-              <ItemContent>
-                <ItemTitle>Email</ItemTitle>
-                <ItemDescription>
-                  {account.email}. You log in with it and we send booking emails there. To use another email, contact
-                  host support.
-                </ItemDescription>
-              </ItemContent>
-            </Item>
-          </ItemGroup>
-        </CardContent>
-      </Card>
+      <NameSettingsCard
+        name={details.name}
+        description="Use the name on your ID and bank account. Guests see your first name and photo, never your email or phone number."
+      />
+      <EmailSettingsCard email={details.email} usage="You log in with it and we send your booking emails there." />
 
       <HostPhoneSettings />
     </div>
