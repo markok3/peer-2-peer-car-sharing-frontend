@@ -64,7 +64,7 @@ src/
 │   ├── booking/                   # Checkout, trips                        (backend: booking)
 │   ├── inspections/               # Check-in/out wizard (photos, dashboard, damage) and the car damage register (backend: inspections)
 │   ├── messaging/                 # Inbox and trip conversations
-│   ├── reviews/                   # Ratings and reviews of cars, hosts, guests
+│   ├── reviews/                   # Trip reviews (renter ⇄ host), car page reviews, host's /host/reviews (backend: reviews)
 │   ├── favourites/                # Saved cars: the heart, the Favourites page (backend: favourites)
 │   ├── payments/                  # Payment methods, paying for trips, refunds
 │   └── balances/                  # Host balance, trip earnings, payout account (Stripe embedded onboarding), payouts
@@ -159,7 +159,7 @@ The rows under the hero are real public listings. Each hero tab is a filter the 
 
 `/cars/[carId]` (the link of every car card and map popup) is laid out like Turo's vehicle page and shows only what the
 public listing API returns (`GET /v1/listings/{id}`, backend `PublicListingResponse`: no host id, plate, VIN or street
-address). No reviews, trips or cancellation policy until the backend has them; the host shows as "Hosted by" (first name and photo, `PublicListing.host`).
+address). Reviews show under Vehicle features (`CarReviewsSection`, feature `reviews`); no trip count or cancellation policy yet. The host shows as "Hosted by" (first name and photo, `PublicListing.host`).
 - **Flow:** the page reads the car id and the session (`getCurrentAccount`, inside `<Suspense>`) and renders `CarDetails` → `useCarDetails` → thunk `loadCarDetails` (once per car, kept in `listing.details`) → server action `getPublicListing` → `makeSelectCarDetails` (`toCarDetails`: photos, spec chips, feature groups from `data/featureGroups.ts`, rules of the road, and the `BookableCar` for the booking box). 404 shows "This car isn't available".
 - **Layout:** breadcrumb; `CarGallery` (cover photo plus two on large screens, carousel on phones, a Dialog viewer); title, year, body and city, spec chips; then Description, Vehicle features and Rules of the road on the left, and the booking box beside them, sticky on large screens (under the specs on phones).
 - **Booking box** (feature `booking`, `TripBookingCard`): price per day, "Book instantly" (sky bolt) or "The host answers requests within 24 hours", trip dates (React Hook Form + zod against the host's notice, shortest/longest trip and the days already taken; taken days are greyed out from the public `GET /v1/car-calendars/{id}/unavailable-periods`, thunk `loadUnavailablePeriods`, kept per car in `booking.unavailable`), total = daily price × days from pick-up to return (as Booking prices it; there is no quote endpoint), pick-up city, distance included. "Continue" opens checkout; a visitor or a host gets "Log in to book" (renter login, back to checkout with the dates).
@@ -228,3 +228,11 @@ Backend design: `../peer-2-peer-car-sharing/docs/accounts/host-profile-photos-v1
 - **Logged-in host:** the thumbnail is kept in the session cookie (`token.picture` → `session.user.image` → `CurrentAccount.photoUrl`): set at login from `PUT /v1/hosts/me` (`linkLogin`) and renewed by `changeProfilePhoto` through `updateSessionProfile({ image })`, so the host portal's sidebar button (`HostAccountMenuButton`) and the site header's menu button (`RenterAccountMenuButton`: photo or initials when logged in, the person icon for visitors) need no API call per page. Sessions from before this change get the photo at the next login.
 - **Other people:** car page "Hosted by" (`PublicListing.host`), renter trips (`Booking.hostFirstName`, `hostPhotoUrl` on `TripCard` and `TripView`; hosts see the renter's initials), messaging (`Participant.photoUrl`). Favourites cards show cars only.
 
+## Reviews
+
+Backend module `reviews`; research and plan: `../peer-2-peer-car-sharing/docs/reviews/reviews-v1-research.md`, `reviews-v1-plan.md` (keep later iterations as new `-v2-...` files). Like Airbnb: after a trip ends, the renter reviews the car and host and the host reviews the renter, within 14 days; neither sees the other's review until both have written or the 14 days are over (double-blind).
+- **Trip page** (`TripView`, both sides): `TripReviewCard` loads only when the trip is `COMPLETED` (`useTripReview` → thunk `loadTripReview` → `GET /v1/trip-reviews/{bookingId}`; 404 means not reviewable and hides the card). States: write (`CarReviewForm` for the renter: overall stars plus cleanliness, maintenance, communication, convenience, accuracy; `RenterReviewForm` for the host: overall plus communication, cleanliness, rules followed), written and still editable while the period is open, waiting for the other side, published (both reviews shown, `ReviewDetails`), closed. The host replies once to a published car review (`ReplyDialog`, within 30 days).
+- **Host trip page:** `RenterReviewsCard` shows what other hosts said about this renter (`GET /v1/renter-reviews?bookingId=`, hosts of that booking only).
+- **Car page:** `CarReviewsSection` (public `GET /v1/car-reviews?listingId=&page=`, 6 per page, "Show more"): the car's rating and category averages, the host's rating over all their cars, and the reviews with the host's replies. A rating shows only from 3 reviews, before that "New" (`ratingLabel`).
+- **Host portal** `/host/reviews` (`HostReviewsView`, sidebar "Reviews"): the host's rating and every review of their cars, with Reply.
+- **Forms:** React Hook Form + zod (`schemas/`), stars with shadcn `ToggleGroup` (`StarRatingInput`); a comment is required (25 characters or more) for 3 stars or fewer, at most 1000 characters; server field errors go through `applyServerErrors`. Emails (the other side reviewed you, reviews published) come from the backend.
