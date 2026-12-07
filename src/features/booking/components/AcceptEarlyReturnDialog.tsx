@@ -24,6 +24,7 @@ import type { Booking, EarlyReturn } from "../models/Booking";
 import type { AcceptEarlyReturnRequest } from "../models/EarlyReturnRequests";
 import { formatLongTripDate } from "../models/tripDates";
 import { acceptEarlyReturnSchema, type AcceptEarlyReturnInput } from "../schemas/earlyReturnSchemas";
+import { EarlyReturnRefundSum } from "./EarlyReturnRefundSum";
 
 type AcceptEarlyReturnDialogProps = {
   trip: Booking;
@@ -33,12 +34,10 @@ type AcceptEarlyReturnDialogProps = {
   className?: string;
 };
 
-const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
-
 /**
- * The host accepts an early return: the trip then ends on the new day and the days after it open on the calendar.
- * Unused days are not refunded unless the host switches "Give money back" on and sets an amount, up to the price of
- * the days returned. React Hook Form + zod with shadcn Dialog, Switch, InputGroup and Field.
+ * The host accepts an early return: the car is then due on the agreed day, and only when the renter ends the trip that
+ * day are the rest of the booked days freed and the refund sent. Unused days are not refunded unless the host switches "Give
+ * money back" on and sets an amount, up to the price of the unused days (the return day counts as used).
  */
 export function AcceptEarlyReturnDialog({
   trip,
@@ -82,35 +81,42 @@ export function AcceptEarlyReturnDialog({
           <DialogHeader>
             <DialogTitle>Accept the early return?</DialogTitle>
             <DialogDescription>
-              {renter}&apos;s trip will end on {formatLongTripDate(earlyReturn.returnDate)} instead of{" "}
-              {formatLongTripDate(earlyReturn.bookedReturnDate)}. The {daysLabel(earlyReturn.daysGivenBack)} after it
-              open on your calendar again.
+              {renter} brings the car back on {formatLongTripDate(earlyReturn.returnDate)} instead of{" "}
+              {formatLongTripDate(earlyReturn.bookedReturnDate)}. Once they do the return inspection and end the trip
+              that day, the rest of the booked days open on your calendar and any refund goes out. If the trip
+              isn&apos;t ended that day, nothing changes.
             </DialogDescription>
           </DialogHeader>
+          <EarlyReturnRefundSum
+            returnDate={earlyReturn.returnDate}
+            bookedReturnDate={earlyReturn.bookedReturnDate}
+            unusedDays={earlyReturn.unusedDays}
+            perDay={earlyReturn.refundPerDay}
+            currency={currency}
+          />
           <FieldGroup>
-            <Controller
-              name="giveRefund"
-              control={form.control}
-              render={({ field }) => (
-                <Field orientation="horizontal">
-                  <FieldContent>
-                    <FieldLabel htmlFor="early-return-refund-switch">Give money back for the unused days</FieldLabel>
-                    <FieldDescription>
-                      Optional. The days returned are worth {formatPrice(max, currency)}; without a refund you keep
-                      your full earnings.
-                    </FieldDescription>
-                  </FieldContent>
-                  <Switch
-                    id="early-return-refund-switch"
-                    name={field.name}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    onBlur={field.onBlur}
-                  />
-                </Field>
-              )}
-            />
-            {giveRefund && (
+            {max > 0 && (
+              <Controller
+                name="giveRefund"
+                control={form.control}
+                render={({ field }) => (
+                  <Field orientation="horizontal">
+                    <FieldContent>
+                      <FieldLabel htmlFor="early-return-refund-switch">Give money back for the unused days</FieldLabel>
+                      <FieldDescription>Optional. Without a refund you keep your full earnings.</FieldDescription>
+                    </FieldContent>
+                    <Switch
+                      id="early-return-refund-switch"
+                      name={field.name}
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      onBlur={field.onBlur}
+                    />
+                  </Field>
+                )}
+              />
+            )}
+            {giveRefund && max > 0 && (
               <Controller
                 name="refundAmount"
                 control={form.control}
@@ -138,8 +144,8 @@ export function AcceptEarlyReturnDialog({
                       </InputGroupAddon>
                     </InputGroup>
                     <FieldDescription>
-                      At most {formatPrice(max, currency)}. It goes back to {renter}&apos;s card and comes off your
-                      earnings for this trip.
+                      At most {formatPrice(max, currency)}. It goes back to {renter}&apos;s card when the trip ends on{" "}
+                      {formatLongTripDate(earlyReturn.returnDate)} and comes off your earnings for this trip.
                     </FieldDescription>
                     <FieldError errors={[fieldState.error]} />
                   </Field>
