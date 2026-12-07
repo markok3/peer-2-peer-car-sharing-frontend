@@ -7,11 +7,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
 import { formatLongTripDate, formatTripDate } from "../models/tripDates";
 import { BookingStatusBadge } from "./BookingStatusBadge";
+import { TripViewSkeleton } from "./BookingSkeletons";
 import { CarThumbnail } from "./CarThumbnail";
 import { ConfirmActionButton } from "./ConfirmActionButton";
 import { RequestActions } from "./RequestActions";
@@ -45,11 +45,7 @@ export function TripView({ bookingId, side }: TripViewProps) {
         </AlertDescription>
       </Alert>
     ) : (
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-40 w-full" />
-      </div>
+      <TripViewSkeleton />
     );
   }
 

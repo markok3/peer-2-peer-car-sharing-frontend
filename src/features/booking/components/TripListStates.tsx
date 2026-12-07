@@ -2,18 +2,6 @@ import type { ReactNode } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
-
-/** Placeholders while trips load. */
-export function TripListSkeleton() {
-  return (
-    <div className="flex flex-col gap-3">
-      {[0, 1, 2].map((key) => (
-        <Skeleton key={key} className="h-28 w-full rounded-xl" />
-      ))}
-    </div>
-  );
-}
 
 export function TripListError({ message, onRetry }: { message: string | null; onRetry: () => void }) {
   return (

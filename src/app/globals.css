@@ -355,6 +355,86 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /* Car loaders (components/ui/spinner.tsx): the small Spinner orbits, the large PageSpinner drives in and away. */
+  --animate-car-orbit: car-orbit 1s linear infinite;
+  --animate-car-drive: car-drive 2.8s infinite;
+  --animate-car-bob: car-bob 0.35s ease-in-out infinite alternate;
+  --animate-car-wheel: car-wheel 0.4s linear infinite;
+  --animate-car-road: car-road 0.4s linear infinite;
+  --animate-car-speed-lines: car-speed-lines 2.8s ease-out infinite;
+  --animate-car-puff: car-puff 0.7s ease-out infinite;
+
+  @keyframes car-orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* Rolls in from the left, cruises, then accelerates away to the right. */
+  @keyframes car-drive {
+    0% {
+      transform: translateX(-210px);
+      animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+    24% {
+      transform: translateX(0);
+    }
+    58% {
+      transform: translateX(0);
+      animation-timing-function: ease-in-out;
+    }
+    66% {
+      transform: translateX(-8px) rotate(-1.5deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+    }
+    100% {
+      transform: translateX(240px) rotate(-1deg);
+    }
+  }
+  @keyframes car-bob {
+    to {
+      transform: translateY(-1.5px);
+    }
+  }
+  @keyframes car-wheel {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes car-road {
+    to {
+      stroke-dashoffset: 28;
+    }
+  }
+  /* Speed lines behind the car while it rolls in and while it drives away, not while it cruises. */
+  @keyframes car-speed-lines {
+    0% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    20%,
+    62% {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+    72% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(-16px);
+    }
+  }
+  @keyframes car-puff {
+    from {
+      opacity: 0.7;
+      transform: translateX(0) scale(0.4);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-14px) scale(1.5);
+    }
+  }
   --container-page: 77.5rem; /* 1240px: max-w-page */
 }
 
