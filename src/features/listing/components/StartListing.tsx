@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleAlert, ClipboardList, IdCard, ImagePlus, Smartphone } from "lucide-react";
+import { CircleAlert, ClipboardList, ImagePlus, Smartphone } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +14,6 @@ import { listingTitle } from "../models/listingTitle";
 const youWillNeed = [
   { icon: ClipboardList, text: "Your car's VIN or make, model and year, and its license plate" },
   { icon: ImagePlus, text: "A few good photos of the car, inside and out" },
-  { icon: IdCard, text: "Your driver's license" },
   { icon: Smartphone, text: "Your mobile phone, to confirm your number" },
 ];
 

@@ -10,7 +10,6 @@ import { useListingActions } from "./useListingActions";
 const missingStep: Record<OnboardingItem, { step: WizardStepId; label: string }> = {
   PROFILE_PHOTO: { step: "profile-photo", label: "Profile photo" },
   PHONE_NUMBER: { step: "mobile-number", label: "Mobile number" },
-  DRIVER_LICENSE: { step: "drivers-license", label: "Driver's license" },
   PAYOUT_ACCOUNT: { step: "payout", label: "Payout" },
   CONTRACTOR_AGREEMENT: { step: "safety", label: "Host agreement" },
 };

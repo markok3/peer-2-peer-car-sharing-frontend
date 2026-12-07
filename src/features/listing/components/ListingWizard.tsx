@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DriverLicenseStep, MobileNumberStep, PayoutStep, ProfilePhotoStep } from "@/features/hosts";
+import { MobileNumberStep, PayoutStep, ProfilePhotoStep } from "@/features/hosts";
 import { cn } from "@/lib/utils";
 import { useListingWizard } from "../hooks/useListingWizard";
 import type { WizardStepId } from "../models/WizardStep";
@@ -24,7 +24,6 @@ const stepComponents: Record<WizardStepId, (props: ListingStepProps) => React.Re
   car: CarStep,
   "profile-photo": ProfilePhotoStep,
   "mobile-number": MobileNumberStep,
-  "drivers-license": DriverLicenseStep,
   goals: GoalsStep,
   "monthly-trips": MonthlyTripsStep,
   availability: AvailabilityStep,
