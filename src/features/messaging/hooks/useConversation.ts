@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import type { Message, PendingMessage } from "../models/Message";
+import type { OutgoingMessage } from "./useComposer";
 import {
   makeSelectChatItems,
   selectConversation,
@@ -54,14 +55,14 @@ export function useConversation(conversationId: string) {
   }, [dispatch, conversationId, lastSequence]);
 
   const send = useCallback(
-    (text: string) => void dispatch(sendMessage({ conversationId, text })),
+    ({ text, photos }: OutgoingMessage) => void dispatch(sendMessage({ conversationId, text, photos })),
     [dispatch, conversationId],
   );
 
   const retry = useCallback(
     (pending: PendingMessage) => {
       dispatch(pendingDiscarded({ conversationId, tempId: pending.tempId }));
-      void dispatch(sendMessage({ conversationId, text: pending.text }));
+      void dispatch(sendMessage({ conversationId, text: pending.text, photos: pending.photos }));
     },
     [dispatch, conversationId],
   );

@@ -3,6 +3,8 @@ import type { ApiError } from "@/models/ApiError";
 import type { Conversation } from "../models/Conversation";
 import type { Message, PendingMessage } from "../models/Message";
 import type { ConnectionState, PresenceUpdate, ReadMarker } from "../models/RealtimeEvent";
+import { keepKnownPhotos } from "../models/MessagePhoto";
+import { messagePreview } from "../models/messagePreview";
 import {
   findConversationWith,
   loadInbox,
@@ -63,10 +65,15 @@ const emptyThread = (): Thread => ({
 const toError = (payload: ApiError | undefined, message: string | undefined): ApiError =>
   payload ?? { status: 0, error: "Error", message: message ?? "Something went wrong." };
 
+/** A newer copy of a message, without letting its photos go back to "processing". */
+function updated(known: Message | undefined, incoming: Message): Message {
+  return known ? { ...incoming, photos: keepKnownPhotos(known.photos, incoming.photos) } : incoming;
+}
+
 /** Adds or replaces messages by id, keeping the list sorted by sequence. */
 function upsertMessages(thread: Thread, incoming: Message[]) {
   const byId = new Map(thread.messages.map((message) => [message.id, message]));
-  incoming.forEach((message) => byId.set(message.id, message));
+  incoming.forEach((message) => byId.set(message.id, updated(byId.get(message.id), message)));
   thread.messages = [...byId.values()].sort((a, b) => a.sequence - b.sequence);
 }
 
@@ -74,7 +81,7 @@ function upsertMessages(thread: Thread, incoming: Message[]) {
 function applyMessageToConversation(conversation: Conversation, message: Message) {
   if (message.sequence >= conversation.lastSequence) {
     conversation.lastSequence = message.sequence;
-    conversation.lastMessagePreview = message.text;
+    conversation.lastMessagePreview = messagePreview(message);
     conversation.lastMessageSender = message.senderRole;
     conversation.lastActivityAt = message.sentAt;
   }
@@ -108,12 +115,12 @@ const messagingSlice = createSlice({
     messageReceived(state, action: PayloadAction<Message>) {
       messageArrived(state, action.payload);
     },
-    /** Pushed: someone's reaction on a loaded message changed. */
-    reactionsChanged(state, action: PayloadAction<Message>) {
+    /** Pushed: a loaded message changed (someone's reaction, or a photo was processed or rejected). */
+    messageUpdated(state, action: PayloadAction<Message>) {
       const thread = state.threads[action.payload.conversationId];
       const index = thread?.messages.findIndex((message) => message.id === action.payload.id) ?? -1;
       if (thread && index >= 0) {
-        thread.messages[index] = action.payload;
+        thread.messages[index] = updated(thread.messages[index], action.payload);
       }
     },
     /** Pushed: a read marker moved (theirs turns my ticks into "read"; mine from another tab clears unread). */
@@ -218,12 +225,13 @@ const messagingSlice = createSlice({
         }
       })
       .addCase(sendMessage.pending, (state, action) => {
-        const { conversationId, text } = action.meta.arg;
+        const { conversationId, text, photos } = action.meta.arg;
         const thread = (state.threads[conversationId] ??= emptyThread());
         thread.pending.push({
           tempId: action.meta.requestId,
           conversationId,
           text,
+          photos,
           sentAt: new Date().toISOString(),
           failed: false,
         });
@@ -259,7 +267,7 @@ const messagingSlice = createSlice({
         const thread = state.threads[action.payload.conversationId];
         const index = thread?.messages.findIndex((message) => message.id === action.payload.id) ?? -1;
         if (thread && index >= 0) {
-          thread.messages[index] = action.payload;
+          thread.messages[index] = updated(thread.messages[index], action.payload);
         }
       })
       .addCase(setReaction.rejected, (state, action) => {
@@ -289,7 +297,7 @@ const messagingSlice = createSlice({
 export const {
   connectionChanged,
   messageReceived,
-  reactionsChanged,
+  messageUpdated,
   readMarkerMoved,
   presenceChanged,
   conversationStarted,

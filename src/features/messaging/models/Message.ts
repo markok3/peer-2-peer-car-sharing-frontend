@@ -1,8 +1,9 @@
+import type { AttachedPhoto, MessagePhoto } from "./MessagePhoto";
 import type { ParticipantRole, SenderRole } from "./ParticipantRole";
 
 export type Reaction = { role: ParticipantRole; emoji: string };
 
-/** Backend `MessageResponse`: a participant's text, or a system notice in my own wording. */
+/** Backend `MessageResponse`: a participant's text and/or photos, or a system notice in my own wording. */
 export type Message = {
   id: string;
   conversationId: string;
@@ -11,7 +12,10 @@ export type Message = {
   senderRole: SenderRole;
   kind: "TEXT" | "NOTICE";
   noticeKind: string | null;
+  /** Empty for a message with photos only. */
   text: string;
+  /** The sender's photos, in order; empty for notices. */
+  photos: MessagePhoto[];
   bookingId: string | null;
   /** ISO instant. */
   sentAt: string;
@@ -23,6 +27,7 @@ export type PendingMessage = {
   tempId: string;
   conversationId: string;
   text: string;
+  photos: AttachedPhoto[];
   sentAt: string;
   failed: boolean;
 };
