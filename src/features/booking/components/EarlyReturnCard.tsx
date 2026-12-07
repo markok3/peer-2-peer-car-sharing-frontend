@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, CalendarClock, CalendarX } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarX, CircleCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,8 +34,9 @@ type EarlyReturnCardProps = {
 
 /**
  * Ending the trip early, on the trip page. During the trip the renter can ask to return on an earlier day; an open
- * request shows on both sides (the renter can withdraw it, the host accepts or declines it), and the answer stays
- * visible: the new return day and any money the host gave back.
+ * request shows on both sides (the renter can withdraw it, the host accepts or declines it). An accepted one waits for
+ * the car on the agreed day: only when the trip ends that day are the days freed and the refund sent; if it doesn't,
+ * the early return lapses and the booked return day stands.
  */
 export function EarlyReturnCard({ trip, side, actions, saving }: EarlyReturnCardProps) {
   const earlyReturn = trip.earlyReturn;
@@ -58,8 +59,7 @@ export function EarlyReturnCard({ trip, side, actions, saving }: EarlyReturnCard
             {renter
               ? `Waiting for ${host}. Until they accept, your trip ends on ${formatLongTripDate(earlyReturn.bookedReturnDate)}.`
               : `On ${formatLongTripDate(earlyReturn.returnDate)} instead of ${formatLongTripDate(earlyReturn.bookedReturnDate)}.`}
-            {earlyReturn.renterMessage &&
-              ` ${renter ? "You wrote" : "They wrote"}: "${earlyReturn.renterMessage}"`}
+            {earlyReturn.renterMessage && ` ${renter ? "You wrote" : "They wrote"}: "${earlyReturn.renterMessage}"`}
           </span>
           {renter && actions.canWithdraw && (
             <ConfirmActionButton
@@ -81,7 +81,9 @@ export function EarlyReturnCard({ trip, side, actions, saving }: EarlyReturnCard
                 onAccept={(request) =>
                   actions
                     .accept(request)
-                    .then(() => toast.success("Early return accepted. The days are free on your calendar."))
+                    .then(() =>
+                      toast.success("Early return accepted. The days free up once the trip ends on that day."),
+                    )
                 }
               />
               <DeclineEarlyReturnDialog
@@ -97,25 +99,55 @@ export function EarlyReturnCard({ trip, side, actions, saving }: EarlyReturnCard
     );
   }
 
-  if (earlyReturn?.status === "ACCEPTED") {
-    const refund = earlyReturn.refundAmount ?? 0;
+  const refund = earlyReturn?.refundAmount ?? 0;
+  const refundText = formatPrice(refund, trip.totalPriceCurrency);
+  const hostNote =
+    earlyReturn?.hostMessage && ` ${renter ? `${host} wrote` : "You wrote"}: "${earlyReturn.hostMessage}"`;
+
+  if (earlyReturn?.status === "ACCEPTED" && underWay) {
+    const day = formatLongTripDate(earlyReturn.returnDate);
     return (
       <Alert variant="success">
         <CalendarCheck />
-        <AlertTitle>Returning early on {formatLongTripDate(earlyReturn.returnDate)}</AlertTitle>
+        <AlertTitle>{renter ? `Return the car on ${day}` : `${renterName} returns the car on ${day}`}</AlertTitle>
         <AlertDescription>
           {renter
-            ? `${host} agreed. The trip was booked until ${formatLongTripDate(earlyReturn.bookedReturnDate)}. `
-            : `You agreed. The trip was booked until ${formatLongTripDate(earlyReturn.bookedReturnDate)}. `}
+            ? `${host} agreed. That day, do the return inspection and end the trip here. `
+            : `You agreed. The rest of the booked days open on your calendar once ${renterName} ends the trip that day. `}
           {refund > 0
             ? renter
-              ? `${host} gave back ${formatPrice(refund, trip.totalPriceCurrency)} for the unused days, to the card you paid with.`
-              : `You gave back ${formatPrice(refund, trip.totalPriceCurrency)} for the unused days.`
-            : "The unused days weren't refunded."}
-          {earlyReturn.hostMessage && ` ${renter ? `${host} wrote` : "You wrote"}: "${earlyReturn.hostMessage}"`}
+              ? `${refundText} goes back to the card you paid with when the trip ends. `
+              : `You give back ${refundText} for the unused days when the trip ends. `
+            : renter
+              ? "The unused days aren't refunded. "
+              : ""}
+          {`If the trip isn't ended on ${day}, the early return lapses and the trip ends on ${formatLongTripDate(earlyReturn.bookedReturnDate)} as booked.`}
+          {hostNote}
         </AlertDescription>
       </Alert>
     );
+  }
+
+  if (earlyReturn?.status === "RETURNED") {
+    return (
+      <Alert variant="success">
+        <CircleCheck />
+        <AlertTitle>Returned early on {formatLongTripDate(earlyReturn.returnDate)}</AlertTitle>
+        <AlertDescription>
+          The trip was booked until {formatLongTripDate(earlyReturn.bookedReturnDate)}.{" "}
+          {refund > 0
+            ? renter
+              ? `${host} gave back ${refundText} for the unused days, to the card you paid with.`
+              : `You gave back ${refundText} for the unused days.`
+            : "The unused days weren't refunded."}
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  const missed = earlyReturn?.status === "MISSED" && underWay;
+  if (missed && earlyReturn && !actions.canRequest) {
+    return <MissedEarlyReturn trip={trip} renter={renter} renterName={renterName} />;
   }
 
   const declined = earlyReturn?.status === "DECLINED" && underWay;
@@ -125,12 +157,11 @@ export function EarlyReturnCard({ trip, side, actions, saving }: EarlyReturnCard
 
   return (
     <div className="flex flex-col gap-3">
+      {missed && <MissedEarlyReturn trip={trip} renter={renter} renterName={renterName} />}
       {declined && earlyReturn && (
         <Alert variant="info">
           <CalendarX />
-          <AlertTitle>
-            {renter ? `${host} kept the booked return day` : "You kept the booked return day"}
-          </AlertTitle>
+          <AlertTitle>{renter ? `${host} kept the booked return day` : "You kept the booked return day"}</AlertTitle>
           <AlertDescription>
             The trip ends on {formatLongTripDate(earlyReturn.bookedReturnDate)}.
             {earlyReturn.hostMessage && ` ${renter ? `${host} wrote` : "You wrote"}: "${earlyReturn.hostMessage}"`}
@@ -160,5 +191,24 @@ export function EarlyReturnCard({ trip, side, actions, saving }: EarlyReturnCard
         </Card>
       )}
     </div>
+  );
+}
+
+/** The agreed early return day passed with the trip still under way: nothing refunded, the booked day stands. */
+function MissedEarlyReturn({ trip, renter, renterName }: { trip: Booking; renter: boolean; renterName: string }) {
+  const earlyReturn = trip.earlyReturn;
+  if (!earlyReturn) {
+    return null;
+  }
+  return (
+    <Alert variant="warning">
+      <CalendarX />
+      <AlertTitle>The early return lapsed</AlertTitle>
+      <AlertDescription>
+        {renter
+          ? `The trip wasn't ended on ${formatLongTripDate(earlyReturn.returnDate)}, so it ends on ${formatLongTripDate(earlyReturn.bookedReturnDate)} as booked, without a refund.`
+          : `${renterName} didn't end the trip on ${formatLongTripDate(earlyReturn.returnDate)}, so it ends on ${formatLongTripDate(earlyReturn.bookedReturnDate)} as booked.`}
+      </AlertDescription>
+    </Alert>
   );
 }

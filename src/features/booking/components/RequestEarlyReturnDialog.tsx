@@ -22,9 +22,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { Booking } from "../models/Booking";
 import type { RequestEarlyReturnRequest } from "../models/EarlyReturnRequests";
-import { daysBetween } from "../models/earlyReturn";
+import { pricePerChargedDay, unusedDays } from "../models/earlyReturn";
 import { formatLongTripDate } from "../models/tripDates";
 import { requestEarlyReturnSchema, type RequestEarlyReturnInput } from "../schemas/earlyReturnSchemas";
+import { EarlyReturnRefundSum } from "./EarlyReturnRefundSum";
 
 type RequestEarlyReturnDialogProps = {
   trip: Booking;
@@ -35,8 +36,6 @@ type RequestEarlyReturnDialogProps = {
   disabled?: boolean;
   className?: string;
 };
-
-const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
 /**
  * The renter asks to bring the car back early (Turo's "change trip"): picks the new return day, sees how many days
@@ -110,14 +109,19 @@ export function RequestEarlyReturnDialog({
                       aria-invalid={fieldState.invalid}
                     />
                   </div>
-                  {returnDate ? (
-                    <FieldDescription>
-                      You give back {daysLabel(daysBetween(returnDate, trip.endDate))}. Unused days aren&apos;t refunded
-                      unless {host} chooses to give some money back.
-                    </FieldDescription>
-                  ) : (
-                    <FieldDescription>Unused days aren&apos;t refunded unless {host} chooses to.</FieldDescription>
+                  {returnDate && (
+                    <EarlyReturnRefundSum
+                      returnDate={returnDate}
+                      bookedReturnDate={trip.endDate}
+                      unusedDays={unusedDays(returnDate, trip.endDate)}
+                      perDay={pricePerChargedDay(trip)}
+                      currency={trip.totalPriceCurrency}
+                    />
                   )}
+                  <FieldDescription>
+                    Unused days are only refunded if {host} chooses to, and only once you end the trip on the new day.
+                    You can pick today.
+                  </FieldDescription>
                   <FieldError errors={[fieldState.error]} />
                 </Field>
               )}
