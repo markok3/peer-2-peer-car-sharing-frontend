@@ -13,6 +13,7 @@ export type PresenceUpdate = { role: ParticipantRole; accountId: string; online:
 export type RealtimeEvent =
   | { type: "MESSAGE_SENT"; conversationId: string; payload: Message }
   | { type: "REACTION_CHANGED"; conversationId: string; payload: Message }
+  | { type: "MESSAGE_UPDATED"; conversationId: string; payload: Message }
   | { type: "CONVERSATION_READ"; conversationId: string; payload: ReadMarker }
   | { type: "PRESENCE_CHANGED"; conversationId: string; payload: PresenceUpdate }
   | { type: "CONVERSATION_STARTED"; conversationId: string; payload: Conversation };

@@ -17,9 +17,11 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { useUnreadMessages } from "@/features/messaging";
 
 const NAV = [
   { href: "/host", label: "Dashboard", icon: LayoutDashboard },
@@ -33,9 +35,10 @@ const NAV = [
   { href: "/host/settings", label: "Settings", icon: Settings },
 ] as const;
 
-/** Main navigation of the host portal. Client component only to highlight the current page. */
+/** Main navigation of the host portal. Client component to highlight the current page and count unread messages. */
 export function HostSidebarNav() {
   const pathname = usePathname();
+  const unreadMessages = useUnreadMessages();
   return (
     <SidebarGroup>
       <SidebarGroupContent>
@@ -52,6 +55,11 @@ export function HostSidebarNav() {
                   <span>{label}</span>
                 </Link>
               </SidebarMenuButton>
+              {href === "/host/messages" && unreadMessages > 0 && (
+                <SidebarMenuBadge className="bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-[active=true]/menu-button:text-primary-foreground">
+                  {unreadMessages > 99 ? "99+" : unreadMessages}
+                </SidebarMenuBadge>
+              )}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>

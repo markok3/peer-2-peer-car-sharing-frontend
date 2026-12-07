@@ -13,17 +13,23 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { authRoutes } from "@/config/authRoutes";
 import { getCurrentAccount, LogOutMenuItem } from "@/features/auth";
+import { MessagingLive, UnreadMessagesBadge, UnreadMessagesDot } from "@/features/messaging";
 
 /**
  * The round menu button of the renter site's header. Also the placeholder while the session is read. A logged-in
- * person gets their profile photo (hosts) or initials; a visitor gets the person icon.
+ * person gets their profile photo (hosts) or initials; a visitor gets the person icon. `indicator` (unread messages)
+ * sits on top of it.
  */
 export function RenterAccountMenuButton({
   account,
+  indicator,
   ...props
-}: { account?: { name: string; photoUrl: string | null } | null } & React.ComponentProps<typeof Button>) {
+}: {
+  account?: { name: string; photoUrl: string | null } | null;
+  indicator?: React.ReactNode;
+} & React.ComponentProps<typeof Button>) {
   return (
-    <Button variant="outline" className="rounded-full pr-2 pl-3" aria-label="Open menu" {...props}>
+    <Button variant="outline" className="relative rounded-full pr-2 pl-3" aria-label="Open menu" {...props}>
       <Menu />
       {account ? (
         <PersonAvatar name={account.name} photoUrl={account.photoUrl} className="size-7" fallbackClassName="text-xs" />
@@ -32,6 +38,7 @@ export function RenterAccountMenuButton({
           <UserRound className="size-4" />
         </span>
       )}
+      {indicator}
     </Button>
   );
 }
@@ -40,15 +47,19 @@ export function RenterAccountMenuButton({
  * Account menu of the renter site. Reads the session, so it must be rendered inside <Suspense> (see SiteHeader).
  * A guest gets log in and sign up; a renter gets trips and the account; someone logged in to the host portal is
  * sent back there, because a host login is not a renter account. Login links are plain <a>, not <Link>, so they are
- * never prefetched: they start the Keycloak login.
+ * never prefetched: they start the Keycloak login. For a renter it also mounts `MessagingLive` (the chat connection on
+ * every page of the site) and shows unread messages on the button and the Inbox item.
  */
 export async function RenterAccountMenu() {
   const account = await getCurrentAccount();
 
+  const renter = account?.kind === "renter";
+
   return (
     <DropdownMenu>
+      {renter && <MessagingLive side="renter" />}
       <DropdownMenuTrigger asChild>
-        <RenterAccountMenuButton account={account} />
+        <RenterAccountMenuButton account={account} indicator={renter ? <UnreadMessagesDot /> : undefined} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         {account?.kind === "renter" && (
@@ -65,7 +76,10 @@ export async function RenterAccountMenu() {
               <Link href="/favourites">Favourites</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href="/inbox">Inbox</Link>
+              <Link href="/inbox">
+                Inbox
+                <UnreadMessagesBadge className="ml-auto" />
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/account/verification">Driver&apos;s license</Link>

@@ -2,14 +2,17 @@ import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { HostSidebar } from "@/features/hosts/server";
+import { MessagingLive } from "@/features/messaging";
 
 /**
  * The host portal: its own layout with a sidebar, separate from the renter site. Every page under it needs a host
- * login; src/proxy.ts sends anyone else to /host/login.
+ * login; src/proxy.ts sends anyone else to /host/login. `MessagingLive` keeps the chat connection open on every page,
+ * so a booking's new conversation and new messages arrive wherever the host is.
  */
 export default function HostPortalLayout({ children }: LayoutProps<"/host">) {
   return (
     <SidebarProvider className="mode-host">
+      <MessagingLive side="host" />
       <HostSidebar />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
