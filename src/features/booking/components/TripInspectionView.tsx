@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { InspectionWizard, type InspectionStage } from "@/features/inspections";
+import { useTrip } from "../hooks/useTrip";
+import { formatTripDate } from "../models/tripDates";
+import { CarThumbnail } from "./CarThumbnail";
+
+type TripInspectionViewProps = {
+  bookingId: string;
+  stage: InspectionStage;
+};
+
+/**
+ * The renter's check-in (`/trips/[id]/check-in`) or check-out (`/trips/[id]/check-out`): the trip on top, the guided
+ * inspection below. Finishing it starts the trip (check-in) or ends it (check-out), then goes back to the trip.
+ */
+export function TripInspectionView({ bookingId, stage }: TripInspectionViewProps) {
+  const view = useTrip(bookingId);
+  const router = useRouter();
+  const trip = view.trip;
+  const tripHref = `/trips/${bookingId}`;
+  const checkIn = stage === "CHECK_IN";
+
+  const header = (
+    <div className="flex flex-col gap-3">
+      <Button asChild variant="ghost" size="sm" className="w-fit">
+        <Link href={tripHref}>
+          <ArrowLeft /> Trip
+        </Link>
+      </Button>
+      {trip && (
+        <div className="flex items-center gap-3">
+          <CarThumbnail url={trip.thumbnailUrl} alt={trip.carName ?? "Car"} className="w-20" />
+          <div className="min-w-0">
+            <p className="truncate text-label">{trip.carName ?? "Your car"}</p>
+            <p className="text-caption text-muted-foreground">
+              {formatTripDate(trip.startDate)} to {formatTripDate(trip.endDate)}
+              {trip.city ? ` · ${trip.city}` : ""}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const onFinished = async () => {
+    await (checkIn ? view.start.run() : view.end.run());
+    toast.success(checkIn ? "Check-in saved. Enjoy the drive!" : "Check-out saved. Thanks for driving with us.");
+    router.push(tripHref);
+  };
+
+  return (
+    <InspectionWizard
+      bookingId={bookingId}
+      stage={stage}
+      header={header}
+      onFinished={onFinished}
+      backLink={
+        <Button asChild variant="outline" size="sm">
+          <Link href={tripHref}>Back to the trip</Link>
+        </Button>
+      }
+    />
+  );
+}
