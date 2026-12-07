@@ -2,6 +2,7 @@ import { createSelector } from "@reduxjs/toolkit";
 import { addDays, format, parseISO } from "date-fns";
 import type { Booking } from "@/features/booking";
 import { listingTitle, type Listing } from "@/features/listing";
+import { ratingLabel, type RatingSummary } from "@/features/reviews";
 import { formatMoney, formatMoment } from "@/lib/format";
 import type { RootState } from "@/store/store";
 import type {
@@ -28,14 +29,26 @@ const selectOverview = (state: RootState) => state.dashboard.overview;
 const AGENDA_DAYS = 7;
 
 /** Goals after Turo's All-Star Host thresholds: guidance for the host, not enforced anywhere. */
-export const RELIABILITY_GOALS = { acceptance: 0.9, response: 0.95, cancellation: 0.03 } as const;
+export const RELIABILITY_GOALS = {
+  acceptance: 0.9,
+  response: 0.95,
+  cancellation: 0.03,
+} as const;
 
 // ---------- formatting ----------
 
-const percent = (rate: number | null) => (rate === null ? "–" : `${Math.round(rate * 100)}%`);
+const percent = (rate: number | null) =>
+  rate === null ? "–" : `${Math.round(rate * 100)}%`;
 const day = (iso: string) => format(parseISO(iso), "d MMM");
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-const money = (amount: number, currency: string | null) => (currency ? formatMoney(amount, currency) : "–");
+/** "5 Nov", or "5 Nov 2027" when it isn't in the same year as `today`. */
+const dayFrom = (iso: string, today: string) =>
+  iso.slice(0, 4) === today.slice(0, 4)
+    ? day(iso)
+    : format(parseISO(iso), "d MMM yyyy");
+const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`;
+const money = (amount: number, currency: string | null) =>
+  currency ? formatMoney(amount, currency) : "–";
 const carName = (trip: Booking) => trip.carName ?? "Your car";
 
 /** "42 min", "3 h 10 min", "2 days". */
@@ -65,7 +78,12 @@ export const selectAgenda = createSelector(
     const tomorrow = format(addDays(parseISO(today), 1), "yyyy-MM-dd");
     const entries: (AgendaEntry & { date: string })[] = [];
     for (const trip of overview?.bookings ?? []) {
-      const kind = trip.status === "CONFIRMED" ? "pick-up" : trip.status === "IN_PROGRESS" ? "return" : null;
+      const kind =
+        trip.status === "CONFIRMED"
+          ? "pick-up"
+          : trip.status === "IN_PROGRESS"
+            ? "return"
+            : null;
       const date = kind === "pick-up" ? trip.startDate : trip.endDate;
       if (!kind || date > until) continue;
       entries.push({
@@ -81,7 +99,9 @@ export const selectAgenda = createSelector(
       });
     }
     const groups = new Map<string, AgendaDay>();
-    for (const entry of entries.sort((a, b) => a.date.localeCompare(b.date) || a.kind.localeCompare(b.kind))) {
+    for (const entry of entries.sort(
+      (a, b) => a.date.localeCompare(b.date) || a.kind.localeCompare(b.kind),
+    )) {
       const key = entry.overdue ? "overdue" : entry.date;
       const label = entry.overdue
         ? "Overdue"
@@ -104,7 +124,9 @@ export const selectAttentionItems = createSelector(
   (overview, unreadMessages): AttentionItem[] => {
     if (!overview) return [];
     const items: AttentionItem[] = [];
-    const requests = (overview.bookings ?? []).filter((trip) => trip.status === "REQUESTED");
+    const requests = (overview.bookings ?? []).filter(
+      (trip) => trip.status === "REQUESTED",
+    );
     if (requests.length > 0) {
       const deadline = requests
         .map((trip) => trip.responseDeadline)
@@ -113,7 +135,10 @@ export const selectAttentionItems = createSelector(
       items.push({
         id: "requests",
         kind: "requests",
-        title: requests.length === 1 ? "1 booking request is waiting" : `${requests.length} booking requests are waiting`,
+        title:
+          requests.length === 1
+            ? "1 booking request is waiting"
+            : `${requests.length} booking requests are waiting`,
         description: deadline
           ? `Answer by ${formatMoment(deadline)}, or the request expires.`
           : "Accept or decline before the request expires.",
@@ -126,8 +151,12 @@ export const selectAttentionItems = createSelector(
       items.push({
         id: "messages",
         kind: "messages",
-        title: unreadMessages === 1 ? "1 unread message" : `${unreadMessages} unread messages`,
-        description: "Renters wait for an answer. Quick replies keep your response time low.",
+        title:
+          unreadMessages === 1
+            ? "1 unread message"
+            : `${unreadMessages} unread messages`,
+        description:
+          "Renters wait for an answer. Quick replies keep your response time low.",
         href: "/host/messages",
         action: "Read",
         urgent: true,
@@ -139,7 +168,9 @@ export const selectAttentionItems = createSelector(
         id: "paused-payouts",
         kind: "paused-payouts",
         title: "Your payouts are paused",
-        description: balance.frozenReason ?? "We are looking into a trip. Your earnings keep adding up.",
+        description:
+          balance.frozenReason ??
+          "We are looking into a trip. Your earnings keep adding up.",
         href: "/host/settings/payouts",
         action: "See why",
         urgent: false,
@@ -150,7 +181,10 @@ export const selectAttentionItems = createSelector(
       items.push({
         id: "payouts",
         kind: "payouts",
-        title: account.status === "RESTRICTED" ? "Your payout account needs attention" : "Set up your payouts",
+        title:
+          account.status === "RESTRICTED"
+            ? "Your payout account needs attention"
+            : "Set up your payouts",
         description:
           account.status === "RESTRICTED"
             ? "Our payment provider needs more details before it can send your earnings."
@@ -160,14 +194,19 @@ export const selectAttentionItems = createSelector(
         urgent: account.status === "RESTRICTED",
       });
     }
-    const missing = (overview.hostAccount?.missingForActivation ?? []).filter((item) => item !== "PAYOUT_ACCOUNT");
+    const missing = (overview.hostAccount?.missingForActivation ?? []).filter(
+      (item) => item !== "PAYOUT_ACCOUNT",
+    );
     if (overview.hostAccount?.status === "ONBOARDING" && missing.length > 0) {
-      const profileOnly = missing.every((item) => item === "PROFILE_PHOTO" || item === "PHONE_NUMBER");
+      const profileOnly = missing.every(
+        (item) => item === "PROFILE_PHOTO" || item === "PHONE_NUMBER",
+      );
       items.push({
         id: "setup",
         kind: "setup",
         title: "Finish your host setup",
-        description: "Your cars go live once your profile photo, mobile number and host agreement are done.",
+        description:
+          "Your cars go live once your profile photo, mobile number and host agreement are done.",
         href: profileOnly ? "/host/settings/profile" : "/host/vehicles",
         action: "Finish",
         urgent: false,
@@ -201,7 +240,8 @@ export const selectAttentionItems = createSelector(
           id: `damage-${listing.id}`,
           kind: "damage",
           title: `${listingTitle(listing)}: ${plural(damage, "open damage report")}`,
-          description: "Renters reported damage at check-in or check-out. Mark it repaired once it's fixed.",
+          description:
+            "Renters reported damage at check-in or check-out. Mark it repaired once it's fixed.",
           href: `/host/vehicles/${listing.id}/damage`,
           action: "Review",
           urgent: false,
@@ -212,52 +252,77 @@ export const selectAttentionItems = createSelector(
   },
 );
 
-/** Earned this month, trips this month, utilization of the last 30 days and the rating (once reviews exist). */
-export const selectHeadline = createSelector([selectOverview], (overview): StatTile[] => {
-  const earnings = overview?.earnings;
-  const performance = overview?.performance;
-  const thisMonth = earnings?.thisMonth.amount ?? 0;
-  const lastMonth = earnings?.lastMonth.amount ?? 0;
-  const month = performance?.months.at(-1);
-  return [
-    {
-      id: "earned",
-      label: "Earned this month",
-      value: earnings ? formatMoney(thisMonth, earnings.currency) : "–",
-      hint: earnings
-        ? lastMonth > 0
-          ? `${thisMonth >= lastMonth ? "Up" : "Down"} ${Math.round((Math.abs(thisMonth - lastMonth) / lastMonth) * 100)}% on last month (${formatMoney(lastMonth, earnings.currency)})`
-          : "After the platform fee, by pick-up day"
-        : "Earnings aren't switched on yet",
-      href: "/host/performance",
-      trend: earnings && lastMonth > 0 ? (thisMonth >= lastMonth ? "up" : "down") : null,
-    },
-    {
-      id: "trips",
-      label: "Trips this month",
-      value: String(month?.tripsStarted ?? 0),
-      hint: performance ? `${plural(performance.trips.upcoming, "upcoming trip")}` : "–",
-      href: "/host/trips",
-      trend: null,
-    },
-    {
-      id: "utilization",
-      label: "Utilization, last 30 days",
-      value: percent(performance?.last30Days.rate ?? null),
-      hint: performance ? utilizationHint(performance.last30Days) : "–",
-      href: "/host/performance",
-      trend: null,
-    },
-    {
-      id: "rating",
-      label: "Rating",
-      value: "–",
-      hint: "Shows once renters review their trips",
-      href: null,
-      trend: null,
-    },
-  ];
-});
+/** "4.8", "New" below 3 reviews (the rating isn't shown yet), or a dash. */
+const ratingValue = (rating: RatingSummary | null) =>
+  !rating || rating.reviewCount === 0
+    ? "–"
+    : rating.rating === null
+      ? "New"
+      : rating.rating.toFixed(1);
+
+const ratingHint = (rating: RatingSummary) =>
+  rating.reviewCount === 0
+    ? "No reviews yet"
+    : rating.rating === null
+      ? `${ratingLabel(rating)}: your rating shows from 3 reviews`
+      : `From ${rating.reviewCount === 1 ? "1 review" : `${rating.reviewCount} reviews`}`;
+
+/** Earned this month, trips this month, utilization of the last 30 days and the rating. */
+export const selectHeadline = createSelector(
+  [selectOverview],
+  (overview): StatTile[] => {
+    const earnings = overview?.earnings;
+    const performance = overview?.performance;
+    const thisMonth = earnings?.thisMonth.amount ?? 0;
+    const lastMonth = earnings?.lastMonth.amount ?? 0;
+    const month = performance?.months.at(-1);
+    return [
+      {
+        id: "earned",
+        label: "Earned this month",
+        value: earnings ? formatMoney(thisMonth, earnings.currency) : "–",
+        hint: earnings
+          ? lastMonth > 0
+            ? `${thisMonth >= lastMonth ? "Up" : "Down"} ${Math.round((Math.abs(thisMonth - lastMonth) / lastMonth) * 100)}% on last month (${formatMoney(lastMonth, earnings.currency)})`
+            : "After the platform fee, by pick-up day"
+          : "Earnings aren't switched on yet",
+        href: "/host/performance",
+        trend:
+          earnings && lastMonth > 0
+            ? thisMonth >= lastMonth
+              ? "up"
+              : "down"
+            : null,
+      },
+      {
+        id: "trips",
+        label: "Trips this month",
+        value: String(month?.tripsStarted ?? 0),
+        hint: performance
+          ? `${plural(performance.trips.upcoming, "upcoming trip")}`
+          : "–",
+        href: "/host/trips",
+        trend: null,
+      },
+      {
+        id: "utilization",
+        label: "Utilization, last 30 days",
+        value: percent(performance?.last30Days.rate ?? null),
+        hint: performance ? utilizationHint(performance.last30Days) : "–",
+        href: "/host/performance",
+        trend: null,
+      },
+      {
+        id: "rating",
+        label: "Rating",
+        value: ratingValue(overview?.rating ?? null),
+        hint: overview?.rating ? ratingHint(overview.rating) : "–",
+        href: "/host/reviews",
+        trend: null,
+      },
+    ];
+  },
+);
 
 const PAYOUT_ACCOUNT_BADGE = {
   NOT_STARTED: { label: "Not set up", variant: "neutral-soft" },
@@ -266,31 +331,55 @@ const PAYOUT_ACCOUNT_BADGE = {
   RESTRICTED: { label: "Needs attention", variant: "destructive-soft" },
 } as const;
 
-const PAYOUT_STATUS = { REQUESTED: "On its way", SENT: "Sent", FAILED: "Delayed", OFFSET: "Paid what you owed" } as const;
+const PAYOUT_STATUS = {
+  REQUESTED: "On its way",
+  SENT: "Sent",
+  FAILED: "Delayed",
+  OFFSET: "Paid what you owed",
+} as const;
 
 /** The host's money at a glance, or null when Balances isn't switched on. */
-export const selectMoneySummary = createSelector([selectOverview], (overview): MoneySummary | null => {
-  const balance = overview?.balance;
-  if (!balance) return null;
-  const latest = [...(overview.payouts ?? [])].sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))[0];
-  return {
-    pending: formatMoney(balance.pending.amount, balance.pending.currency),
-    available: formatMoney(balance.available.amount, balance.available.currency),
-    paidOut: formatMoney(balance.paidOut.amount, balance.paidOut.currency),
-    owed: balance.owed.amount > 0 ? formatMoney(balance.owed.amount, balance.owed.currency) : null,
-    pausedReason: balance.frozen ? (balance.frozenReason ?? "We are looking into a trip") : null,
-    latestPayout: latest
-      ? {
-          amount: formatMoney(latest.amount.amount, latest.amount.currency),
-          date: day(latest.sentAt ?? latest.requestedAt),
-          status: PAYOUT_STATUS[latest.status],
-        }
-      : null,
-    payoutAccount: overview.payoutAccount ? PAYOUT_ACCOUNT_BADGE[overview.payoutAccount.status] : null,
-  };
-});
+export const selectMoneySummary = createSelector(
+  [selectOverview],
+  (overview): MoneySummary | null => {
+    const balance = overview?.balance;
+    if (!balance) return null;
+    const latest = [...(overview.payouts ?? [])].sort((a, b) =>
+      b.requestedAt.localeCompare(a.requestedAt),
+    )[0];
+    return {
+      pending: formatMoney(balance.pending.amount, balance.pending.currency),
+      available: formatMoney(
+        balance.available.amount,
+        balance.available.currency,
+      ),
+      paidOut: formatMoney(balance.paidOut.amount, balance.paidOut.currency),
+      owed:
+        balance.owed.amount > 0
+          ? formatMoney(balance.owed.amount, balance.owed.currency)
+          : null,
+      pausedReason: balance.frozen
+        ? (balance.frozenReason ?? "We are looking into a trip")
+        : null,
+      latestPayout: latest
+        ? {
+            amount: formatMoney(latest.amount.amount, latest.amount.currency),
+            date: day(latest.sentAt ?? latest.requestedAt),
+            status: PAYOUT_STATUS[latest.status],
+          }
+        : null,
+      payoutAccount: overview.payoutAccount
+        ? PAYOUT_ACCOUNT_BADGE[overview.payoutAccount.status]
+        : null,
+    };
+  },
+);
 
-const nextTripOf = (listing: Listing, bookings: Booking[], today: string): string | null => {
+const nextTripOf = (
+  listing: Listing,
+  bookings: Booking[],
+  today: string,
+): string | null => {
   const ofCar = bookings.filter((trip) => trip.listingId === listing.id);
   const current = ofCar.find((trip) => trip.status === "IN_PROGRESS");
   if (current) return `On a trip until ${day(current.endDate)}`;
@@ -298,7 +387,9 @@ const nextTripOf = (listing: Listing, bookings: Booking[], today: string): strin
     .filter((trip) => trip.status === "CONFIRMED" && trip.endDate > today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   if (!next) return null;
-  return next.startDate < today ? `Pick-up was due ${day(next.startDate)}` : `Next trip ${day(next.startDate)}`;
+  return next.startDate < today
+    ? `Pick-up was due ${day(next.startDate)}`
+    : `Next trip ${dayFrom(next.startDate, today)}`;
 };
 
 /** The host's cars, delisted ones left out, with their next trip and open damage. */
@@ -311,48 +402,76 @@ export const selectDashboardCars = createSelector(
         id: listing.id,
         name: listingTitle(listing),
         status: listing.status,
-        thumbnailUrl: listing.photos.find((photo) => photo.processed)?.thumbnailUrl ?? null,
+        thumbnailUrl:
+          listing.photos.find((photo) => photo.processed)?.thumbnailUrl ?? null,
         nextTrip: nextTripOf(listing, overview?.bookings ?? [], today),
         openDamage: overview?.damage[listing.id]?.length ?? 0,
         href:
-          listing.status === "IN_PROGRESS" ? `/host/vehicles/${listing.id}/setup` : `/host/calendar?car=${listing.id}`,
+          listing.status === "IN_PROGRESS"
+            ? `/host/vehicles/${listing.id}/setup`
+            : `/host/calendar?car=${listing.id}`,
       })),
 );
 
 // ---------- Performance ----------
 
-const selectPeriod = (state: RootState, months: number) => state.dashboard.performance[months];
+const selectPeriod = (state: RootState, months: number) =>
+  state.dashboard.performance[months];
 
-export const selectPerformancePeriod = createSelector([selectPeriod], (period) => ({
-  state: period?.state ?? "idle",
-  error: period?.error ?? null,
-  report: period?.report ?? null,
-}));
+export const selectPerformancePeriod = createSelector(
+  [selectPeriod],
+  (period) => ({
+    state: period?.state ?? "idle",
+    error: period?.error ?? null,
+    report: period?.report ?? null,
+  }),
+);
 
 const sumUtilization = (items: Utilization[]): Utilization => {
   const bookedDays = items.reduce((sum, item) => sum + item.bookedDays, 0);
   const bookableDays = items.reduce((sum, item) => sum + item.bookableDays, 0);
-  return { bookedDays, bookableDays, rate: bookableDays === 0 ? null : Math.min(1, bookedDays / bookableDays) };
+  return {
+    bookedDays,
+    bookableDays,
+    rate: bookableDays === 0 ? null : Math.min(1, bookedDays / bookableDays),
+  };
 };
 
 const monthLabel = (month: string) => format(parseISO(`${month}-01`), "MMM");
-const monthLongLabel = (month: string) => format(parseISO(`${month}-01`), "MMMM yyyy");
+const monthLongLabel = (month: string) =>
+  format(parseISO(`${month}-01`), "MMMM yyyy");
 
 /** The derived parts of a Performance report, ready to render. */
 export function toPerformanceView(report: HostPerformanceReport) {
   const { performance, earnings } = report;
-  const utilization = sumUtilization(performance.months.map((month) => month.utilization));
-  const bookingValue = performance.months.reduce((sum, month) => sum + month.bookingValue, 0);
-  const earned = earnings?.months.reduce((sum, month) => sum + month.earned.amount, 0) ?? null;
-  const tripsStarted = performance.months.reduce((sum, month) => sum + month.tripsStarted, 0);
-  const period = report.months === 1 ? "this month" : `the last ${report.months} months`;
+  const utilization = sumUtilization(
+    performance.months.map((month) => month.utilization),
+  );
+  const bookingValue = performance.months.reduce(
+    (sum, month) => sum + month.bookingValue,
+    0,
+  );
+  const earned =
+    earnings?.months.reduce((sum, month) => sum + month.earned.amount, 0) ??
+    null;
+  const tripsStarted = performance.months.reduce(
+    (sum, month) => sum + month.tripsStarted,
+    0,
+  );
+  const period =
+    report.months === 1 ? "this month" : `the last ${report.months} months`;
 
   const tiles: StatTile[] = [
     {
       id: "earned",
       label: "Earned",
-      value: earnings && earned !== null ? formatMoney(earned, earnings.currency) : "–",
-      hint: earnings ? `Your share after the platform fee, ${period}` : "Earnings aren't switched on yet",
+      value:
+        earnings && earned !== null
+          ? formatMoney(earned, earnings.currency)
+          : "–",
+      hint: earnings
+        ? `Your share after the platform fee, ${period}`
+        : "Earnings aren't switched on yet",
       href: null,
       trend: null,
     },
@@ -375,7 +494,10 @@ export function toPerformanceView(report: HostPerformanceReport) {
     {
       id: "rate",
       label: "Average daily rate",
-      value: utilization.bookedDays === 0 ? "–" : money(bookingValue / utilization.bookedDays, performance.currency),
+      value:
+        utilization.bookedDays === 0
+          ? "–"
+          : money(bookingValue / utilization.bookedDays, performance.currency),
       hint: "What renters paid per booked day",
       href: null,
       trend: null,
@@ -390,13 +512,18 @@ export function toPerformanceView(report: HostPerformanceReport) {
       }))
     : null;
 
-  const utilizationChart: UtilizationMonth[] = performance.months.map((month) => ({
-    month: monthLabel(month.month),
-    label: monthLongLabel(month.month),
-    value: month.utilization.rate === null ? 0 : Math.round(month.utilization.rate * 100),
-    bookedDays: month.utilization.bookedDays,
-    bookableDays: month.utilization.bookableDays,
-  }));
+  const utilizationChart: UtilizationMonth[] = performance.months.map(
+    (month) => ({
+      month: monthLabel(month.month),
+      label: monthLongLabel(month.month),
+      value:
+        month.utilization.rate === null
+          ? 0
+          : Math.round(month.utilization.rate * 100),
+      bookedDays: month.utilization.bookedDays,
+      bookableDays: month.utilization.bookableDays,
+    }),
+  );
 
   const r = performance.reliability;
   const answered = r.accepted + r.declined;
@@ -407,8 +534,14 @@ export function toPerformanceView(report: HostPerformanceReport) {
       value: percent(r.acceptanceRate),
       progress: r.acceptanceRate === null ? null : r.acceptanceRate * 100,
       goal: `Goal: ${percent(RELIABILITY_GOALS.acceptance)} or more`,
-      onTrack: r.acceptanceRate === null ? null : r.acceptanceRate >= RELIABILITY_GOALS.acceptance,
-      hint: r.requests === 0 ? "No requests yet" : `${r.accepted} of ${r.accepted + r.declined + r.expired} requests accepted`,
+      onTrack:
+        r.acceptanceRate === null
+          ? null
+          : r.acceptanceRate >= RELIABILITY_GOALS.acceptance,
+      hint:
+        r.requests === 0
+          ? "No requests yet"
+          : `${r.accepted} of ${r.accepted + r.declined + r.expired} requests accepted`,
     },
     {
       id: "response",
@@ -416,8 +549,14 @@ export function toPerformanceView(report: HostPerformanceReport) {
       value: percent(r.responseRate),
       progress: r.responseRate === null ? null : r.responseRate * 100,
       goal: `Goal: ${percent(RELIABILITY_GOALS.response)} or more`,
-      onTrack: r.responseRate === null ? null : r.responseRate >= RELIABILITY_GOALS.response,
-      hint: r.requests === 0 ? "No requests yet" : `${plural(r.expired, "request")} expired without an answer`,
+      onTrack:
+        r.responseRate === null
+          ? null
+          : r.responseRate >= RELIABILITY_GOALS.response,
+      hint:
+        r.requests === 0
+          ? "No requests yet"
+          : `${plural(r.expired, "request")} expired without an answer`,
     },
     {
       id: "response-time",
@@ -425,8 +564,14 @@ export function toPerformanceView(report: HostPerformanceReport) {
       value: formatResponseTime(r.medianResponseMinutes),
       progress: null,
       goal: "Within a few hours",
-      onTrack: r.medianResponseMinutes === null ? null : r.medianResponseMinutes <= 4 * 60,
-      hint: answered === 0 ? "Once you answer a request" : "Half of your answers came faster than this",
+      onTrack:
+        r.medianResponseMinutes === null
+          ? null
+          : r.medianResponseMinutes <= 4 * 60,
+      hint:
+        answered === 0
+          ? "Once you answer a request"
+          : "Half of your answers came faster than this",
     },
     {
       id: "cancellation",
@@ -434,7 +579,10 @@ export function toPerformanceView(report: HostPerformanceReport) {
       value: percent(r.cancellationRate),
       progress: r.cancellationRate === null ? null : r.cancellationRate * 100,
       goal: `Goal: ${percent(RELIABILITY_GOALS.cancellation)} or less`,
-      onTrack: r.cancellationRate === null ? null : r.cancellationRate <= RELIABILITY_GOALS.cancellation,
+      onTrack:
+        r.cancellationRate === null
+          ? null
+          : r.cancellationRate <= RELIABILITY_GOALS.cancellation,
       hint:
         r.confirmedBookings === 0
           ? "No bookings yet"
@@ -447,13 +595,23 @@ export function toPerformanceView(report: HostPerformanceReport) {
     { id: "completed", label: "Completed", value: t.completed },
     { id: "in-progress", label: "On a trip now", value: t.inProgress },
     { id: "upcoming", label: "Upcoming", value: t.upcoming },
-    { id: "cancelled-host", label: "Cancelled by you", value: t.cancelledByHost },
-    { id: "cancelled-renter", label: "Cancelled by renters", value: t.cancelledByRenter },
+    {
+      id: "cancelled-host",
+      label: "Cancelled by you",
+      value: t.cancelledByHost,
+    },
+    {
+      id: "cancelled-renter",
+      label: "Cancelled by renters",
+      value: t.cancelledByRenter,
+    },
     { id: "declined", label: "Requests you declined", value: t.declined },
     { id: "expired", label: "Requests that expired", value: t.expired },
   ];
 
-  const earnedByCar = new Map((earnings?.cars ?? []).map((car) => [car.listingId, car.earned]));
+  const earnedByCar = new Map(
+    (earnings?.cars ?? []).map((car) => [car.listingId, car.earned]),
+  );
   const cars: CarPerformanceRow[] = performance.cars.map((car) => {
     const carEarned = earnedByCar.get(car.listingId);
     return {
@@ -464,8 +622,15 @@ export function toPerformanceView(report: HostPerformanceReport) {
       trips: car.tripsStarted,
       bookedDays: car.utilization.bookedDays,
       utilization: percent(car.utilization.rate),
-      averageDailyRate: car.averageDailyRate === null ? "–" : money(car.averageDailyRate, performance.currency),
-      earned: carEarned ? formatMoney(carEarned.amount, carEarned.currency) : earnings ? money(0, earnings.currency) : "–",
+      averageDailyRate:
+        car.averageDailyRate === null
+          ? "–"
+          : money(car.averageDailyRate, performance.currency),
+      earned: carEarned
+        ? formatMoney(carEarned.amount, carEarned.currency)
+        : earnings
+          ? money(0, earnings.currency)
+          : "–",
     };
   });
 
@@ -476,6 +641,7 @@ export function toPerformanceView(report: HostPerformanceReport) {
     utilizationChart,
     reliability,
     reliabilitySince: day(r.since),
+    rating: report.rating,
     trips,
     cars,
   };
@@ -484,6 +650,8 @@ export function toPerformanceView(report: HostPerformanceReport) {
 export type PerformanceView = ReturnType<typeof toPerformanceView>;
 
 /** The Performance tab for a number of months, ready to render (null until loaded). */
-export const selectPerformanceView = createSelector([selectPeriod], (period): PerformanceView | null =>
-  period?.report ? toPerformanceView(period.report) : null,
+export const selectPerformanceView = createSelector(
+  [selectPeriod],
+  (period): PerformanceView | null =>
+    period?.report ? toPerformanceView(period.report) : null,
 );
