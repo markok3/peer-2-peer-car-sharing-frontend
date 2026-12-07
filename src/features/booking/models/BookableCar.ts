@@ -4,6 +4,11 @@
  */
 export type BookableCar = {
   listingId: string;
+  /** "Toyota RAV4 2022" */
+  carName: string;
+  thumbnailUrl: string | null;
+  /** Booked at once, or a request the host answers within 24 hours. */
+  bookingMode: "INSTANT" | "REQUEST";
   dailyPrice: { amount: number; currency: string };
   minTripDays: number;
   maxTripDays: number;

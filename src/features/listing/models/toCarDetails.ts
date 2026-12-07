@@ -101,6 +101,9 @@ export function toCarDetails(listing: PublicListing): CarDetails {
       dailyPrice && availability
         ? {
             listingId: listing.id,
+            carName: car ? `${title} ${car.year}` : title,
+            thumbnailUrl: listing.photos.find((photo) => photo.processed)?.smallUrl ?? listing.photoUrls[0] ?? null,
+            bookingMode: availability.bookingMode,
             dailyPrice,
             minTripDays: availability.minTripDays,
             maxTripDays: availability.maxTripDays,

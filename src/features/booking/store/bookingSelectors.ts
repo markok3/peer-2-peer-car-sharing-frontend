@@ -1,35 +1,80 @@
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "@/store/store";
+import type { Booking } from "../models/Booking";
+import { ACTIVE_STATUSES } from "../models/bookingStatus";
 
 const selectBooking = (state: RootState) => state.booking;
+const selectTrips = (state: RootState) => state.booking.trips;
+const selectMyTripIds = (state: RootState) => state.booking.myTripIds;
 
-/** The renter cannot book yet (Booking's RenterCannotBookException): the message names the renter's id. */
+export const selectBookingSaving = (state: RootState) => state.booking.saving;
+export const selectBookingError = (state: RootState) => state.booking.error;
+export const selectMyTripsStatus = (state: RootState) => state.booking.myTripsStatus;
+export const selectHostCars = (state: RootState) => state.booking.hostCars;
+export const selectHostCarsStatus = (state: RootState) => state.booking.hostCarsStatus;
+export const selectHostCalendar = (state: RootState) => state.booking.hostCalendar;
+export const selectHostCalendarStatus = (state: RootState) => state.booking.hostCalendarStatus;
+
+export const selectTrip = (state: RootState, bookingId: string): Booking | null =>
+  state.booking.trips[bookingId] ?? null;
+
+export const selectUnavailablePeriods = (state: RootState, listingId: string) =>
+  state.booking.unavailable[listingId] ?? null;
+
+/** The Renter cannot book yet (Booking's RenterCannotBookException): the message names the renter's id. */
 const RENTER_CANNOT_BOOK = /cannot book/i;
 
-/**
- * Selector factory (one per booking box): the box's state for one car. The latest booking and the error only count
- * for the car they are about. Backend messages are shown as they are, except where they are written for developers.
- */
-export const makeSelectTripBooking = () =>
-  createSelector(
-    [selectBooking, (_state: RootState, listingId: string) => listingId],
-    (booking, listingId) => {
-      const error = booking.errorListingId === listingId ? booking.error : null;
-      let errorMessage: string | null = null;
-      if (error?.status === 401) {
-        errorMessage = "Your session has ended. Log in again to book.";
-      } else if (error && RENTER_CANNOT_BOOK.test(error.message)) {
-        errorMessage =
-          "You can book once your driver's license is verified and valid until the end of the trip.";
-      } else if (error) {
-        errorMessage = error.message || "We couldn't book this car. Please try again.";
+/** The latest error, in words for people; backend messages are shown as they are unless written for developers. */
+export const selectBookingErrorMessage = createSelector([selectBooking], ({ error }) => {
+  if (!error) return null;
+  if (error.status === 401) return "Your session has ended. Log in again.";
+  if (RENTER_CANNOT_BOOK.test(error.message)) {
+    return "You can book once your driver's license is verified and valid until the end of the trip.";
+  }
+  return error.message || "Something went wrong. Please try again.";
+});
+
+const myTrips = createSelector([selectTrips, selectMyTripIds], (trips, ids) =>
+  ids ? ids.map((id) => trips[id]).filter((trip): trip is Booking => Boolean(trip)) : null,
+);
+
+const byStart = (a: Booking, b: Booking) => a.startDate.localeCompare(b.startDate);
+
+/** The renter's trips: upcoming (requests, confirmed, under way; soonest first) and past (latest first). */
+export const selectRenterTripTabs = createSelector([myTrips], (trips) =>
+  trips
+    ? {
+        upcoming: trips.filter((trip) => ACTIVE_STATUSES.includes(trip.status)).sort(byStart),
+        past: trips.filter((trip) => !ACTIVE_STATUSES.includes(trip.status)),
       }
-      return {
-        busy: booking.busy,
-        booked: booking.latest?.listingId === listingId ? booking.latest : null,
-        error,
-        errorMessage,
-        sessionEnded: error?.status === 401,
-      };
-    },
+    : null,
+);
+
+/** The host's trips: open requests (soonest deadline first), upcoming, in progress, and history. */
+export const selectHostTripTabs = createSelector([myTrips], (trips) =>
+  trips
+    ? {
+        requests: trips
+          .filter((trip) => trip.status === "REQUESTED")
+          .sort((a, b) => (a.responseDeadline ?? "").localeCompare(b.responseDeadline ?? "")),
+        upcoming: trips.filter((trip) => trip.status === "CONFIRMED").sort(byStart),
+        inProgress: trips.filter((trip) => trip.status === "IN_PROGRESS").sort(byStart),
+        history: trips.filter((trip) => !ACTIVE_STATUSES.includes(trip.status)),
+      }
+    : null,
+);
+
+/** Other open requests for the same car that ask for some of the same days (accepting declines them). */
+export const makeSelectOverlappingRequests = () =>
+  createSelector([selectTrips, (_state: RootState, booking: Booking | null) => booking], (trips, booking) =>
+    booking && booking.status === "REQUESTED"
+      ? Object.values(trips).filter(
+          (other) =>
+            other.id !== booking.id &&
+            other.status === "REQUESTED" &&
+            other.listingId === booking.listingId &&
+            other.startDate < booking.endDate &&
+            booking.startDate < other.endDate,
+        )
+      : [],
   );
