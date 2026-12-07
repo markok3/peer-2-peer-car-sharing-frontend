@@ -144,7 +144,7 @@ Turo-style, resumable wizard: `/host/vehicles` (My cars: status, continue setup,
 
 ## Home page cars
 
-The rows under the hero are real public listings. Each hero tab is a filter the backend supports (`features/listing/data/collectionCategories.ts`: All, SUVs, Electric & hybrid, Family). Flow: `useHomeCollections(category)` → thunk `loadHomeCollections` (once per tab, kept in `listing.home`, again only after a failure) → server action `getHomeCollections` (`GET /api/v1/listings/browse` newest and cheapest, `GET /api/v1/listings/cities` and the newest per top city) → `makeSelectHomeCollections` (row titles, drops empty rows and rows that repeat the cars of a row above, `toCarSummary`) → `FeaturedCollections` (skeletons, error with retry, empty state). `toCarSummary` turns a backend listing into a card; reviews, trips, delivery and instant booking stay empty until the backend has them. Car photos skip the Next.js image optimizer: Media serves resized WebP variants.
+The rows under the hero are real public listings. Each hero tab is a filter the backend supports (`features/listing/data/collectionCategories.ts`: All, SUVs, Electric & hybrid, Family). Flow: `useHomeCollections(category)` → thunk `loadHomeCollections` (once per tab, kept in `listing.home`, again only after a failure) → server action `getHomeCollections` (`GET /api/v1/listings/browse` newest and cheapest, `GET /api/v1/listings/cities` and the newest per top city) → `makeSelectHomeCollections` (row titles, drops empty rows and rows that repeat the cars of a row above, `toCarSummary`) → `FeaturedCollections` (skeletons, error with retry, empty state). `toCarSummary` turns a backend listing into a card (delivery from `listing.delivery`); reviews, trips and instant booking stay empty until the backend has them. Car photos skip the Next.js image optimizer: Media serves resized WebP variants.
 
 ## Search map
 
@@ -266,3 +266,25 @@ development); without a key every piece falls back (plain inputs, OpenStreetMap 
   never sends the exact spot publicly.
 - **Trip page**: `TripPickupSpot` under "Pick-up and return" once confirmed (`Booking.pickupSpot`): map, the host's
   instructions and a Google Maps "Directions" link.
+
+## Delivery (address and airport)
+
+Backend plans: `../peer-2-peer-car-sharing/docs/booking/delivery-v1-research-and-plan.md` (address within a radius) and
+`delivery-v2-airport-handover.md` (airports). The page never computes a delivery fee: Booking quotes it.
+- **Host settings** (`/host/vehicles/[carId]/delivery`, "Delivery" on My cars; feature `listing`: `DeliverySettings`,
+  `useDeliverySettings`, `schemas/deliverySettingsSchema.ts`): address delivery (switch, radius `Slider`, base fee, per
+  km, free from N days, an example fee) and a switch per airport (fee, handover `RadioGroup`, instructions), saved
+  together with `PUT /v1/listings/{id}/delivery`.
+- **Car page:** a "Delivery" section and "Delivery available" in the booking box (`BookableCar.delivery`).
+- **Search:** "Deliver to me" sends `delivery=true` to the backend. A result's `airport` becomes `CarSummary.airportDelivery`
+  ("Airport delivery · €25" on `CarCard`); a car whose home is outside the map is pinned at the airport
+  (`toResultCar` in `useCarSearch`).
+- **Checkout** (`CheckoutDeliveryCard`, `useDeliveryChoice`, `schemas/deliveryChoiceSchema.ts`): pick-up, deliver to an
+  address (`PlaceAutocomplete` kind address, then `LocationPinPicker`; without a Maps key "Check address" uses
+  `lib/maps/geocodeAddress.ts`) or one option per airport. Each place is quoted (`getDeliveryQuote`, public); the
+  summary adds the delivery line; `usePayForTrip` and `bookCar` send the same `delivery`.
+- **Trip page:** `TripDeliverySpot` (address or airport, handover, instructions, map, directions) replaces the pick-up
+  spot; the price box shows `tripPriceAmount` and the fee.
+- **Check-out:** delivered trips get the wizard step "Where you left it" (`ParkingSpotStep`, `useParkingSpotStep`): pin
+  from the phone's position or starting at the delivery place, note, `PARKING` photo (required at airports). The review
+  and the host's trip page show it (`InspectionDetails`).
