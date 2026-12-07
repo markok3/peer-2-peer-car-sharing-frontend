@@ -2,6 +2,7 @@
 // the car and host, host reviews the renter, host replies), the car page's ratings and reviews, what hosts say about a
 // renter, and the host portal's Reviews page.
 export { CarReviewsSection } from "./components/CarReviewsSection";
+export { CategoryAverages } from "./components/CategoryAverages";
 export { HostReviewsSkeleton, HostReviewsView } from "./components/HostReviewsView";
 export { RenterReviewsCard } from "./components/RenterReviewsCard";
 export { StarRating } from "./components/StarRating";
