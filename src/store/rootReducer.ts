@@ -1,4 +1,5 @@
 import { combineReducers } from "@reduxjs/toolkit";
+import { balancesReducer } from "@/features/balances";
 import { bookingReducer } from "@/features/booking";
 import { favouritesReducer } from "@/features/favourites";
 import { hostsReducer } from "@/features/hosts";
@@ -19,5 +20,6 @@ export const rootReducer = combineReducers({
   messaging: messagingReducer,
   renters: rentersReducer,
   payments: paymentsReducer,
+  balances: balancesReducer,
   favourites: favouritesReducer,
 });

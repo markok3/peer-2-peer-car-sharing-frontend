@@ -1,11 +1,10 @@
 import { createSlice, isFulfilled, isPending, isRejected, type PayloadAction } from "@reduxjs/toolkit";
 import type { ApiError } from "@/models/ApiError";
-import type { EarningsSummary, HostPayout, PaymentsLoadState } from "../models/HostPayout";
+import type { PaymentsLoadState } from "../models/PaymentsLoadState";
 import type { PaymentMethod } from "../models/PaymentMethod";
 import type { TripPayment } from "../models/TripPayment";
 import {
   finishCardSetup,
-  loadHostPayouts,
   loadPaymentMethods,
   loadTripPayments,
   makeDefaultPaymentMethod,
@@ -17,9 +16,6 @@ export type PaymentsState = {
   methodsState: PaymentsLoadState;
   tripPayments: TripPayment[];
   tripPaymentsState: PaymentsLoadState;
-  earnings: EarningsSummary | null;
-  payouts: HostPayout[];
-  payoutsState: PaymentsLoadState;
   /** The card being made the default or removed. */
   pendingMethodId: string | null;
   /** Why loading or the last change failed. */
@@ -31,9 +27,6 @@ const initialState: PaymentsState = {
   methodsState: "idle",
   tripPayments: [],
   tripPaymentsState: "idle",
-  earnings: null,
-  payouts: [],
-  payoutsState: "idle",
   pendingMethodId: null,
   error: null,
 };
@@ -71,18 +64,6 @@ export const paymentsSlice = createSlice({
       })
       .addCase(loadTripPayments.rejected, (state, action) => {
         state.tripPaymentsState = failedState(action.payload);
-      })
-      .addCase(loadHostPayouts.pending, (state) => {
-        if (state.payoutsState !== "ready") state.payoutsState = "loading";
-      })
-      .addCase(loadHostPayouts.fulfilled, (state, action) => {
-        state.payoutsState = "ready";
-        state.earnings = action.payload.earnings;
-        state.payouts = action.payload.payouts;
-      })
-      .addCase(loadHostPayouts.rejected, (state, action) => {
-        state.payoutsState = failedState(action.payload);
-        state.error = action.payload ?? null;
       })
       .addMatcher(isPending(...methodChanges), (state, action: PayloadAction<unknown, string, { arg: string }>) => {
         state.pendingMethodId = action.meta.arg;

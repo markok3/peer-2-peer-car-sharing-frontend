@@ -3,7 +3,6 @@ import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import * as paymentsApi from "../api/paymentsApi";
 import type { CardSetup } from "../models/CardSetup";
-import type { HostPayoutsOverview } from "../models/HostPayout";
 import type { PaymentMethod } from "../models/PaymentMethod";
 import type { TripPayment } from "../models/TripPayment";
 
@@ -37,6 +36,3 @@ export const removePaymentMethod = paymentsThunk("payments/remove", (paymentMeth
 
 export const loadTripPayments = paymentsThunk<void, TripPayment[]>("payments/loadTripPayments", () => paymentsApi.getTripPayments());
 
-export const loadHostPayouts = paymentsThunk<void, HostPayoutsOverview>("payments/loadHostPayouts", () =>
-  paymentsApi.getHostPayoutsOverview(),
-);
