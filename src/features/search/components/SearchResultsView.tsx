@@ -4,7 +4,6 @@ import { List, Map as MapIcon, SearchX, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CarCard } from "@/features/listing";
 import { mapConfig } from "@/config/map";
 import { cn } from "@/lib/utils";
@@ -12,6 +11,7 @@ import { resultCardId, useCarSearch } from "../hooks/useCarSearch";
 import { ResultsMap } from "./ResultsMap";
 import { SearchBar } from "./SearchBar";
 import { SearchFilterBar } from "./SearchFilterBar";
+import { SearchResultCardsSkeleton } from "./SearchResultsSkeleton";
 
 /** Search page body: filter chips, result cards on the left, map on the right (toggle on mobile). */
 export function SearchResultsView() {
@@ -55,11 +55,7 @@ export function SearchResultsView() {
               <AlertDescription>{search.error.message}</AlertDescription>
             </Alert>
           ) : search.firstLoad ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {Array.from({ length: 4 }, (_, index) => (
-                <Skeleton key={index} className="aspect-[4/5] rounded-lg" />
-              ))}
-            </div>
+            <SearchResultCardsSkeleton />
           ) : results.length === 0 ? (
             <Empty className="border">
               <EmptyHeader>

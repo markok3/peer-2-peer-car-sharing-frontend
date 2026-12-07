@@ -2,16 +2,18 @@ import { Suspense } from "react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { HostAccountMenu, HostAccountMenuButton } from "./HostAccountMenu";
+import { HostAccountMenu, HostAccountMenuSkeleton } from "./HostAccountMenu";
 import { HostSidebarNav } from "./HostSidebarNav";
 
 /** Sidebar of the host portal: logo with a "Host" badge, the portal navigation and the host's account menu. */
@@ -31,7 +33,7 @@ export function HostSidebar() {
         </Suspense>
       </SidebarContent>
       <SidebarFooter>
-        <Suspense fallback={<HostAccountMenuButton />}>
+        <Suspense fallback={<HostAccountMenuSkeleton />}>
           <HostAccountMenu />
         </Suspense>
       </SidebarFooter>
@@ -40,14 +42,20 @@ export function HostSidebar() {
   );
 }
 
+/** Stand-in for the navigation: an icon and a label per item, like shadcn's SidebarMenuSkeleton with fixed widths. */
+const navSkeletonWidths = ["w-24", "w-20", "w-14", "w-20", "w-16", "w-28", "w-16"];
+
 function HostSidebarNavSkeleton() {
   return (
-    <SidebarMenu className="gap-2 p-2">
-      {Array.from({ length: 7 }, (_, index) => (
-        <SidebarMenuItem key={index}>
-          <Skeleton className="h-8 w-full" />
-        </SidebarMenuItem>
-      ))}
-    </SidebarMenu>
+    <SidebarGroup>
+      <SidebarMenu>
+        {navSkeletonWidths.map((width, index) => (
+          <SidebarMenuItem key={index} className="flex h-8 items-center gap-2 px-2">
+            <Skeleton className="size-4 shrink-0 rounded-md" />
+            <Skeleton className={cn("h-4 group-data-[collapsible=icon]:hidden", width)} />
+          </SidebarMenuItem>
+        ))}
+      </SidebarMenu>
+    </SidebarGroup>
   );
 }

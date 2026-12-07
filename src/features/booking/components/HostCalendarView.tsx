@@ -9,7 +9,6 @@ import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -17,6 +16,7 @@ import { useHostCalendar } from "../hooks/useHostCalendar";
 import { calendarModifierClassNames, calendarModifiers, lastDayOf } from "../models/hostCalendarDays";
 import { formatTripDate } from "../models/tripDates";
 import { BlockDatesForm } from "./BlockDatesForm";
+import { CalendarMonthsSkeleton, HostCalendarSkeleton } from "./BookingSkeletons";
 import { BookingStatusBadge } from "./BookingStatusBadge";
 import { CarThumbnail } from "./CarThumbnail";
 import { ConfirmActionButton } from "./ConfirmActionButton";
@@ -35,7 +35,7 @@ export function HostCalendarView() {
     return <TripListError message={view.errorMessage} onRetry={view.retryCars} />;
   }
   if (view.carsLoading && !view.cars) {
-    return <Skeleton className="h-96 w-full rounded-xl" />;
+    return <HostCalendarSkeleton />;
   }
   if (!view.cars || view.cars.length === 0) {
     return (
@@ -116,7 +116,7 @@ export function HostCalendarView() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {view.calendarLoading && !calendar ? (
-              <Skeleton className="h-80 w-full" />
+              <CalendarMonthsSkeleton />
             ) : (
               <Calendar
                 mode="range"
