@@ -25,6 +25,10 @@ export type RenterAccount = {
   status: "ACTIVE" | "SUSPENDED" | "CLOSED";
   /** Optional emails the renter wants (Settings → Notifications). */
   emailPreferences: EmailPreferences;
+  /** A new email waiting for the renter to open its confirmation link; null when none is. */
+  pendingEmail: string | null;
+  /** When that link stops working (ISO instant). */
+  pendingEmailExpiresAt: string | null;
 };
 
 /** Backend `LicenseCheckStartResponse`: where to send the renter to take the photos. */

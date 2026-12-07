@@ -2,6 +2,7 @@ import { unwrap } from "@/lib/api/apiResult";
 import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import type { EmailPreferences } from "@/models/EmailPreferences";
+import type { EmailChangeValues, NameValues } from "@/lib/forms/accountSchemas";
 import * as rentersApi from "../api/rentersApi";
 
 /** Loads the renter's account (also used to poll while the license is being checked). */
@@ -46,6 +47,67 @@ export const closeRenterAccount = createAppAsyncThunk(
   async (_: void, { rejectWithValue }) => {
     try {
       return await unwrap(rentersApi.closeMyRenterAccount());
+    } catch (error) {
+      return rejectWithValue(error as ApiError);
+    }
+  },
+);
+
+/** Settings → Profile: saves the legal name (in Keycloak and the account). */
+export const saveRenterName = createAppAsyncThunk(
+  "renters/saveName",
+  async (name: NameValues, { rejectWithValue }) => {
+    try {
+      return await unwrap(rentersApi.changeName(name));
+    } catch (error) {
+      return rejectWithValue(error as ApiError);
+    }
+  },
+);
+
+/** Settings → Profile: asks to change the email; resolves with the account showing the pending change. */
+export const requestRenterEmailChange = createAppAsyncThunk(
+  "renters/requestEmailChange",
+  async (request: EmailChangeValues, { rejectWithValue }) => {
+    try {
+      return await unwrap(
+        rentersApi.requestEmailChange({ newEmail: request.newEmail, currentPassword: request.currentPassword }),
+      );
+    } catch (error) {
+      return rejectWithValue(error as ApiError);
+    }
+  },
+);
+
+/** The confirmation link's page: switches the account to the pending email. */
+export const confirmRenterEmailChange = createAppAsyncThunk(
+  "renters/confirmEmailChange",
+  async (token: string, { rejectWithValue }) => {
+    try {
+      return await unwrap(rentersApi.confirmEmailChange(token));
+    } catch (error) {
+      return rejectWithValue(error as ApiError);
+    }
+  },
+);
+
+export const cancelRenterEmailChange = createAppAsyncThunk(
+  "renters/cancelEmailChange",
+  async (_: void, { rejectWithValue }) => {
+    try {
+      return await unwrap(rentersApi.cancelEmailChange());
+    } catch (error) {
+      return rejectWithValue(error as ApiError);
+    }
+  },
+);
+
+/** Settings → Login and security: changes the password. Nothing to keep in the store. */
+export const changeRenterPassword = createAppAsyncThunk(
+  "renters/changePassword",
+  async (request: { currentPassword: string; newPassword: string }, { rejectWithValue }) => {
+    try {
+      await unwrap(rentersApi.changePassword(request));
     } catch (error) {
       return rejectWithValue(error as ApiError);
     }

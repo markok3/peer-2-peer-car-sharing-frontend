@@ -28,3 +28,11 @@ export function formatMoney(amount: number, currency = "EUR", locale = "en-IE"):
   }
   return formatter.format(amount);
 }
+
+/** "Tue 8 Dec at 14:30": a moment in the person's own time zone, for deadlines and expiry times. */
+export function formatMoment(iso: string, locale = "en-GB"): string {
+  const date = new Date(iso);
+  const day = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(date);
+  const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(date);
+  return `${day} at ${time}`;
+}
