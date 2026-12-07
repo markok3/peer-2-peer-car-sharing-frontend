@@ -1,7 +1,6 @@
-import type { CarCollection } from "../models/CarCollection";
 import type { CarSummary } from "../models/CarSummary";
 
-// Static placeholder data so the UI can be seen before the listing API exists.
+// Static placeholder data for the search page until it uses the listing search API (the home page already does).
 // Photos are free Unsplash car photos (https://unsplash.com/license). They don't match the make and model.
 
 const carPhotoPool = [
@@ -41,7 +40,7 @@ export const unsplashPhoto = (id: string, width = 1200) =>
 const photos = (index: number, count = 4) =>
   Array.from({ length: count }, (_, i) => unsplashPhoto(carPhotoPool[(index * 3 + i * 7) % carPhotoPool.length]));
 
-type Seed = Omit<CarSummary, "photos" | "currency" | "mapPosition">;
+type Seed = Omit<CarSummary, "photos" | "currency" | "mapPosition" | "latitude" | "longitude">;
 
 const seeds: Seed[] = [
   { id: "c1", make: "Tesla", model: "Model 3", year: 2023, rating: 4.97, trips: 142, pricePerDay: 79, originalPricePerDay: 92, city: "Skopje", distanceKm: 2.1, vehicleType: "car", seats: 5, fuel: "electric", transmission: "automatic", allStarHost: true, deliveryAvailable: true, instantBook: true },
@@ -68,58 +67,23 @@ const mapPosition = (index: number) => ({
   y: 10 + ((index * 53) % 78),
 });
 
+/** City centres, spread a little per car, so placeholder cars have real coordinates too. */
+const cityCentres: Record<string, { latitude: number; longitude: number }> = {
+  Skopje: { latitude: 41.9981, longitude: 21.4254 },
+  Ohrid: { latitude: 41.1172, longitude: 20.8016 },
+  Bitola: { latitude: 41.0297, longitude: 21.3292 },
+};
+
+const coordinates = (city: string, index: number) => ({
+  latitude: cityCentres[city].latitude + (((index * 37) % 21) - 10) * 0.002,
+  longitude: cityCentres[city].longitude + (((index * 53) % 21) - 10) * 0.003,
+});
+
 export const placeholderCars: CarSummary[] = seeds.map((seed, index) => ({
   ...seed,
+  ...coordinates(seed.city, index),
   // c13 is a new listing without photos, to show the placeholder.
   photos: seed.id === "c13" ? [] : photos(index),
   currency: "EUR",
   mapPosition: mapPosition(index),
 }));
-
-const byIds = (...ids: string[]) =>
-  ids.map((id) => placeholderCars.find((car) => car.id === id)).filter((car): car is CarSummary => !!car);
-
-export const placeholderCollections: CarCollection[] = [
-  {
-    id: "skp-airport",
-    title: "Car rentals at Skopje (SKP) airport",
-    categories: ["all", "airports"],
-    priceUnit: "day",
-    cars: byIds("c1", "c4", "c7", "c10", "c14", "c2", "c16"),
-  },
-  {
-    id: "ohrid-suv",
-    title: "SUV rentals in Ohrid",
-    categories: ["all", "cities", "nearby"],
-    priceUnit: "day",
-    cars: byIds("c3", "c5", "c10", "c13", "c16", "c6"),
-  },
-  {
-    id: "electric-skopje",
-    title: "Electric and hybrid cars in Skopje",
-    categories: ["all", "cities", "nearby"],
-    priceUnit: "day",
-    cars: byIds("c1", "c10", "c3", "c15", "c13", "c16"),
-  },
-  {
-    id: "delivered",
-    title: "Cars delivered to your door",
-    categories: ["all", "delivered"],
-    priceUnit: "day",
-    cars: byIds("c4", "c6", "c9", "c12", "c7", "c15", "c1"),
-  },
-  {
-    id: "monthly-bitola",
-    title: "Monthly car rentals in Bitola",
-    categories: ["all", "monthly"],
-    priceUnit: "month",
-    cars: byIds("c5", "c14", "c9", "c2", "c8", "c11"),
-  },
-  {
-    id: "ohd-airport",
-    title: "Affordable cars at Ohrid (OHD) airport",
-    categories: ["all", "airports"],
-    priceUnit: "day",
-    cars: byIds("c15", "c8", "c2", "c5", "c11", "c7"),
-  },
-];

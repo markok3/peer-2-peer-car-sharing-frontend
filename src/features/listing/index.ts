@@ -2,9 +2,14 @@
 export { CarCard } from "./components/CarCard";
 export { CarCollectionCarousel } from "./components/CarCollectionCarousel";
 export { FeaturedCollections } from "./components/FeaturedCollections";
-export { collectionCategories } from "./data/collectionCategories";
+export { collectionCategories, type CollectionCategoryOption } from "./data/collectionCategories";
 export { placeholderCars } from "./data/placeholderCars";
 export type { CarSummary } from "./models/CarSummary";
+export { toCarSummary } from "./models/toCarSummary";
+export type { ListingSearchRequest } from "./models/ListingSearchRequest";
+export type { ListingSearchResult } from "./models/ListingSearchResult";
+export type { ListingBrowseRequest, ListingCitiesRequest, ListingFilter } from "./models/ListingBrowseRequest";
+export type { ListingCity } from "./models/ListingCity";
 export type { CarCollection, CollectionCategory } from "./models/CarCollection";
 export type { FuelType } from "./models/FuelType";
 export type { Transmission } from "./models/Transmission";

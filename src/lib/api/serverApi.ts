@@ -25,3 +25,12 @@ export async function callApi<T>(path: string, request: ServerRequest = {}): Pro
     return { ok: false, error: error as ApiError };
   }
 }
+
+/** Calls a public endpoint (search, browse) from server code, without a token: visitors need no login. */
+export async function callPublicApi<T>(path: string): Promise<ApiResult<T>> {
+  try {
+    return { ok: true, data: await httpClient<T>(path) };
+  } catch (error) {
+    return { ok: false, error: error as ApiError };
+  }
+}

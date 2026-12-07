@@ -14,24 +14,16 @@ export const heroSlides: Record<CollectionCategory, HeroSlide> = {
     image: unsplash("1537041373298-55dbb337e651"),
     headline: "Skip the rental counter. Drive a car from a local host.",
   },
-  airports: {
-    image: unsplash("1541348263662-e068662d82af"),
-    headline: "Pick up at the airport and skip the counter.",
-  },
-  monthly: {
-    image: unsplash("1494697536454-6f39e2cc972d"),
-    headline: "Need a car for a month? Book one from a local host.",
-  },
-  nearby: {
+  suv: {
     image: unsplash("1597858520171-563a8e8b9925"),
-    headline: "Cars around the corner, ready when you are.",
+    headline: "Room for the bags, the bikes and the mountain roads.",
   },
-  delivered: {
-    image: unsplash("1609386464913-4cbfa39de540"),
-    headline: "Get the car delivered to your door.",
+  electric: {
+    image: unsplash("1541348263662-e068662d82af"),
+    headline: "Go electric for a day. Charge up and drive quietly.",
   },
-  cities: {
-    image: unsplash("1612544448445-b8232cff3b6c"),
-    headline: "Explore the city in a car from a local host.",
+  family: {
+    image: unsplash("1494697536454-6f39e2cc972d"),
+    headline: "Seven seats for the whole family and everything they pack.",
   },
 };
