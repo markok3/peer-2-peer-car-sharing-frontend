@@ -1,10 +1,8 @@
 "use server";
 
 import { callApi, callPublicApi } from "@/lib/api/serverApi";
-import type { ApiResult } from "@/lib/api/apiResult";
 import type { CancellationRefund } from "../models/CancellationRefund";
 import type { CardSetup } from "../models/CardSetup";
-import type { EarningsSummary, HostPayout, HostPayoutsOverview } from "../models/HostPayout";
 import type { PaymentMethod } from "../models/PaymentMethod";
 import type { PaymentsConfig } from "../models/PaymentsConfig";
 import type { TripAuthorization, TripAuthorizationRequest } from "../models/TripAuthorization";
@@ -72,13 +70,3 @@ export async function getTripPayments() {
   return callApi<TripPayment[]>("/v1/payments/me/trip-payments");
 }
 
-/** The host's earnings summary and payouts, in one call from the browser (server actions run one at a time). */
-export async function getHostPayoutsOverview(): Promise<ApiResult<HostPayoutsOverview>> {
-  const [earnings, payouts] = await Promise.all([
-    callApi<EarningsSummary>("/v1/payments/host/earnings-summary"),
-    callApi<HostPayout[]>("/v1/payments/host/payouts"),
-  ]);
-  if (!earnings.ok) return earnings;
-  if (!payouts.ok) return payouts;
-  return { ok: true, data: { earnings: earnings.data, payouts: payouts.data } };
-}
