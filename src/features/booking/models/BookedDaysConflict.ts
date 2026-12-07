@@ -8,3 +8,9 @@ export type BookedDaysConflict = {
   trips: Booking[];
   message: string | null;
 };
+
+/** The days the host chose to block, from the block form. */
+export type BlockValues = { firstDay: string; lastDay: string; note: string };
+
+/** Open requests that blocking `values` would decline; the host confirms first. */
+export type RequestsConflict = { values: BlockValues; requests: Booking[] };

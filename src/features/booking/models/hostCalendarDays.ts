@@ -79,3 +79,9 @@ export function isPastFreeOrBlocked(calendar: HostCalendar, day: string, today: 
   const kind = contentOf(calendar, day).kind;
   return kind === "free" || kind === "block";
 }
+
+/** Open requests that ask for some of the days from `firstDay` to `lastDay` (both included). */
+export function requestsFor(calendar: HostCalendar, firstDay: string, lastDay: string): Booking[] {
+  const end = dayAfter(lastDay);
+  return calendar.requests.filter((request) => request.startDate < end && firstDay < request.endDate);
+}
