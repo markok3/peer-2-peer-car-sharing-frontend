@@ -42,8 +42,9 @@ export async function findConversationWith(counterpartId: string) {
   return callApi<Conversation>(`/v1/conversations/with/${encodeURIComponent(counterpartId)}`);
 }
 
-export async function sendMessage(id: string, text: string) {
-  return callApi<Message>(`${conversation(id)}/messages`, { method: "POST", body: { text } });
+/** Sends text, photos (Media image ids, uploaded as PUBLIC) or both. */
+export async function sendMessage(id: string, text: string, photoIds: string[]) {
+  return callApi<Message>(`${conversation(id)}/messages`, { method: "POST", body: { text, photoIds } });
 }
 
 /** Puts my reaction on a message (replacing mine), or takes it back when `emoji` is null. */

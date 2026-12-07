@@ -3,6 +3,7 @@ import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import * as messagingApi from "../api/messagingApi";
 import type { Reaction } from "../models/Message";
+import type { AttachedPhoto } from "../models/MessagePhoto";
 
 /** Wraps a server action into a thunk that rejects with the API error. */
 function apiThunk<Arg, Result>(type: string, call: (arg: Arg) => Promise<Result>) {
@@ -51,8 +52,8 @@ export const loadOlderMessages = createAppAsyncThunk(
 /** Sends a text; it shows at once as pending (keyed by the thunk's request id) until the API answers. */
 export const sendMessage = apiThunk(
   "messaging/sendMessage",
-  ({ conversationId, text }: { conversationId: string; text: string }) =>
-    unwrap(messagingApi.sendMessage(conversationId, text)),
+  ({ conversationId, text, photos }: { conversationId: string; text: string; photos: AttachedPhoto[] }) =>
+    unwrap(messagingApi.sendMessage(conversationId, text, photos.map((photo) => photo.imageId))),
 );
 
 type ReactionArg = {

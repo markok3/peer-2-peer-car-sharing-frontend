@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { useRealtimeMessaging } from "../hooks/useRealtimeMessaging";
 import type { MessagingSide } from "../models/messagingSide";
 import { ConversationList } from "./ConversationList";
 
@@ -15,15 +14,14 @@ type MessagingLayoutProps = {
 };
 
 /**
- * The inbox: conversations on the left, the open one on the right (one at a time on phones). Keeps the real-time
- * connection open while any inbox page is shown.
+ * The inbox: conversations on the left, the open one on the right (one at a time on phones). The real-time
+ * connection is kept by `MessagingLive`, which the surrounding layouts mount on every page.
  */
 export function MessagingLayout({
   side,
   children,
   className,
 }: MessagingLayoutProps) {
-  useRealtimeMessaging();
   const segment = useSelectedLayoutSegment();
   const selectedId = segment && !segment.startsWith("__") ? segment : null;
   return (
