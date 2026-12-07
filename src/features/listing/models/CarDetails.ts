@@ -17,6 +17,11 @@ export type CarDetails = {
   year: number;
   bodyType: string | null;
   city: string;
+  /**
+   * The approximate pick-up area (a point near the spot and a radius containing it); the exact spot comes with a
+   * confirmed trip. Null when the listing has no location.
+   */
+  area: { latitude: number; longitude: number; radiusMeters: number } | null;
   photos: CarDetailsPhoto[];
   specs: { kind: CarSpecKind; label: string }[];
   description: string | null;
