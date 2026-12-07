@@ -67,6 +67,11 @@ export type Booking = {
   city: string | null;
   /** Only once the trip is confirmed. */
   pickupAddress: string | null;
+  /**
+   * The host's pin at the pick-up (and return) spot and how to find the car there; only once the trip is confirmed,
+   * and null on trips booked before the pin was kept.
+   */
+  pickupSpot: { latitude: number; longitude: number; instructions: string | null } | null;
   renterFirstName: string | null;
   /** Cancelled bookings only: who cancelled, when (ISO instant), why and their message to the other side. */
   cancelledBy: "RENTER" | "HOST" | null;
