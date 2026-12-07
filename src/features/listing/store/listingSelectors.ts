@@ -1,5 +1,10 @@
 import { createSelector } from "@reduxjs/toolkit";
 import type { RootState } from "@/store/store";
+import { collectionCategory } from "../data/collectionCategories";
+import type { CarCollection, CollectionCategory } from "../models/CarCollection";
+import type { HomeCollections } from "../models/HomeCollections";
+import type { Listing } from "../models/Listing";
+import { toCarSummary } from "../models/toCarSummary";
 
 export const selectCurrentListing = (state: RootState) => state.listing.current;
 export const selectMyListings = (state: RootState) => state.listing.mine;
@@ -15,3 +20,49 @@ export const selectCompletedListingSteps = createSelector(
   [selectCurrentListing],
   (listing) => new Set(listing?.completedSteps ?? []),
 );
+
+type HomeRow = { key: string; title: string; listings: Listing[] };
+
+/** City rows need at least this many cars; a row of one card looks unfinished. */
+const MIN_CITY_ROW_CARS = 2;
+
+function homeRows(category: CollectionCategory, data: HomeCollections): HomeRow[] {
+  const { noun } = collectionCategory(category);
+  const capitalized = noun.charAt(0).toUpperCase() + noun.slice(1);
+  return [
+    { key: "newest", title: `Newly added ${noun}`, listings: data.newest },
+    ...data.byCity
+      .filter(({ listings }) => listings.length >= MIN_CITY_ROW_CARS)
+      .map(({ city, listings }) => ({ key: `city-${city.toLowerCase()}`, title: `${capitalized} in ${city}`, listings })),
+    { key: "lowest-price", title: `Best value ${noun}`, listings: data.lowestPrice },
+  ];
+}
+
+/**
+ * Selector factory (one per component): the home page rows of a category as car cards. Empty rows, and rows with the
+ * same cars as a row above them (few listings yet), are left out.
+ */
+export const makeSelectHomeCollections = () =>
+  createSelector(
+    [(state: RootState) => state.listing.home, (_state: RootState, category: CollectionCategory) => category],
+    (home, category) => {
+      const entry = home[category];
+      const seen = new Set<string>();
+      const collections: CarCollection[] = entry?.data
+        ? homeRows(category, entry.data)
+            .filter(({ listings }) => {
+              const cars = listings.map((listing) => listing.id).sort().join();
+              if (!cars || seen.has(cars)) return false;
+              seen.add(cars);
+              return true;
+            })
+            .map(({ key, title, listings }) => ({
+              id: `${category}-${key}`,
+              title,
+              priceUnit: "day" as const,
+              cars: listings.map((listing) => toCarSummary(listing)),
+            }))
+        : [];
+      return { status: entry?.status ?? "idle", error: entry?.error ?? null, collections };
+    },
+  );

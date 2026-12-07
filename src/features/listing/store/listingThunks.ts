@@ -2,6 +2,8 @@ import { unwrap, type ApiResult } from "@/lib/api/apiResult";
 import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import * as listingApi from "../api/listingApi";
+import { collectionCategory } from "../data/collectionCategories";
+import type { CollectionCategory } from "../models/CarCollection";
 import type { Listing } from "../models/Listing";
 import type {
   DescribeCarRequest,
@@ -58,3 +60,21 @@ export const loadMyListings = createAppAsyncThunk("listing/loadMine", async (_: 
     return rejectWithValue(error as ApiError);
   }
 });
+
+/** Home page rows of one category tab. Loaded once per tab; again only after a failure (retry). */
+export const loadHomeCollections = createAppAsyncThunk(
+  "listing/loadHomeCollections",
+  async (category: CollectionCategory, { rejectWithValue }) => {
+    try {
+      return await unwrap(listingApi.getHomeCollections(collectionCategory(category).filter));
+    } catch (error) {
+      return rejectWithValue(error as ApiError);
+    }
+  },
+  {
+    condition: (category, { getState }) => {
+      const status = getState().listing.home[category]?.status;
+      return status === undefined || status === "failed";
+    },
+  },
+);
