@@ -20,7 +20,7 @@ type MessageListProps = {
   conversationId: string;
   side: MessagingSide;
   myRole: ParticipantRole;
-  /** The other side: their photo or initials next to their messages. */
+  /** The other side: their photo or initials next to their messages, their name in their photos' alt text. */
   counterpart: Participant;
   items: ChatItem[];
   hasMore: boolean;
@@ -92,6 +92,7 @@ export function MessageList(props: MessageListProps) {
                     showMeta={item.showMeta}
                     myRole={myRole}
                     sender={item.mine ? undefined : props.counterpart}
+                    senderName={item.mine ? "you" : props.counterpart.name}
                     onReact={(emoji) => props.onReact(item.message, emoji)}
                   />
                 )}
