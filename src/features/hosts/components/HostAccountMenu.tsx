@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronsUpDown, KeyRound, LifeBuoy, UserRound } from "lucide-react";
+import { ChevronsUpDown, KeyRound, LifeBuoy, Settings, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,6 +60,12 @@ export async function HostAccountMenu() {
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Host account</DropdownMenuLabel>
+            <DropdownMenuItem asChild>
+              <Link href="/host/settings">
+                <Settings />
+                Settings
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/help">
                 <LifeBuoy />

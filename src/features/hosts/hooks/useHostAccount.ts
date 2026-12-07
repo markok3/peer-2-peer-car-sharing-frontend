@@ -2,13 +2,16 @@
 
 import { useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { ChangePayoutAccountRequest } from "../models/HostRequests";
 import { selectHostAccount, selectHostsBusy, selectHostsError, selectHostStepsDone } from "../store/hostsSelectors";
 import { clearHostError } from "../store/hostsSlice";
 import {
   acceptHostAgreement,
   activateHost,
+  closeHostAccount,
   fetchHostAccount,
+  saveHostEmailPreferences,
   savePayoutAccount,
   saveProfilePhoto,
   sendPhoneCode,
@@ -44,6 +47,11 @@ export function useHostAccount() {
     ),
     acceptAgreement: useCallback((version: string) => dispatch(acceptHostAgreement(version)).unwrap(), [dispatch]),
     activate: useCallback(() => dispatch(activateHost()).unwrap(), [dispatch]),
+    saveEmailPreferences: useCallback(
+      (preferences: EmailPreferences) => dispatch(saveHostEmailPreferences(preferences)).unwrap(),
+      [dispatch],
+    ),
+    close: useCallback(() => dispatch(closeHostAccount()).unwrap(), [dispatch]),
     clearError: useCallback(() => dispatch(clearHostError()), [dispatch]),
   };
 }
