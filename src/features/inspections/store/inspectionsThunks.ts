@@ -1,6 +1,7 @@
 import { unwrap } from "@/lib/api/apiResult";
 import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
+import * as carDamagesApi from "../api/carDamagesApi";
 import * as inspectionsApi from "../api/inspectionsApi";
 import type { InspectionStage, PhotoSlot } from "../models/TripInspection";
 
@@ -45,10 +46,29 @@ export const reportDamage = apiThunk(
     bookingId,
     stage,
     ...body
-  }: StageArg & { damageFound: boolean; description: string | null; imageIds: string[] }) =>
+  }: StageArg & {
+    damageFound: boolean;
+    stillThereIds: string[];
+    newDamages: { description: string | null; imageIds: string[] }[];
+  }) =>
     unwrap(inspectionsApi.reportDamage(bookingId, stage, body)),
 );
 
 export const completeInspection = apiThunk("inspections/completeInspection", ({ bookingId, stage }: StageArg) =>
   unwrap(inspectionsApi.completeInspection(bookingId, stage)),
+);
+
+/** A car's known damage: the damage step and the car page. */
+export const loadKnownDamage = apiThunk("inspections/loadKnownDamage", (listingId: string) =>
+  unwrap(carDamagesApi.getKnownDamage(listingId)),
+);
+
+/** A car's whole damage register, for its host. */
+export const loadDamageHistory = apiThunk("inspections/loadDamageHistory", (listingId: string) =>
+  unwrap(carDamagesApi.getDamageHistory(listingId)),
+);
+
+export const repairDamage = apiThunk(
+  "inspections/repairDamage",
+  ({ damageId, note }: { damageId: string; note: string | null }) => unwrap(carDamagesApi.repairDamage(damageId, note)),
 );

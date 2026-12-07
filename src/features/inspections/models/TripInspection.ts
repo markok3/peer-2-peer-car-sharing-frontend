@@ -26,10 +26,15 @@ export type InspectionPhoto = {
   largeUrl: string | null;
 };
 
+/** Backend `NewDamageResponse`: a damage the renter found; its photos are among the inspection's photos. */
+export type NewDamage = { damageId: string; description: string | null; imageIds: string[] };
+
 /** Backend `TripInspectionResponse`: a trip's check-in or check-out. */
 export type TripInspection = {
   id: string;
   bookingId: string;
+  /** The car; null on inspections opened before the damage register. */
+  listingId: string | null;
   stage: InspectionStage;
   status: "IN_PROGRESS" | "COMPLETED";
   photos: InspectionPhoto[];
@@ -40,7 +45,10 @@ export type TripInspection = {
   odometerAtPickUpKm: number | null;
   /** Null until the damage step is answered. */
   damageFound: boolean | null;
-  damageDescription: string | null;
+  /** Known damage of the car (register ids) the renter confirmed is still there. */
+  stillThereIds: string[];
+  /** Damage that was not known; it enters the car's register when the inspection is completed. */
+  newDamages: NewDamage[];
   completedSteps: InspectionStepName[];
   /** What is still missing, in words for the renter. */
   missing: string[];

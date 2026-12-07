@@ -37,7 +37,11 @@ export async function recordDashboard(
 export async function reportDamage(
   bookingId: string,
   stage: InspectionStage,
-  body: { damageFound: boolean; description: string | null; imageIds: string[] },
+  body: {
+    damageFound: boolean;
+    stillThereIds: string[];
+    newDamages: { description: string | null; imageIds: string[] }[];
+  },
 ) {
   return callApi<TripInspection>(`${base(bookingId, stage)}/damage`, { method: "PUT", body });
 }
