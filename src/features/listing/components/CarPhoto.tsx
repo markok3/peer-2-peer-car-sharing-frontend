@@ -15,5 +15,7 @@ export function CarPhoto({ src, alt, sizes, className }: CarPhotoProps) {
   if (!src) {
     return <ImagePlaceholder label="No photos yet" className={className} />;
   }
-  return <Image src={src} alt={alt} fill sizes={sizes} className={cn("object-cover", className)} />;
+  // Not run through the Next.js image optimizer: Media already serves resized WebP variants (S3Mock on localhost
+  // locally, a CDN in production), and demo listings link to plain photo URLs.
+  return <Image src={src} alt={alt} fill sizes={sizes} unoptimized className={cn("object-cover", className)} />;
 }

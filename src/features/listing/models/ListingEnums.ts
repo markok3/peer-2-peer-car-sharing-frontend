@@ -12,6 +12,8 @@ export type ListingStepCode =
 export type BodyTypeCode = "SEDAN" | "HATCHBACK" | "ESTATE" | "SUV" | "COUPE" | "CONVERTIBLE" | "MINIVAN" | "VAN" | "PICKUP";
 export type FuelTypeCode = "PETROL" | "DIESEL" | "HYBRID" | "PLUG_IN_HYBRID" | "ELECTRIC" | "LPG";
 export type TransmissionCode = "MANUAL" | "AUTOMATIC";
+/** How browsed listings are ordered (backend `ListingOrder`). */
+export type ListingOrder = "NEWEST" | "LOWEST_PRICE";
 export type FeatureCode =
   | "AIR_CONDITIONING"
   | "GPS"

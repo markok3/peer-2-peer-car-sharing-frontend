@@ -2,7 +2,7 @@ import type { FuelType } from "./FuelType";
 import type { Transmission } from "./Transmission";
 import type { VehicleType } from "./VehicleType";
 
-/** A car as shown in cards and search results. Mirrors the future listing search response. */
+/** A car as shown in cards and search results. Built from a listing with `toCarSummary`. */
 export type CarSummary = {
   id: string;
   make: string;
@@ -18,6 +18,9 @@ export type CarSummary = {
   currency: string;
   city: string;
   distanceKm: number;
+  /** Pick-up location. */
+  latitude: number;
+  longitude: number;
   vehicleType: VehicleType;
   seats: number;
   fuel: FuelType;
