@@ -5,7 +5,8 @@ const iso = (date: Date) => format(date, "yyyy-MM-dd");
 
 /**
  * The days a renter may ask to return on, as Booking allows them: after the pick-up day (a trip lasts at least one
- * day), not before today, and before the booked return day. `last` is before `first` when no day is left.
+ * day), from today on (a same-day return is fine), and before the booked return day. `last` is before `first` when no
+ * day is left.
  */
 export function earlyReturnWindow(trip: Pick<Booking, "startDate" | "endDate">, today: string) {
   const dayAfterPickUp = iso(addDays(parseISO(trip.startDate), 1));
@@ -17,6 +18,21 @@ export function earlyReturnWindow(trip: Pick<Booking, "startDate" | "endDate">, 
 /** Days between two yyyy-MM-dd days. */
 export const daysBetween = (from: string, to: string) =>
   Math.round((parseISO(to).getTime() - parseISO(from).getTime()) / 86_400_000);
+
+/**
+ * Charged days the renter won't use when returning on `returnDate`: the full days after it, up to the booked return
+ * day. The return day itself always counts as used (Booking's `EarlyReturn.unusedDays`).
+ */
+export const unusedDays = (returnDate: string, bookedReturnDate: string) =>
+  Math.max(0, daysBetween(returnDate, bookedReturnDate) - 1);
+
+/** What one booked day cost the renter: the total divided by the booked days, rounded down to the cent. */
+export const pricePerChargedDay = (trip: Pick<Booking, "totalPriceAmount" | "days">) =>
+  Math.floor((trip.totalPriceAmount / Math.max(trip.days, 1)) * 100) / 100;
+
+/** The day the car is due back: the agreed early return day while one is accepted, otherwise the booked one. */
+export const returnDay = (trip: Pick<Booking, "endDate" | "earlyReturn">) =>
+  trip.earlyReturn?.status === "ACCEPTED" ? trip.earlyReturn.returnDate : trip.endDate;
 
 /** Whether the trip has an open early return. */
 export const hasOpenEarlyReturn = (trip: Booking | null) => trip?.earlyReturn?.status === "REQUESTED";

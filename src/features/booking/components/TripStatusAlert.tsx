@@ -3,6 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Booking } from "../models/Booking";
 import { cancellationReasonLabel } from "../models/cancellationReasons";
 import { formatDeadline, formatLongTripDate } from "../models/tripDates";
+import { returnDay } from "../models/earlyReturn";
 
 type TripStatusAlertProps = {
   trip: Booking;
@@ -47,8 +48,8 @@ export function TripStatusAlert({ trip, side }: TripStatusAlertProps) {
           <AlertTitle>Trip in progress</AlertTitle>
           <AlertDescription>
             {renter
-              ? `Return the car on ${formatLongTripDate(trip.endDate)} and end the trip here.`
-              : `The car comes back on ${formatLongTripDate(trip.endDate)}.`}
+              ? `Return the car on ${formatLongTripDate(returnDay(trip))} and end the trip here.`
+              : `The car comes back on ${formatLongTripDate(returnDay(trip))}.`}
           </AlertDescription>
         </Alert>
       );
