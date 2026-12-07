@@ -5,6 +5,7 @@ import type { Booking } from "@/features/booking";
 import type { HostAccount } from "@/features/hosts";
 import type { CarDamage } from "@/features/inspections";
 import type { Listing } from "@/features/listing";
+import type { RatingSummary } from "@/features/reviews";
 import type { ApiResult } from "@/lib/api/apiResult";
 import { callApi, callPublicApi } from "@/lib/api/serverApi";
 import type { EarningsHistory } from "../models/EarningsHistory";
@@ -23,7 +24,7 @@ const listed = (listing: Listing) => listing.status === "ACTIVE" || listing.stat
 
 /** Everything the Dashboard shows. Fails only when the host's trips can't be loaded; other parts may be missing. */
 export async function getHostDashboard(): Promise<ApiResult<HostDashboard>> {
-  const [bookings, listings, hostAccount, balance, payoutAccount, payouts, earnings, performance] =
+  const [bookings, listings, hostAccount, balance, payoutAccount, payouts, earnings, performance, rating] =
     await Promise.all([
       callApi<Booking[]>("/v1/bookings/mine?role=HOST"),
       callApi<Listing[]>("/v1/listings/mine"),
@@ -33,6 +34,7 @@ export async function getHostDashboard(): Promise<ApiResult<HostDashboard>> {
       callApi<Payout[]>("/v1/balances/me/payouts"),
       callApi<EarningsHistory>("/v1/balances/me/earnings-history?months=1"),
       callApi<HostPerformance>("/v1/host-performance?months=1"),
+      callApi<RatingSummary>("/v1/car-reviews/mine/rating"),
     ]);
   if (!bookings.ok) {
     return bookings;
@@ -53,18 +55,20 @@ export async function getHostDashboard(): Promise<ApiResult<HostDashboard>> {
       damage: Object.fromEntries(cars.map((car, index) => [car.id, orNull(damage[index]) ?? []])),
       earnings: orNull(earnings),
       performance: orNull(performance),
+      rating: orNull(rating),
     },
   };
 }
 
 /** The Performance tab for the last `months` calendar months (1 to 24, the current one included). */
 export async function getHostPerformanceReport(months: number): Promise<ApiResult<HostPerformanceReport>> {
-  const [performance, earnings] = await Promise.all([
+  const [performance, earnings, rating] = await Promise.all([
     callApi<HostPerformance>(`/v1/host-performance?months=${months}`),
     callApi<EarningsHistory>(`/v1/balances/me/earnings-history?months=${months}`),
+    callApi<RatingSummary>("/v1/car-reviews/mine/rating"),
   ]);
   if (!performance.ok) {
     return performance;
   }
-  return { ok: true, data: { months, performance: performance.data, earnings: orNull(earnings) } };
+  return { ok: true, data: { months, performance: performance.data, earnings: orNull(earnings), rating: orNull(rating) } };
 }
