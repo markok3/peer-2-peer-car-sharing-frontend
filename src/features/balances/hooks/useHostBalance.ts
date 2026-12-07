@@ -3,7 +3,7 @@
 import { useCallback, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
-  selectBalanceFrozen,
+  selectPayoutPause,
   selectBalancesError,
   selectBalancesState,
   selectBalanceTiles,
@@ -19,7 +19,7 @@ export function useHostBalance() {
   const error = useAppSelector(selectBalancesError);
   const tiles = useAppSelector(selectBalanceTiles);
   const owed = useAppSelector(selectOwed);
-  const frozen = useAppSelector(selectBalanceFrozen);
+  const pause = useAppSelector(selectPayoutPause);
   const earnings = useAppSelector(selectEarningViews);
   const load = useCallback(() => dispatch(loadHostBalance()), [dispatch]);
 
@@ -27,5 +27,5 @@ export function useHostBalance() {
     load();
   }, [load]);
 
-  return { state, error: error?.message ?? null, tiles, owed, frozen, earnings, reload: load };
+  return { state, error: error?.message ?? null, tiles, owed, pause, earnings, reload: load };
 }

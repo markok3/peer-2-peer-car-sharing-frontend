@@ -56,11 +56,15 @@ export function HostEarningsOverview() {
           </AlertDescription>
         </Alert>
       )}
-      {balance.frozen && (
-        <Alert>
+      {balance.pause && (
+        <Alert variant="warning">
           <AlertCircle />
           <AlertTitle>Payouts are paused</AlertTitle>
-          <AlertDescription>We are looking into a trip. Your earnings are safe and keep adding up.</AlertDescription>
+          <AlertDescription>
+            {balance.pause.held
+              ? `${balance.pause.reason}, so ${balance.pause.held} is held until the bank decides. If the bank sides with us, payouts carry on as before. Your other earnings are safe and keep adding up.`
+              : `${balance.pause.reason}. Your earnings are safe and keep adding up.`}
+          </AlertDescription>
         </Alert>
       )}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -106,7 +110,9 @@ export function HostEarningsOverview() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={STATUS_VARIANT[earning.status]}>{earning.statusLabel}</Badge>
+                      <Badge variant={earning.underDispute ? "warning-soft" : STATUS_VARIANT[earning.status]}>
+                        {earning.statusLabel}
+                      </Badge>
                     </TableCell>
                     <TableCell className="hidden text-right tabular-nums md:table-cell">{earning.price}</TableCell>
                     <TableCell className="hidden text-right text-muted-foreground tabular-nums md:table-cell">
