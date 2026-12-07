@@ -6,8 +6,8 @@ import { addMonths, startOfMonth } from "date-fns";
 import type { DateRange as DayRange } from "react-day-picker";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { isApiError } from "@/lib/api/apiResult";
-import type { BookedDaysConflict } from "../models/BookedDaysConflict";
-import { contentOf, dayAfter, isoDay, tripsHolding } from "../models/hostCalendarDays";
+import type { BlockValues, BookedDaysConflict, RequestsConflict } from "../models/BookedDaysConflict";
+import { contentOf, dayAfter, isoDay, requestsFor, tripsHolding } from "../models/hostCalendarDays";
 import { todayIso } from "../models/tripDates";
 import {
   selectBookingErrorMessage,
@@ -43,6 +43,7 @@ export function useHostCalendar() {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [selected, setSelected] = useState<DayRange | undefined>();
   const [bookedConflict, setBookedConflict] = useState<BookedDaysConflict | null>(null);
+  const [requestsConflict, setRequestsConflict] = useState<RequestsConflict | null>(null);
 
   useEffect(() => {
     dispatch(loadHostCars());
@@ -70,6 +71,47 @@ export function useHostCalendar() {
       router.replace(`${pathname}?car=${encodeURIComponent(listingId)}`, { scroll: false });
     },
     [router, pathname],
+  );
+
+  /** See `block` in the result. */
+  const block = useCallback(
+    async (values: BlockValues, options: { declineRequests?: boolean } = {}) => {
+      if (!carId) return false;
+      const inTheWay = calendar ? tripsHolding(calendar, values.firstDay, values.lastDay) : [];
+      if (inTheWay.length > 0) {
+        setBookedConflict({ firstDay: values.firstDay, lastDay: values.lastDay, trips: inTheWay, message: null });
+        return false;
+      }
+      const asking = calendar ? requestsFor(calendar, values.firstDay, values.lastDay) : [];
+      if (asking.length > 0 && !options.declineRequests) {
+        setRequestsConflict({ values, requests: asking });
+        return false;
+      }
+      try {
+        await dispatch(
+          blockDates({
+            listingId: carId,
+            request: { startDate: values.firstDay, endDate: dayAfter(values.lastDay), note: values.note.trim() || null },
+          }),
+        ).unwrap();
+      } catch (error) {
+        // A trip outside the loaded months (or booked a moment ago): the API says which days.
+        if (!isApiError(error) || error.status !== 422 || !error.message.includes("is booked from")) throw error;
+        dispatch(clearBookingError());
+        const fresh = await dispatch(loadHostCalendar({ listingId: carId, from, to })).unwrap();
+        setBookedConflict({
+          firstDay: values.firstDay,
+          lastDay: values.lastDay,
+          trips: tripsHolding(fresh, values.firstDay, values.lastDay),
+          message: error.message,
+        });
+        return false;
+      }
+      setSelected(undefined);
+      await reload();
+      return true;
+    },
+    [dispatch, carId, calendar, from, to, reload],
   );
 
   const firstDay = selected?.from ? isoDay(selected.from) : null;
@@ -100,42 +142,20 @@ export function useHostCalendar() {
     closeBookedConflict: useCallback(() => setBookedConflict(null), []),
     /**
      * Blocks the selected days (both ends included) and resolves true; resolves false without blocking when a trip
-     * holds some of them (then `bookedConflict` lists the trips).
+     * holds some of them (then `bookedConflict` lists the trips) or when open requests ask for them and the host
+     * hasn't confirmed declining them yet (then `requestsConflict` lists the requests).
      */
-    block: useCallback(
-      async (values: { firstDay: string; lastDay: string; note: string }) => {
-        if (!carId) return false;
-        const inTheWay = calendar ? tripsHolding(calendar, values.firstDay, values.lastDay) : [];
-        if (inTheWay.length > 0) {
-          setBookedConflict({ firstDay: values.firstDay, lastDay: values.lastDay, trips: inTheWay, message: null });
-          return false;
-        }
-        try {
-          await dispatch(
-            blockDates({
-              listingId: carId,
-              request: { startDate: values.firstDay, endDate: dayAfter(values.lastDay), note: values.note.trim() || null },
-            }),
-          ).unwrap();
-        } catch (error) {
-          // A trip outside the loaded months (or booked a moment ago): the API says which days.
-          if (!isApiError(error) || error.status !== 422 || !error.message.includes("is booked from")) throw error;
-          dispatch(clearBookingError());
-          const fresh = await dispatch(loadHostCalendar({ listingId: carId, from, to })).unwrap();
-          setBookedConflict({
-            firstDay: values.firstDay,
-            lastDay: values.lastDay,
-            trips: tripsHolding(fresh, values.firstDay, values.lastDay),
-            message: error.message,
-          });
-          return false;
-        }
-        setSelected(undefined);
-        await reload();
-        return true;
-      },
-      [dispatch, carId, calendar, from, to, reload],
-    ),
+    block,
+    /** Open requests that blocking the last chosen days would decline, waiting for the host to confirm, or null. */
+    requestsConflict,
+    closeRequestsConflict: useCallback(() => setRequestsConflict(null), []),
+    /** The host confirmed: block the days and decline the overlapping requests (their renters are told). */
+    confirmBlockOverRequests: useCallback(async () => {
+      if (!requestsConflict) return false;
+      const blocked = await block(requestsConflict.values, { declineRequests: true });
+      setRequestsConflict(null);
+      return blocked;
+    }, [block, requestsConflict]),
     unblock: useCallback(
       async (blockId: string) => {
         if (!carId) return;

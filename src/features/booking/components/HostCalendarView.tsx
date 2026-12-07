@@ -13,10 +13,18 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useHostCalendar } from "../hooks/useHostCalendar";
-import { calendarModifierClassNames, calendarModifiers, hostCanCancel, lastDayOf } from "../models/hostCalendarDays";
+import {
+  calendarModifierClassNames,
+  calendarModifiers,
+  hostCanCancel,
+  isoDay,
+  isPastFreeOrBlocked,
+  lastDayOf,
+} from "../models/hostCalendarDays";
 import { formatTripDate } from "../models/tripDates";
 import { BlockDatesForm } from "./BlockDatesForm";
 import { BookedDaysDialog } from "./BookedDaysDialog";
+import { PendingRequestsDialog } from "./PendingRequestsDialog";
 import { CalendarMonthsSkeleton, HostCalendarSkeleton } from "./BookingSkeletons";
 import { BookingStatusBadge } from "./BookingStatusBadge";
 import { CarThumbnail } from "./CarThumbnail";
@@ -60,6 +68,20 @@ export function HostCalendarView() {
   return (
     <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
       <BookedDaysDialog conflict={view.bookedConflict} today={view.today} onClose={view.closeBookedConflict} />
+      <PendingRequestsDialog
+        conflict={view.requestsConflict}
+        onClose={view.closeRequestsConflict}
+        onConfirm={() => {
+          const values = view.requestsConflict?.values;
+          return view.confirmBlockOverRequests().then((blocked) => {
+            if (blocked && values) {
+              toast.success(
+                `Blocked ${formatTripDate(values.firstDay)} to ${formatTripDate(values.lastDay)}; the requests were declined`,
+              );
+            }
+          });
+        }}
+      />
       {/* Cars: a list from lg, a select on smaller screens. */}
       <ScrollArea className="hidden max-h-[70vh] lg:block">
         <ul className="flex flex-col gap-2 pr-3">
@@ -128,6 +150,7 @@ export function HostCalendarView() {
                 onMonthChange={view.setMonth}
                 selected={view.selected}
                 onSelect={view.setSelected}
+                disabled={(day) => calendar !== null && isPastFreeOrBlocked(calendar, isoDay(day), view.today)}
                 modifiers={calendarModifiers(calendar)}
                 modifiersClassNames={calendarModifierClassNames}
                 className="w-full p-0 [--cell-size:--spacing(11)]"
@@ -163,7 +186,9 @@ export function HostCalendarView() {
                 : "Select days"}
             </CardTitle>
             {!selection && (
-              <CardDescription>Pick one day or a range to block it, or to see its trip or requests.</CardDescription>
+              <CardDescription>
+                Pick one day or a range from today on to block it, or a trip&apos;s day to see it.
+              </CardDescription>
             )}
           </CardHeader>
           {selection && calendar && (

@@ -69,3 +69,19 @@ export function tripsHolding(calendar: HostCalendar, firstDay: string, lastDay: 
 
 /** The host may cancel a confirmed trip until the day before pick-up. */
 export const hostCanCancel = (trip: Booking, today: string) => trip.status === "CONFIRMED" && today < trip.startDate;
+
+/**
+ * Past days with nothing on them, or only a block: they can't be picked (past days can't be blocked or unblocked).
+ * Past trips and requests stay clickable, to open them.
+ */
+export function isPastFreeOrBlocked(calendar: HostCalendar, day: string, today: string) {
+  if (day >= today) return false;
+  const kind = contentOf(calendar, day).kind;
+  return kind === "free" || kind === "block";
+}
+
+/** Open requests that ask for some of the days from `firstDay` to `lastDay` (both included). */
+export function requestsFor(calendar: HostCalendar, firstDay: string, lastDay: string): Booking[] {
+  const end = dayAfter(lastDay);
+  return calendar.requests.filter((request) => request.startDate < end && firstDay < request.endDate);
+}
