@@ -1,5 +1,6 @@
 // Public API of the booking feature (backend module `booking`).
 export { BookingStatusBadge } from "./components/BookingStatusBadge";
+export { CheckoutSkeleton, HostCalendarSkeleton, TripViewSkeleton } from "./components/BookingSkeletons";
 export { CheckoutView } from "./components/CheckoutView";
 export { HostCalendarView } from "./components/HostCalendarView";
 export { HostTrips } from "./components/HostTrips";

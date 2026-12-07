@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SearchBar, SearchResultsView } from "@/features/search";
+import { SearchBar, SearchResultsSkeleton, SearchResultsView } from "@/features/search";
 
 export const metadata: Metadata = {
   title: "Search cars",
@@ -15,7 +15,7 @@ export default function SearchPage() {
       </SiteHeader>
       <main>
         {/* The results read the searched place from the URL (useSearchParams), so they render on the client. */}
-        <Suspense>
+        <Suspense fallback={<SearchResultsSkeleton />}>
           <SearchResultsView />
         </Suspense>
       </main>

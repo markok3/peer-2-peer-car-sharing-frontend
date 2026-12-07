@@ -9,10 +9,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { authRoutes } from "@/config/authRoutes";
 import { getCurrentAccount, LogOutMenuItem } from "@/features/auth";
 
-/** Sidebar footer button of the host portal. Also the placeholder while the session is read. */
+/** Sidebar footer button of the host portal: opens the account menu. */
 export function HostAccountMenuButton({ name, email }: { name?: string; email?: string }) {
   return (
     <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
@@ -25,6 +26,21 @@ export function HostAccountMenuButton({ name, email }: { name?: string; email?: 
       </span>
       <ChevronsUpDown className="ml-auto size-4" />
     </SidebarMenuButton>
+  );
+}
+
+/** Placeholder for the sidebar footer while the session is read: avatar, name and email. */
+export function HostAccountMenuSkeleton() {
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem className="flex h-12 items-center gap-2 p-2" aria-busy="true" aria-label="Loading your account">
+        <Skeleton className="size-8 shrink-0 rounded-full" />
+        <div className="grid flex-1 gap-1.5 group-data-[collapsible=icon]:hidden">
+          <Skeleton className="h-3.5 w-24" />
+          <Skeleton className="h-3 w-32" />
+        </div>
+      </SidebarMenuItem>
+    </SidebarMenu>
   );
 }
 

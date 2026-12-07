@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ListingWizard } from "@/features/listing";
+import { ListingWizard, ListingWizardSkeleton } from "@/features/listing";
 
 export const metadata: Metadata = {
   title: "List your car",
@@ -10,7 +9,7 @@ export const metadata: Metadata = {
 /** "List your car" for one listing; ?step= opens a step, without it the wizard resumes where the host stopped. */
 export default function VehicleSetupPage({ params }: PageProps<"/host/vehicles/[carId]/setup">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96" />}>
+    <Suspense fallback={<ListingWizardSkeleton />}>
       <VehicleSetup params={params} />
     </Suspense>
   );
