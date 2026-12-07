@@ -4,6 +4,7 @@ import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import * as bookingApi from "../api/bookingApi";
 import * as calendarApi from "../api/calendarApi";
 import type { BlockDatesRequest, HostCar } from "../models/HostCalendar";
+import type { CancelBookingRequest } from "../models/CancelBookingRequest";
 import type { CreateBookingRequest } from "../models/CreateBookingRequest";
 
 /** Wraps a server action into a thunk that rejects with the API error. */
@@ -47,6 +48,11 @@ export const declineRequest = apiThunk("booking/declineRequest", (arg: { booking
 export const startTrip = apiThunk("booking/startTrip", (bookingId: string) => unwrap(bookingApi.startTrip(bookingId)));
 
 export const endTrip = apiThunk("booking/endTrip", (bookingId: string) => unwrap(bookingApi.endTrip(bookingId)));
+
+/** Cancels a confirmed trip; the host's calendar frees its days. */
+export const cancelTrip = apiThunk("booking/cancelTrip", (arg: { bookingId: string; request: CancelBookingRequest }) =>
+  unwrap(bookingApi.cancelBooking(arg.bookingId, arg.request)),
+);
 
 export const loadHostCars = apiThunk<void, HostCar[]>("booking/loadHostCars", () => unwrap(calendarApi.getHostCars()));
 
