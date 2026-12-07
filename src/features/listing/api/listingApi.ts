@@ -9,6 +9,7 @@ import type { ListingBrowseRequest, ListingCitiesRequest, ListingFilter } from "
 import type { ListingCity } from "../models/ListingCity";
 import type { ListingSearchRequest } from "../models/ListingSearchRequest";
 import type { ListingSearchResult } from "../models/ListingSearchResult";
+import type { PublicListing } from "../models/PublicListing";
 import type {
   DescribeCarRequest,
   DescribeVehicleRequest,
@@ -77,6 +78,11 @@ export async function resumeListing(listingId: string) {
 
 // --- Public: anyone may browse and search active listings (no login) ---
 
+/** An active listing as anyone may see it (`GET /v1/listings/{id}`): the car page. 404 when it is not listed. */
+export async function getPublicListing(listingId: string) {
+  return callPublicApi<PublicListing>(`/v1/listings/${encodeURIComponent(listingId)}`);
+}
+
 /** Active listings near a point (`GET /v1/listings/search`), nearest first. */
 export async function searchListings(request: ListingSearchRequest) {
   return callPublicApi<ListingSearchResult[]>(`/v1/listings/search${queryString(request)}`);
@@ -84,7 +90,7 @@ export async function searchListings(request: ListingSearchRequest) {
 
 /** Active listings without a location (`GET /v1/listings/browse`), newest or cheapest first. */
 export async function browseListings(request: ListingBrowseRequest = {}) {
-  return callPublicApi<Listing[]>(`/v1/listings/browse${queryString(request)}`);
+  return callPublicApi<PublicListing[]>(`/v1/listings/browse${queryString(request)}`);
 }
 
 /** Cities with matching active listings (`GET /v1/listings/cities`), most listings first. */

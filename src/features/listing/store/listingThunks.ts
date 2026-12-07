@@ -78,3 +78,21 @@ export const loadHomeCollections = createAppAsyncThunk(
     },
   },
 );
+
+/** The car page's listing (public, no login). Loaded once per car; again only after a failure (retry). */
+export const loadCarDetails = createAppAsyncThunk(
+  "listing/loadCarDetails",
+  async (listingId: string, { rejectWithValue }) => {
+    try {
+      return await unwrap(listingApi.getPublicListing(listingId));
+    } catch (error) {
+      return rejectWithValue(error as ApiError);
+    }
+  },
+  {
+    condition: (listingId, { getState }) => {
+      const status = getState().listing.details[listingId]?.status;
+      return status === undefined || status === "failed";
+    },
+  },
+);

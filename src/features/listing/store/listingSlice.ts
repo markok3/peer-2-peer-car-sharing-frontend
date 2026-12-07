@@ -3,8 +3,10 @@ import type { ApiError } from "@/models/ApiError";
 import type { CollectionCategory } from "../models/CarCollection";
 import type { HomeCollections } from "../models/HomeCollections";
 import type { Listing } from "../models/Listing";
+import type { PublicListing } from "../models/PublicListing";
 import {
   acknowledgeSafety,
+  loadCarDetails,
   loadHomeCollections,
   loadListing,
   loadMyListings,
@@ -29,6 +31,8 @@ export type ListingState = {
   error: ApiError | null;
   /** Home page rows per category tab (public listings), loaded on first view of the tab. */
   home: Partial<Record<CollectionCategory, HomeCollectionsState>>;
+  /** Car pages (public listings) by listing id, kept while browsing. */
+  details: Partial<Record<string, CarDetailsState>>;
 };
 
 export type HomeCollectionsState = {
@@ -37,7 +41,13 @@ export type HomeCollectionsState = {
   error: ApiError | null;
 };
 
-const initialState: ListingState = { current: null, mine: null, busy: false, error: null, home: {} };
+export type CarDetailsState = {
+  status: "loading" | "succeeded" | "failed";
+  data: PublicListing | null;
+  error: ApiError | null;
+};
+
+const initialState: ListingState = { current: null, mine: null, busy: false, error: null, home: {}, details: {} };
 
 const listingThunks = [
   loadListing,
@@ -72,6 +82,19 @@ export const listingSlice = createSlice({
       })
       .addCase(loadHomeCollections.rejected, (state, action) => {
         state.home[action.meta.arg] = {
+          status: "failed",
+          data: null,
+          error: action.payload ?? { status: 0, error: "Error", message: action.error.message ?? "Something went wrong." },
+        };
+      })
+      .addCase(loadCarDetails.pending, (state, action) => {
+        state.details[action.meta.arg] = { status: "loading", data: null, error: null };
+      })
+      .addCase(loadCarDetails.fulfilled, (state, action) => {
+        state.details[action.meta.arg] = { status: "succeeded", data: action.payload, error: null };
+      })
+      .addCase(loadCarDetails.rejected, (state, action) => {
+        state.details[action.meta.arg] = {
           status: "failed",
           data: null,
           error: action.payload ?? { status: 0, error: "Error", message: action.error.message ?? "Something went wrong." },
