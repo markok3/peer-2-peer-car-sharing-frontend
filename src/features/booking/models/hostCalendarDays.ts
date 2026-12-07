@@ -57,3 +57,15 @@ export const dayAfter = (day: string) => isoDay(addDays(parseISO(day), 1));
 
 /** The last day of a period [start, end). */
 export const lastDayOf = (end: string) => isoDay(subDays(parseISO(end), 1));
+
+/** Confirmed and under-way trips that hold some of the days from `firstDay` to `lastDay` (both included). */
+export function tripsHolding(calendar: HostCalendar, firstDay: string, lastDay: string): Booking[] {
+  const end = dayAfter(lastDay);
+  return calendar.bookings.filter(
+    (trip) =>
+      (trip.status === "CONFIRMED" || trip.status === "IN_PROGRESS") && trip.startDate < end && firstDay < trip.endDate,
+  );
+}
+
+/** The host may cancel a confirmed trip until the day before pick-up. */
+export const hostCanCancel = (trip: Booking, today: string) => trip.status === "CONFIRMED" && today < trip.startDate;

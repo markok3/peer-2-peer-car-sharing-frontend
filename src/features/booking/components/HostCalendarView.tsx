@@ -13,9 +13,10 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useHostCalendar } from "../hooks/useHostCalendar";
-import { calendarModifierClassNames, calendarModifiers, lastDayOf } from "../models/hostCalendarDays";
+import { calendarModifierClassNames, calendarModifiers, hostCanCancel, lastDayOf } from "../models/hostCalendarDays";
 import { formatTripDate } from "../models/tripDates";
 import { BlockDatesForm } from "./BlockDatesForm";
+import { BookedDaysDialog } from "./BookedDaysDialog";
 import { CalendarMonthsSkeleton, HostCalendarSkeleton } from "./BookingSkeletons";
 import { BookingStatusBadge } from "./BookingStatusBadge";
 import { CarThumbnail } from "./CarThumbnail";
@@ -25,7 +26,8 @@ import { TripListEmpty, TripListError } from "./TripListStates";
 /**
  * The host calendar (Airbnb's and Turo's host calendar): the host's cars, two months of one car with trips,
  * requests and blocked days in the status colours and the daily price under each day, and a panel for the selected
- * days: block free days, unblock a block, or see the trip or requests.
+ * days: block free days, unblock a block, or see the trip or requests. Trying to block booked days opens a dialog with
+ * the trips in the way, to open or cancel them.
  */
 export function HostCalendarView() {
   const view = useHostCalendar();
@@ -57,6 +59,7 @@ export function HostCalendarView() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
+      <BookedDaysDialog conflict={view.bookedConflict} today={view.today} onClose={view.closeBookedConflict} />
       {/* Cars: a list from lg, a select on smaller screens. */}
       <ScrollArea className="hidden max-h-[70vh] lg:block">
         <ul className="flex flex-col gap-2 pr-3">
@@ -176,9 +179,11 @@ export function HostCalendarView() {
                   lastDay={selection.lastDay}
                   today={view.today}
                   onBlock={(values) =>
-                    view
-                      .block(values)
-                      .then(() => toast.success(`Blocked ${formatTripDate(values.firstDay)} to ${formatTripDate(values.lastDay)}`))
+                    view.block(values).then((blocked) => {
+                      if (blocked) {
+                        toast.success(`Blocked ${formatTripDate(values.firstDay)} to ${formatTripDate(values.lastDay)}`);
+                      }
+                    })
                   }
                 />
               )}
@@ -216,9 +221,21 @@ export function HostCalendarView() {
                     {formatTripDate(selection.content.booking.endDate)},{" "}
                     {formatPrice(selection.content.booking.totalPriceAmount, selection.content.booking.totalPriceCurrency)}
                   </p>
-                  <Button asChild variant="outline">
-                    <Link href={`/host/trips/${selection.content.booking.id}`}>Open trip</Link>
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild variant="outline">
+                      <Link href={`/host/trips/${selection.content.booking.id}`}>Open trip</Link>
+                    </Button>
+                    {hostCanCancel(selection.content.booking, view.today) && (
+                      <Button asChild variant="ghost" className="text-destructive hover:text-destructive">
+                        <Link href={`/host/trips/${selection.content.booking.id}?cancel=1`}>Cancel trip</Link>
+                      </Button>
+                    )}
+                  </div>
+                  {hostCanCancel(selection.content.booking, view.today) && (
+                    <p className="text-caption text-muted-foreground">
+                      Need these days? Cancel the trip to free them; the renter is told and isn&apos;t charged.
+                    </p>
+                  )}
                 </div>
               )}
               {selection.content?.kind === "request" && (
