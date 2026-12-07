@@ -4,9 +4,13 @@ import type { HostAccount } from "../models/HostAccount";
 import {
   acceptHostAgreement,
   activateHost,
+  cancelHostEmailChange,
   closeHostAccount,
+  confirmHostEmailChange,
   fetchHostAccount,
+  requestHostEmailChange,
   saveHostEmailPreferences,
+  saveHostName,
   savePayoutAccount,
   saveProfilePhoto,
   sendPhoneCode,
@@ -31,6 +35,10 @@ const accountThunks = [
   activateHost,
   saveHostEmailPreferences,
   closeHostAccount,
+  saveHostName,
+  requestHostEmailChange,
+  confirmHostEmailChange,
+  cancelHostEmailChange,
 ] as const;
 
 export const hostsSlice = createSlice({

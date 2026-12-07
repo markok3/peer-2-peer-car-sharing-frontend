@@ -31,4 +31,8 @@ export type HostAccount = {
   requiredAgreementVersion: string;
   /** Optional emails the host wants (Settings → Notifications). */
   emailPreferences: EmailPreferences;
+  /** A new email waiting for the host to open its confirmation link; null when none is. */
+  pendingEmail: string | null;
+  /** When that link stops working (ISO instant). */
+  pendingEmailExpiresAt: string | null;
 };
