@@ -244,3 +244,25 @@ Backend plan and definitions: `../peer-2-peer-car-sharing/docs/host-portal/host-
 - **Dashboard** (`/host`, `HostDashboard`, `useHostDashboard`): one server action `getHostDashboard` fans out on the server over the modules' own endpoints (host bookings, my listings, `hosts/me`, balance, payout account, payouts, `earnings-history?months=1`, `host-performance?months=1`, `car-reviews/mine/rating`, and the public damage register of each listed car); only a failure to load the trips fails the page, any other part may be missing. Selectors build: headline tiles (earned this month vs last, trips this month, utilization of the last 30 days, rating: "New" below 3 reviews), "Needs your attention" (requests with the earliest deadline, unread messages from the live messaging store, paused payouts, payout account, host setup, unfinished and paused cars, open damage), the week's pick-ups and returns grouped by day (overdue first), money (pending, available, latest payout, payout account badge) and the cars with their next trip. Reloaded on every visit.
 - **Performance** (`/host/performance`, `HostPerformance`, `useHostPerformance`): `ToggleGroup` of 3, 6, 12 months (kept per period in `dashboard.performance`), tiles, shadcn charts (earnings always `chart-1`, utilization `chart-2`), reliability with goals after Turo's All-Star thresholds (acceptance ≥ 90 %, response ≥ 95 %, cancellations ≤ 3 %, response within a few hours; guidance only), trip counts, the rating (all time, reviews' `StarRating` and `CategoryAverages`), and a table by car (earnings joined by listing id).
 - Screenshots: `docs/screenshots/host-dashboard-v1/` (from a copy of the local database with demo trips).
+
+## Map locations (autocomplete and pin drop)
+
+Research and plan: `../peer-2-peer-car-sharing/docs/listing/map-location-v1-research-and-plan.md`. Google Maps Platform
+with `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (Maps JavaScript API and Places API (New); a Maps Demo Key covers both for
+development); without a key every piece falls back (plain inputs, OpenStreetMap lookups, no maps).
+- **Shared pieces** (`components/location/`, hooks in `hooks/`, helpers in `lib/maps/places.ts`): `MapsProvider` (one
+  `APIProvider` per map), `PlaceAutocomplete` (shadcn `Input` + `Popover` + `Command`, `usePlaceField` /
+  `usePlaceAutocomplete`: Places (New) `AutocompleteSuggestion` with a session token, debounced, `Place.fetchFields` on
+  choice; `kind="address"` for street addresses; "Powered by Google" under the list), `LocationPinPicker` (fixed
+  centre pin, drag the map, zoom, "Use my location", warning over 1 km from the address; `useLocationPinPicker`),
+  `ApproximateAreaMap` (circle drawn as an `AdvancedMarker` sized in metres, `useMapZoom`) and `PickupSpotMap`.
+  `useMapColorScheme` gives the light/dark scheme (maps use it as their `key`).
+- **Search "Where"**: a chosen suggestion goes to `/search?location=&lat=&lng=&bounds=w,s,e,n`
+  (`models/placeSearchParams.ts`); `useSearchPlace` uses it as is and geocodes typed text only.
+- **List your car, step Car**: the street field suggests addresses and fills street and city; then "Is the pin in the
+  right spot?" (`LocationPinPicker`), required before saving (a looked-up address shows the pin first); editing street
+  or city by hand drops the pin. Optional "Pick-up instructions" (`LocationDto.pickupInstructions`).
+- **Car page**: "Where you'll pick it up" with the approximate area (`PublicListing.location.radiusMeters`); the API
+  never sends the exact spot publicly.
+- **Trip page**: `TripPickupSpot` under "Pick-up and return" once confirmed (`Booking.pickupSpot`): map, the host's
+  instructions and a Google Maps "Directions" link.
