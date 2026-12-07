@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { Skeleton } from "@/components/ui/skeleton";
-import { CheckoutView } from "@/features/booking";
+import { CheckoutSkeleton, CheckoutView } from "@/features/booking";
 import { getBookableCar } from "@/features/listing";
 
 export const metadata: Metadata = {
@@ -27,7 +26,7 @@ export default function CheckoutPage(props: PageProps<"/checkout/[carId]">) {
     <>
       <SiteHeader />
       <main className="mx-auto max-w-page px-4 pt-8 pb-16 sm:px-6 lg:px-8">
-        <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+        <Suspense fallback={<CheckoutSkeleton />}>
           <CheckoutForCar {...props} />
         </Suspense>
       </main>
