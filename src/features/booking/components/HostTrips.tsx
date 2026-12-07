@@ -31,7 +31,7 @@ export function HostTrips() {
             key={trip.id}
             trip={trip}
             href={`/host/trips/${trip.id}`}
-            detail={trip.renterFirstName ? `Renter: ${trip.renterFirstName}` : undefined}
+            person={trip.renterFirstName ? { label: "Renter:", name: trip.renterFirstName, photoUrl: null } : undefined}
           />
         ));
 
