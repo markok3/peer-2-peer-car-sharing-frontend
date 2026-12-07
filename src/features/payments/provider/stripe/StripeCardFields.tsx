@@ -23,7 +23,7 @@ export function StripeCardFieldsProvider({ children }: { children: React.ReactNo
     () => ({
       mode: "setup" as const,
       currency: "eur",
-      paymentMethodTypes: ["card"],
+      allowedPaymentMethodTypes: ["card"],
       paymentMethodCreation: "manual" as const,
       appearance: stripeAppearance(resolvedTheme === "dark"),
       fonts: stripeFonts,
