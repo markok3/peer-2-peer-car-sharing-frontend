@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SearchBar, SearchResultsView } from "@/features/search";
@@ -13,7 +14,10 @@ export default function SearchPage() {
         <SearchBar variant="compact" className="hidden md:flex" />
       </SiteHeader>
       <main>
-        <SearchResultsView />
+        {/* The results read the searched place from the URL (useSearchParams), so they render on the client. */}
+        <Suspense>
+          <SearchResultsView />
+        </Suspense>
       </main>
     </>
   );
