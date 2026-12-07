@@ -5,9 +5,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { MobileNumberStep, PayoutStep, ProfilePhotoStep } from "@/features/hosts";
 import { cn } from "@/lib/utils";
+import { HostOnboardingProvider } from "../hooks/useHostOnboarding";
 import { useListingWizard } from "../hooks/useListingWizard";
+import type { HostOnboarding, HostStepComponents } from "../models/HostOnboarding";
 import type { WizardStepId } from "../models/WizardStep";
 import type { ListingStepProps } from "../models/ListingStepProps";
 import { AvailabilityStep } from "./AvailabilityStep";
@@ -20,25 +21,38 @@ import { SafetyStandardsStep } from "./SafetyStandardsStep";
 import { SubmitStep } from "./SubmitStep";
 import { VehicleDetailsStep } from "./VehicleDetailsStep";
 
-const stepComponents: Record<WizardStepId, (props: ListingStepProps) => React.ReactNode> = {
+const listingSteps: Record<Exclude<WizardStepId, keyof HostStepComponents>, (props: ListingStepProps) => React.ReactNode> = {
   car: CarStep,
-  "profile-photo": ProfilePhotoStep,
-  "mobile-number": MobileNumberStep,
   goals: GoalsStep,
   "monthly-trips": MonthlyTripsStep,
   availability: AvailabilityStep,
   "vehicle-details": VehicleDetailsStep,
   photos: CarPhotosStep,
-  payout: PayoutStep,
   safety: SafetyStandardsStep,
   submit: SubmitStep,
 };
 
+type ListingWizardProps = {
+  listingId: string;
+  /** The host's account and its own steps (profile photo, mobile number, payout), from the hosts feature via the page. */
+  host: HostOnboarding;
+  hostSteps: HostStepComponents;
+};
+
 /**
  * "List your car", Turo style: the steps on the left (done ones ticked, any step can be reopened), the open step on
- * the right. Leaving and coming back resumes at the first step that is not done.
+ * the right. Leaving and coming back resumes at the first step that is not done. The host's steps and account come
+ * from the page, so listing never imports the hosts feature.
  */
-export function ListingWizard({ listingId }: { listingId: string }) {
+export function ListingWizard({ listingId, host, hostSteps }: ListingWizardProps) {
+  return (
+    <HostOnboardingProvider value={host}>
+      <ListingWizardSteps listingId={listingId} hostSteps={hostSteps} />
+    </HostOnboardingProvider>
+  );
+}
+
+function ListingWizardSteps({ listingId, hostSteps }: Omit<ListingWizardProps, "host">) {
   const wizard = useListingWizard(listingId);
 
   if (wizard.loadError) {
@@ -55,6 +69,7 @@ export function ListingWizard({ listingId }: { listingId: string }) {
     return <ListingWizardSkeleton />;
   }
 
+  const stepComponents = { ...listingSteps, ...hostSteps };
   const Step = stepComponents[wizard.current.id];
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[18rem_1fr]">

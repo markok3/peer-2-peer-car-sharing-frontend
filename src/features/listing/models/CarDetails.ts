@@ -1,4 +1,4 @@
-import type { BookableCar } from "@/features/booking";
+import type { CarBookingTerms } from "./CarBookingTerms";
 import type { PublicDelivery } from "./Delivery";
 import type { PublicHost } from "./PublicListing";
 
@@ -34,5 +34,5 @@ export type CarDetails = {
   /** How the host delivers the car: to addresses within a radius, and at airports. */
   delivery: PublicDelivery;
   /** Null when the listing has no price or availability (not bookable). */
-  booking: BookableCar | null;
+  booking: CarBookingTerms | null;
 };
