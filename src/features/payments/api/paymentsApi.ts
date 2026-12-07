@@ -2,6 +2,7 @@
 
 import { callApi, callPublicApi } from "@/lib/api/serverApi";
 import type { ApiResult } from "@/lib/api/apiResult";
+import type { CancellationRefund } from "../models/CancellationRefund";
 import type { CardSetup } from "../models/CardSetup";
 import type { EarningsSummary, HostPayout, HostPayoutsOverview } from "../models/HostPayout";
 import type { PaymentMethod } from "../models/PaymentMethod";
@@ -56,6 +57,13 @@ export async function confirmTripAuthorization(authorizationId: string) {
   return callApi<TripAuthorization>(
     `/v1/payments/me/trip-authorizations/${encodeURIComponent(authorizationId)}/confirmation`,
     { method: "POST" },
+  );
+}
+
+/** What the renter would get back if they cancelled this booking now (the backend's refund policy). */
+export async function getCancellationRefund(bookingId: string) {
+  return callApi<CancellationRefund>(
+    `/v1/payments/me/bookings/${encodeURIComponent(bookingId)}/cancellation-refund`,
   );
 }
 
