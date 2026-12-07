@@ -1,7 +1,14 @@
-import NextAuth from "next-auth";
+import NextAuth, { customFetch } from "next-auth";
 import Keycloak from "next-auth/providers/keycloak";
 import { serverEnv } from "@/config/serverEnv";
-import { clientSecretOf, issuerOf, kindOfProvider, providerIdOf, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/keycloak";
+import {
+  clientSecretOf,
+  issuerOf,
+  keycloakFetch,
+  kindOfProvider,
+  providerIdOf,
+  SESSION_MAX_AGE_SECONDS,
+} from "@/lib/auth/keycloak";
 import { linkLogin } from "@/lib/auth/linkLogin";
 import { needsRefresh, refreshAccessToken } from "@/lib/auth/refreshAccessToken";
 
@@ -9,7 +16,8 @@ import { needsRefresh, refreshAccessToken } from "@/lib/auth/refreshAccessToken"
  * Authentication with Keycloak (Auth.js / NextAuth v5).
  *
  * Renters and hosts are separate Keycloak realms, so there are two providers. Each runs the Authorization Code flow
- * with PKCE against its realm; the code is exchanged for tokens here, on the server. The tokens live only in the
+ * with PKCE against its realm; the code is exchanged for tokens here, on the server. The browser reaches Keycloak
+ * under this app's origin (/auth); this server talks to Keycloak directly (keycloakFetch). The tokens live only in the
  * encrypted, httpOnly session cookie. The browser's session object carries the access token (for API calls) but
  * never the refresh token or the id token.
  */
@@ -26,6 +34,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientId: serverEnv.keycloakClientId,
       clientSecret: clientSecretOf(kind),
       issuer: issuerOf(kind),
+      [customFetch]: keycloakFetch,
     }),
   ),
   pages: { signIn: "/login" },

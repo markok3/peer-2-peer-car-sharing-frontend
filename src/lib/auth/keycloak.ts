@@ -20,6 +20,24 @@ export function issuerOf(kind: AccountKind): string {
   return `${serverEnv.keycloakUrl}/realms/${REALM[kind]}`;
 }
 
+/**
+ * Server-to-Keycloak calls (discovery, code exchange, refresh, keys) go straight to Keycloak instead of looping
+ * through this app's own /auth rewrite. Only the address changes: the issuer in the discovery document and in the
+ * tokens stays the public one (Keycloak's hostname setting), so Auth.js still validates against issuerOf().
+ */
+export function keycloakFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  if (input instanceof Request) {
+    return fetch(new Request(toInternalUrl(input.url), input), init);
+  }
+  return fetch(toInternalUrl(input.toString()), init);
+}
+
+export function toInternalUrl(url: string): string {
+  return url.startsWith(`${serverEnv.keycloakUrl}/`)
+    ? serverEnv.keycloakInternalUrl + url.slice(serverEnv.keycloakUrl.length)
+    : url;
+}
+
 export function clientSecretOf(kind: AccountKind): string {
   return kind === "host" ? serverEnv.keycloakHostsClientSecret() : serverEnv.keycloakRentersClientSecret();
 }

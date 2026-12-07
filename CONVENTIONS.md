@@ -104,6 +104,11 @@ keycloak-theme/                    # Separate Vite project: the Keycloak login t
 - **No login form in the app.** `/login`, `/signup` (renter, or `?as=host`) and `/host/login`, `/host/signup` are
   route handlers that call `startLogin`, which redirects to Keycloak (code flow + PKCE). Link to them with a plain
   `<a>`, not `<Link>`, so they are never prefetched.
+- **Keycloak lives under the app's origin.** `next.config.ts` rewrites `/auth/*` to Keycloak (`KEYCLOAK_INTERNAL_URL`,
+  http://localhost:8180/auth), and Keycloak's hostname is http://localhost:3000/auth. So the login pages have the
+  app's URL and cookies, and that URL is the tokens' issuer (`KEYCLOAK_URL`). Server-side calls to Keycloak
+  (discovery, code exchange, refresh) go straight to it through `keycloakFetch` / `toInternalUrl` in
+  `lib/auth/keycloak.ts`. `proxy.ts` skips `/auth`.
 - **The login page is `keycloak-theme/`** (Keycloakify, Vite, shadcn): the renter/host double slider. Switching side
   there goes back to `/login?as=...` (another realm needs a new login request). Keep its `src/index.css` tokens in sync
   with `src/app/globals.css`; it has its own `package.json`, lint and build, and is excluded from this app's.
@@ -117,5 +122,5 @@ keycloak-theme/                    # Separate Vite project: the Keycloak login t
   inbox without a renter login to `/login`. This only picks the right login; the backend enforces roles and the
   aggregates enforce business rules.
 - **Colours:** the host side uses `.mode-host` (sky blue primary) on the portal layout and the login theme.
-- Env: `AUTH_SECRET`, `AUTH_URL`, `KEYCLOAK_URL`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_RENTERS_CLIENT_SECRET`,
+- Env: `AUTH_SECRET`, `AUTH_URL`, `KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_RENTERS_CLIENT_SECRET`,
   `KEYCLOAK_HOSTS_CLIENT_SECRET` (see `.env.example`).

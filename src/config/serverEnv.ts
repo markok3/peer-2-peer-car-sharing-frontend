@@ -10,8 +10,13 @@ function required(name: string): string {
 
 /** Server-only settings for Keycloak. Never import this from a client component. */
 export const serverEnv = {
-  /** Keycloak base URL as it appears in the tokens' issuer, e.g. http://localhost:8180 */
-  keycloakUrl: (process.env.KEYCLOAK_URL ?? "http://localhost:8180").replace(/\/+$/, ""),
+  /**
+   * Keycloak's public URL, as the browser sees it and as it appears in the tokens' issuer: the app's own origin
+   * under /auth, e.g. http://localhost:3000/auth (next.config.ts forwards it to Keycloak).
+   */
+  keycloakUrl: (process.env.KEYCLOAK_URL ?? "http://localhost:3000/auth").replace(/\/+$/, ""),
+  /** Keycloak as this server reaches it directly, for back-channel calls (discovery, token, keys). */
+  keycloakInternalUrl: (process.env.KEYCLOAK_INTERNAL_URL ?? "http://localhost:8180/auth").replace(/\/+$/, ""),
   /** The same client id exists in each realm. */
   keycloakClientId: process.env.KEYCLOAK_CLIENT_ID ?? "carsharing-web",
   keycloakRentersClientSecret: () => required("KEYCLOAK_RENTERS_CLIENT_SECRET"),
