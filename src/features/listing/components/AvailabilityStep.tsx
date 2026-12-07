@@ -1,0 +1,157 @@
+"use client";
+
+import { Controller } from "react-hook-form";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { WizardActions } from "@/components/wizard/WizardActions";
+import { WizardStepHeader } from "@/components/wizard/WizardStepHeader";
+import { useAvailabilityStep } from "../hooks/useListingSteps";
+import { advanceNoticeLabels, type AdvanceNotice } from "../models/ListingEnums";
+import type { ListingStepProps } from "../models/ListingStepProps";
+import { StepError } from "./StepError";
+
+const MIN_TRIP_OPTIONS = [1, 2, 3, 5, 7];
+const MAX_TRIP_OPTIONS = [3, 5, 7, 14, 30, 60, 90];
+const CURRENCIES = ["EUR", "MKD", "USD", "GBP", "CHF"];
+
+const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
+
+/** Step "Car availability": notice before a trip, shortest and longest trip, and the daily price. */
+export function AvailabilityStep({ eyebrow, onBack, onContinue }: ListingStepProps) {
+  const step = useAvailabilityStep(onContinue);
+  const { control } = step.form;
+  return (
+    <form className="space-y-10" noValidate onSubmit={step.onSubmit}>
+      <WizardStepHeader
+        eyebrow={eyebrow}
+        title="When is your car available?"
+        description="Set how much notice you need and how long trips can be. You can block dates on your calendar later."
+      />
+      <FieldSet>
+        <FieldLegend>Trip preferences</FieldLegend>
+        <FieldGroup className="grid gap-6 sm:grid-cols-3">
+          <Controller
+            name="advanceNotice"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="advance-notice">Advance notice</FieldLabel>
+                <Select name={field.name} value={field.value} onValueChange={(value) => field.onChange(value as AdvanceNotice)}>
+                  <SelectTrigger id="advance-notice" ref={field.ref} className="w-full" aria-invalid={fieldState.invalid}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(advanceNoticeLabels).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>How soon before a trip starts it can be booked.</FieldDescription>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            name="minTripDays"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="min-trip">Shortest trip</FieldLabel>
+                <Select name={field.name} value={String(field.value)} onValueChange={(value) => field.onChange(Number(value))}>
+                  <SelectTrigger id="min-trip" ref={field.ref} className="w-full" aria-invalid={fieldState.invalid}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MIN_TRIP_OPTIONS.map((count) => (
+                      <SelectItem key={count} value={String(count)}>
+                        {days(count)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            name="maxTripDays"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="max-trip">Longest trip</FieldLabel>
+                <Select name={field.name} value={String(field.value)} onValueChange={(value) => field.onChange(Number(value))}>
+                  <SelectTrigger id="max-trip" ref={field.ref} className="w-full" aria-invalid={fieldState.invalid}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MAX_TRIP_OPTIONS.map((count) => (
+                      <SelectItem key={count} value={String(count)}>
+                        {days(count)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+        </FieldGroup>
+      </FieldSet>
+      <FieldSet>
+        <FieldLegend>Daily price</FieldLegend>
+        <FieldGroup className="grid gap-6 sm:grid-cols-[2fr_1fr]">
+          <Controller
+            name="price"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="daily-price">Price per day</FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    {...field}
+                    id="daily-price"
+                    inputMode="decimal"
+                    placeholder="35"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupText>/ day</InputGroupText>
+                  </InputGroupAddon>
+                </InputGroup>
+                <FieldDescription>Similar cars nearby often rent for 25 to 60 EUR a day.</FieldDescription>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            name="currency"
+            control={control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="currency">Currency</FieldLabel>
+                <Select name={field.name} value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger id="currency" ref={field.ref} className="w-full" aria-invalid={fieldState.invalid}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CURRENCIES.map((currency) => (
+                      <SelectItem key={currency} value={currency}>
+                        {currency}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+        </FieldGroup>
+      </FieldSet>
+      <StepError message={step.error?.message} />
+      <WizardActions onBack={onBack} busy={step.busy} />
+    </form>
+  );
+}

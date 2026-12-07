@@ -1,0 +1,141 @@
+"use client";
+
+import Link from "next/link";
+import { Car, CircleAlert, Pause, Play, Plus } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMyListings } from "../hooks/useMyListings";
+import { listingTitle } from "../models/listingTitle";
+import { ListingStatusBadge } from "./ListingStatusBadge";
+
+/** "My cars": every listing of the host with its status; resume a setup, pause a listed car or list it again. */
+export function MyListings() {
+  const { listings, busy, error, pause, resume } = useMyListings();
+
+  const header = (
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <h1 className="text-h2">My cars</h1>
+      <Button asChild>
+        <Link href="/host/vehicles/new">
+          <Plus />
+          List a car
+        </Link>
+      </Button>
+    </div>
+  );
+
+  if (listings === null) {
+    return (
+      <>
+        {header}
+        {error ? (
+          <Alert variant="error">
+            <CircleAlert />
+            <AlertDescription>{error.message}</AlertDescription>
+          </Alert>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2].map((index) => (
+              <Skeleton key={index} className="h-72" />
+            ))}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  if (listings.length === 0) {
+    return (
+      <>
+        {header}
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Car />
+            </EmptyMedia>
+            <EmptyTitle>No cars yet</EmptyTitle>
+            <EmptyDescription>List your first car in a few minutes. You can stop any time and continue later.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button asChild>
+              <Link href="/host/vehicles/new">List a car</Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {header}
+      {error && (
+        <Alert variant="error">
+          <CircleAlert />
+          <AlertDescription>{error.message}</AlertDescription>
+        </Alert>
+      )}
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {listings.map((listing) => {
+          const cover = listing.photos.find((photo) => photo.processed)?.mediumUrl ?? listing.photoUrls[0];
+          return (
+            <li key={listing.id}>
+              <Card className="h-full overflow-hidden pt-0">
+                <div className="aspect-[4/3] bg-muted">
+                  {cover ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- permanent Media URLs
+                    <img src={cover} alt={listingTitle(listing)} className="size-full object-cover" />
+                  ) : (
+                    <div className="flex size-full items-center justify-center text-muted-foreground">
+                      <Car className="size-10" />
+                    </div>
+                  )}
+                </div>
+                <CardHeader>
+                  <CardTitle>{listingTitle(listing)}</CardTitle>
+                  <CardDescription>
+                    {listing.location?.city ?? "No location yet"}
+                    {listing.dailyPrice && ` · ${listing.dailyPrice.amount} ${listing.dailyPrice.currency} / day`}
+                  </CardDescription>
+                  <CardAction>
+                    <ListingStatusBadge status={listing.status} />
+                  </CardAction>
+                </CardHeader>
+                <CardFooter className="mt-auto gap-2">
+                  {listing.status === "IN_PROGRESS" && (
+                    <Button asChild variant="default">
+                      <Link href={`/host/vehicles/${listing.id}/setup`}>Continue setup</Link>
+                    </Button>
+                  )}
+                  {listing.status === "ACTIVE" && (
+                    <Button variant="outline" disabled={busy} onClick={() => pause(listing.id).catch(() => undefined)}>
+                      <Pause />
+                      Pause
+                    </Button>
+                  )}
+                  {listing.status === "PAUSED" && (
+                    <Button disabled={busy} onClick={() => resume(listing.id).catch(() => undefined)}>
+                      <Play />
+                      Resume listing
+                    </Button>
+                  )}
+                  {listing.status === "SUBMITTED" && (
+                    <p className="text-sm text-muted-foreground">Goes live once your host account is activated.</p>
+                  )}
+                  {listing.status !== "IN_PROGRESS" && listing.status !== "DELISTED" && (
+                    <Button asChild variant="ghost">
+                      <Link href={`/host/vehicles/${listing.id}/setup`}>Edit</Link>
+                    </Button>
+                  )}
+                </CardFooter>
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}

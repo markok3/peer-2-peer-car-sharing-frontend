@@ -1,0 +1,120 @@
+"use client";
+
+import { Check, CircleAlert } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DriverLicenseStep, MobileNumberStep, PayoutStep, ProfilePhotoStep } from "@/features/hosts";
+import { cn } from "@/lib/utils";
+import { useListingWizard } from "../hooks/useListingWizard";
+import type { WizardStepId } from "../models/WizardStep";
+import type { ListingStepProps } from "../models/ListingStepProps";
+import { AvailabilityStep } from "./AvailabilityStep";
+import { CarPhotosStep } from "./CarPhotosStep";
+import { CarStep } from "./CarStep";
+import { GoalsStep } from "./GoalsStep";
+import { MonthlyTripsStep } from "./MonthlyTripsStep";
+import { SafetyStandardsStep } from "./SafetyStandardsStep";
+import { SubmitStep } from "./SubmitStep";
+import { VehicleDetailsStep } from "./VehicleDetailsStep";
+
+const stepComponents: Record<WizardStepId, (props: ListingStepProps) => React.ReactNode> = {
+  car: CarStep,
+  "profile-photo": ProfilePhotoStep,
+  "mobile-number": MobileNumberStep,
+  "drivers-license": DriverLicenseStep,
+  goals: GoalsStep,
+  "monthly-trips": MonthlyTripsStep,
+  availability: AvailabilityStep,
+  "vehicle-details": VehicleDetailsStep,
+  photos: CarPhotosStep,
+  payout: PayoutStep,
+  safety: SafetyStandardsStep,
+  submit: SubmitStep,
+};
+
+/**
+ * "List your car", Turo style: the steps on the left (done ones ticked, any step can be reopened), the open step on
+ * the right. Leaving and coming back resumes at the first step that is not done.
+ */
+export function ListingWizard({ listingId }: { listingId: string }) {
+  const wizard = useListingWizard(listingId);
+
+  if (wizard.loadError) {
+    return (
+      <Alert variant="error">
+        <CircleAlert />
+        <AlertTitle>This listing could not be opened</AlertTitle>
+        <AlertDescription>{wizard.loadError.message}</AlertDescription>
+      </Alert>
+    );
+  }
+
+  if (!wizard.ready) {
+    return (
+      <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
+        <Skeleton className="h-96" />
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-2/3" />
+          <Skeleton className="h-64" />
+        </div>
+      </div>
+    );
+  }
+
+  const Step = stepComponents[wizard.current.id];
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-[18rem_1fr]">
+      <Card className="lg:sticky lg:top-6">
+        <CardHeader className="space-y-3">
+          <CardTitle>List your car</CardTitle>
+          <Progress value={wizard.progress} aria-label="Listing progress" />
+          <p className="text-sm text-muted-foreground">{wizard.progress}% done</p>
+        </CardHeader>
+        <CardContent>
+          <nav aria-label="Listing steps">
+            <ol className="space-y-1">
+              {wizard.steps.map((step) => {
+                const active = step.id === wizard.current.id;
+                return (
+                  <li key={step.id}>
+                    <Button
+                      variant="ghost"
+                      aria-current={active ? "step" : undefined}
+                      className={cn("w-full justify-start gap-3", active && "bg-accent text-accent-foreground")}
+                      onClick={() => wizard.goTo(step.id)}
+                    >
+                      <span
+                        className={cn(
+                          "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
+                          step.done && "border-primary bg-primary text-primary-foreground",
+                        )}
+                      >
+                        {step.done ? <Check className="size-3.5" /> : step.number}
+                      </span>
+                      <span className="truncate">{step.title}</span>
+                      {step.optional && !step.done && (
+                        <span className="ml-auto text-xs text-muted-foreground">Optional</span>
+                      )}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        </CardContent>
+      </Card>
+      <section className="max-w-3xl min-w-0">
+        <Step
+          key={wizard.current.id}
+          eyebrow={wizard.eyebrow}
+          onBack={wizard.goBack}
+          onContinue={wizard.goNext}
+          onGoTo={wizard.goTo}
+        />
+      </section>
+    </div>
+  );
+}

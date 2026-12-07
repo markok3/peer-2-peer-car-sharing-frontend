@@ -20,7 +20,7 @@ export default function HostDashboardPage() {
           </EmptyMedia>
           <EmptyTitle>No cars listed yet</EmptyTitle>
           <EmptyDescription>
-            Add a payout account and accept the host agreement, then list your first car.
+            List your first car in a few minutes. You can stop any time and continue where you left off.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>

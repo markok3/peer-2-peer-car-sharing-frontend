@@ -130,3 +130,7 @@ keycloak-theme/                    # Separate Vite project: the Keycloak login t
 - **Colours:** the host side uses `.mode-host` (sky blue primary) on the portal layout and the login theme.
 - Env: `AUTH_SECRET`, `AUTH_URL`, `KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_RENTERS_CLIENT_SECRET`,
   `KEYCLOAK_HOSTS_CLIENT_SECRET` (see `.env.example`).
+
+## List your car (host portal)
+
+Turo-style, resumable wizard: `/host/vehicles` (My cars: status, continue setup, pause, resume), `/host/vehicles/new` (continue or start), `/host/vehicles/[carId]/setup?step=<id>` (the wizard). Feature `listing` owns the wizard (`ListingWizard`, `useListingWizard`, `models/WizardStep.ts`) and the car steps; feature `hosts` owns the host steps (profile photo, mobile number, driver's license, payout), which hosts who were already active do not see; feature `media` owns uploads (`useImageUpload`). Each step is a `<form>` with `WizardStepHeader`, shadcn fields, `StepError` and `WizardActions` (`src/components/wizard`). Backend design: `../peer-2-peer-car-sharing/docs/listing/listing-wizard-v1-step-by-step.md`.
