@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Camera, KeyRound, MapPin } from "lucide-react";
+import { ArrowLeft, CalendarDays, Camera, KeyRound, MapPin, Plane, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PersonAvatar } from "@/components/avatar/PersonAvatar";
@@ -11,7 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { TripInspectionsCard, useTripInspections } from "@/features/inspections";
 import { MessageCounterpartButton } from "@/features/messaging";
 import { RenterReviewsCard, TripReviewCard } from "@/features/reviews";
-import { formatPrice } from "@/lib/format";
+import { formatFee, formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
 import { daysBetween } from "../models/earlyReturn";
 import { formatLongTripDate, formatTripDate } from "../models/tripDates";
@@ -23,6 +23,7 @@ import { CarThumbnail } from "./CarThumbnail";
 import { ConfirmActionButton } from "./ConfirmActionButton";
 import { EarlyReturnCard } from "./EarlyReturnCard";
 import { RequestActions } from "./RequestActions";
+import { TripDeliverySpot } from "./TripDeliverySpot";
 import { TripPickupSpot } from "./TripPickupSpot";
 import { TripStatusAlert } from "./TripStatusAlert";
 
@@ -235,27 +236,41 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
               </p>
             </div>
           </div>
-          <div className="flex gap-3">
-            <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
-              <div>
-                <p className="font-medium">Pick-up and return</p>
-                <p className="text-muted-foreground">
-                  {trip.pickupAddress
-                    ? `${trip.pickupAddress}${trip.city ? `, ${trip.city}` : ""}`
-                    : trip.pickupSpot
-                      ? `${trip.city ?? "The host's city"}, at the pin below.`
-                      : `${trip.city ?? "The host's city"}. The address shows once the trip is confirmed.`}
-                </p>
-              </div>
-              {trip.pickupSpot && (
-                <TripPickupSpot
-                  spot={trip.pickupSpot}
-                  label={`Pick-up spot${trip.pickupAddress ? `: ${trip.pickupAddress}` : ""}`}
-                />
+          {trip.delivery && (
+            <div className="flex gap-3">
+              {trip.delivery.type === "AIRPORT" ? (
+                <Plane className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              ) : (
+                <Truck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               )}
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <TripDeliverySpot delivery={trip.delivery} side={side} />
+              </div>
             </div>
-          </div>
+          )}
+          {!trip.delivery && (
+            <div className="flex gap-3">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                <div>
+                  <p className="font-medium">Pick-up and return</p>
+                  <p className="text-muted-foreground">
+                    {trip.pickupAddress
+                      ? `${trip.pickupAddress}${trip.city ? `, ${trip.city}` : ""}`
+                      : trip.pickupSpot
+                        ? `${trip.city ?? "The host's city"}, at the pin below.`
+                        : `${trip.city ?? "The host's city"}. The address shows once the trip is confirmed.`}
+                  </p>
+                </div>
+                {trip.pickupSpot && (
+                  <TripPickupSpot
+                    spot={trip.pickupSpot}
+                    label={`Pick-up spot${trip.pickupAddress ? `: ${trip.pickupAddress}` : ""}`}
+                  />
+                )}
+              </div>
+            </div>
+          )}
           {side === "host" && <TripPerson role="Renter" name={trip.renterFirstName ?? "Renter"} photoUrl={null} />}
           {side === "renter" && trip.hostFirstName && (
             <TripPerson role="Host" name={trip.hostFirstName} photoUrl={trip.hostPhotoUrl} />
@@ -267,7 +282,17 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
                 {formatPrice(trip.dailyPriceAmount, trip.totalPriceCurrency)} × {daysLabel(bookedDays)}
                 {returnedEarly && " booked"}
               </span>
-              <span>{formatPrice(trip.totalPriceAmount, trip.totalPriceCurrency)}</span>
+              <span>{formatPrice(trip.tripPriceAmount ?? trip.totalPriceAmount, trip.totalPriceCurrency)}</span>
+            </div>
+          )}
+          {trip.delivery && (
+            <div className="flex justify-between gap-4 tabular-nums">
+              <span className="text-muted-foreground">
+                {trip.delivery.type === "AIRPORT" ? "Airport delivery" : "Delivery"}
+              </span>
+              <span>
+                {trip.delivery.feeAmount > 0 ? formatFee(trip.delivery.feeAmount, trip.totalPriceCurrency) : "Free"}
+              </span>
             </div>
           )}
           {earlyRefund > 0 && (

@@ -7,6 +7,11 @@ export type TripAuthorizationRequest = {
   startDate: string;
   endDate: string;
   paymentMethodId: string;
+  /**
+   * Backend `DeliveryPlaceDto`: where the host brings the car (an airport code, or an address with its pin); the
+   * backend adds the host's delivery fee to the price. Null for pick-up at the car.
+   */
+  delivery?: { airport?: string; address?: string; latitude?: number; longitude?: number } | null;
 };
 
 export type TripAuthorizationStatus = "PENDING" | "ACTION_REQUIRED" | "AUTHORIZED" | "CAPTURED" | "VOIDED" | "FAILED";

@@ -9,11 +9,13 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { CheckoutPaymentCard } from "@/features/payments";
 import { LicenseCheckCard } from "@/features/renters";
-import { formatPrice } from "@/lib/format";
+import { formatFee, formatPrice } from "@/lib/format";
 import { useCheckout } from "../hooks/useCheckout";
 import { CarThumbnail } from "./CarThumbnail";
+import { CheckoutDeliveryCard } from "./CheckoutDeliveryCard";
 import type { BookableCar } from "../models/BookableCar";
 import { checkoutHref } from "../models/checkout";
+import { ADDRESS, PICKUP } from "../schemas/deliveryChoiceSchema";
 import { formatLongTripDate } from "../models/tripDates";
 
 type CheckoutViewProps = {
@@ -33,7 +35,8 @@ const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
   const checkout = useCheckout(car, startDate, endDate);
   const { currency } = car.dailyPrice;
-  const total = formatPrice(checkout.total, currency);
+  const total = formatFee(checkout.total, currency);
+  const { delivery } = checkout;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
@@ -55,12 +58,12 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
                 Pick up on {formatLongTripDate(startDate)}, return on {formatLongTripDate(endDate)}.
               </span>
             </div>
-            <div className="flex gap-2 text-muted-foreground">
-              <MapPin className="mt-0.5 size-4 shrink-0" />
-              <span>
-                {car.city}. You get the exact pick-up address once the trip is confirmed.
-              </span>
-            </div>
+            {!delivery.offered && (
+              <div className="flex gap-2 text-muted-foreground">
+                <MapPin className="mt-0.5 size-4 shrink-0" />
+                <span>{car.city}. You get the exact pick-up address once the trip is confirmed.</span>
+              </div>
+            )}
             {checkout.datesProblem && (
               <Alert variant="error">
                 <AlertTitle>These dates don&apos;t work</AlertTitle>
@@ -74,6 +77,16 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
             )}
           </CardContent>
         </Card>
+
+        {delivery.offered && (
+          <CheckoutDeliveryCard
+            delivery={delivery}
+            city={car.city}
+            currency={currency}
+            days={checkout.days}
+            disabled={checkout.saving}
+          />
+        )}
 
         <LicenseCheckCard returnPath={checkoutHref(car.listingId, startDate, endDate)} />
 
@@ -115,8 +128,22 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
                 <span className="text-muted-foreground">
                   {formatPrice(car.dailyPrice.amount, currency)} × {daysLabel(checkout.days)}
                 </span>
-                <span>{total}</span>
+                <span>{formatPrice(checkout.tripPrice, currency)}</span>
               </div>
+              {delivery.method !== PICKUP && (
+                <div className="flex justify-between gap-4 tabular-nums">
+                  <span className="text-muted-foreground">
+                    {delivery.method === ADDRESS ? "Delivery to your address" : `Delivery to ${delivery.chosenAirport?.name ?? "the airport"}`}
+                  </span>
+                  <span>
+                    {delivery.fee === null
+                      ? "–"
+                      : delivery.fee === 0
+                        ? "Free"
+                        : formatFee(delivery.fee, currency)}
+                  </span>
+                </div>
+              )}
               <Separator />
               <div className="flex items-baseline justify-between gap-4">
                 <span className="font-semibold">Total</span>
