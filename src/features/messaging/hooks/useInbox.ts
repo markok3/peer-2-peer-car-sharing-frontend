@@ -9,6 +9,7 @@ import {
   selectInboxStatus,
 } from "../store/messagingSelectors";
 import { loadInbox } from "../store/messagingThunks";
+import { useHydrated } from "./useHydrated";
 
 /** My conversations for the inbox list, loaded once and again when a push mentions one the list doesn't have. */
 export function useInbox() {
@@ -17,6 +18,7 @@ export function useInbox() {
   const status = useAppSelector(selectInboxStatus);
   const error = useAppSelector(selectInboxError);
   const stale = useAppSelector(selectInboxStale);
+  const hydrated = useHydrated();
 
   useEffect(() => {
     if (status === "idle" || stale) {
@@ -26,10 +28,11 @@ export function useInbox() {
 
   const retry = useCallback(() => void dispatch(loadInbox()), [dispatch]);
 
+  // Until hydrated, render what the server did (loading), even if MessagingLive already loaded the inbox.
   return {
-    conversations,
-    loading: status === "idle" || status === "loading",
-    errorMessage: status === "failed" ? (error?.message ?? "We couldn't load your messages.") : null,
+    conversations: hydrated ? conversations : [],
+    loading: !hydrated || status === "idle" || status === "loading",
+    errorMessage: hydrated && status === "failed" ? (error?.message ?? "We couldn't load your messages.") : null,
     retry,
   };
 }
