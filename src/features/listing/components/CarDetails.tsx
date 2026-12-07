@@ -34,6 +34,7 @@ import { Separator } from "@/components/ui/separator";
 import type { AccountKind } from "@/features/auth";
 import { TripBookingCard } from "@/features/booking";
 import { KnownDamageSection } from "@/features/inspections";
+import { CarReviewsSection } from "@/features/reviews";
 import { useCarDetails } from "../hooks/useCarDetails";
 import type { CarDetails as CarDetailsModel, CarRuleKind, CarSpecKind } from "../models/CarDetails";
 import type { PublicHost } from "../models/PublicListing";
@@ -158,6 +159,7 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
               </div>
             </CarSection>
           )}
+          <CarReviewsSection listingId={carId} />
           {car.rules.length > 0 && <CarRules rules={car.rules} />}
           <KnownDamageSection listingId={carId} />
         </div>
