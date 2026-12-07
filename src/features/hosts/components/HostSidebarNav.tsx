@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Car, ChartLine, LayoutDashboard, MapPinned, Star, Wallet } from "lucide-react";
+import { CalendarDays, Car, ChartLine, LayoutDashboard, MapPinned, Settings, Star, Wallet } from "lucide-react";
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -19,6 +19,7 @@ const NAV = [
   { href: "/host/earnings", label: "Earnings", icon: Wallet },
   { href: "/host/performance", label: "Performance", icon: ChartLine },
   { href: "/host/reviews", label: "Reviews", icon: Star },
+  { href: "/host/settings", label: "Settings", icon: Settings },
 ] as const;
 
 /** Main navigation of the host portal. Client component only to highlight the current page. */

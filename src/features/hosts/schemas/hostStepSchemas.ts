@@ -47,3 +47,10 @@ export const payoutSchema = z.object({
 });
 export type PayoutInput = z.input<typeof payoutSchema>;
 export type PayoutValues = z.output<typeof payoutSchema>;
+
+/** Settings → Notifications. */
+export const emailPreferencesSchema = z.object({
+  tripUpdates: z.boolean(),
+  tipsAndOffers: z.boolean(),
+});
+export type EmailPreferencesValues = z.infer<typeof emailPreferencesSchema>;
