@@ -87,6 +87,9 @@ keycloak-theme/                    # Separate Vite project: the Keycloak login t
 ## Rules
 
 - **Feature boundaries.** Import another feature only through its `index.ts` (`@/features/listing`), never its internals. Inside a feature use relative imports. ESLint enforces this.
+- **Server-only parts of a feature** (components that read the session with `server-only`, such as `HostSidebar`) are exported from the feature's `server.ts` (`@/features/hosts/server`), not from `index.ts`: client code imports `index.ts`, and one server-only module in it breaks the build. ESLint allows `@/features/<name>/server`.
+- **Calling the API.** `api/` files are `"use server"` server actions built on `lib/api/serverApi.ts` (`callApi`), which adds the access token on the server and returns `ApiResult<T>`; tokens never reach the browser. Thunks `unwrap` it and `rejectWithValue` the `ApiError`. Components → hooks → thunks → api.
+- **Forms: React Hook Form + zod + shadcn Field.** Every form uses `useForm` with `zodResolver(schema)` (schemas in the feature's `schemas/` folder, messages written for the user) and renders each input through `Controller` inside shadcn's `Field`, with `data-invalid`/`aria-invalid` and `<FieldError errors={[fieldState.error]} />` under the field (the shadcn "Forms / React Hook Form" pattern; no hand-built inputs). The form and its submit live in the step's hook (`form`, `onSubmit = form.handleSubmit(...)`), the component only renders. Submit buttons are never disabled for validation: pressing them shows the errors (they are disabled only while saving). API validation errors go to the fields with `applyServerErrors(form, error)` from `lib/forms`.
 - **No API calls in components.** ESLint blocks `axios`, `@/lib/api/*` and `api/` imports in component files.
 - **Redux.** Use `useAppDispatch`/`useAppSelector` from `@/store/hooks`. One slice per feature, registered in `store/rootReducer.ts` under the feature's name (it is a placeholder until the first slice). The store is created per request/tab by `makeStore`; never export a store singleton.
 - **Server state vs client state.** Data that must be shared across screens or survive navigation goes in the store through thunks. Data a single screen uses once may be loaded by a business hook calling the api/ service directly.
@@ -127,3 +130,7 @@ keycloak-theme/                    # Separate Vite project: the Keycloak login t
 - **Colours:** the host side uses `.mode-host` (sky blue primary) on the portal layout and the login theme.
 - Env: `AUTH_SECRET`, `AUTH_URL`, `KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_RENTERS_CLIENT_SECRET`,
   `KEYCLOAK_HOSTS_CLIENT_SECRET` (see `.env.example`).
+
+## List your car (host portal)
+
+Turo-style, resumable wizard: `/host/vehicles` (My cars: status, continue setup, pause, resume), `/host/vehicles/new` (continue or start), `/host/vehicles/[carId]/setup?step=<id>` (the wizard). Feature `listing` owns the wizard (`ListingWizard`, `useListingWizard`, `models/WizardStep.ts`) and the car steps; feature `hosts` owns the host steps (profile photo, mobile number, driver's license, payout), which hosts who were already active do not see; feature `media` owns uploads (`useImageUpload`). Each step is a `<form>` with `WizardStepHeader`, shadcn fields, `StepError` and `WizardActions` (`src/components/wizard`). Backend design: `../peer-2-peer-car-sharing/docs/listing/listing-wizard-v1-step-by-step.md`.

@@ -1,0 +1,58 @@
+import type {
+  AdvanceNotice,
+  BodyTypeCode,
+  CarUsage,
+  FeatureCode,
+  FuelTypeCode,
+  ListingStatus,
+  ListingStepCode,
+  MonthlySharingTarget,
+  OdometerRange,
+  SharingGoal,
+  TransmissionCode,
+} from "./ListingEnums";
+
+export type Money = { amount: number; currency: string };
+export type ListingLocation = { latitude: number; longitude: number; address: string; city: string };
+
+export type CarPhoto = {
+  imageId: string;
+  /** False while Media is still processing the image; the URLs are then null. */
+  processed: boolean;
+  thumbnailUrl: string | null;
+  smallUrl: string | null;
+  mediumUrl: string | null;
+  largeUrl: string | null;
+};
+
+/** Backend `ListingResponse`. While a listing is in progress, the parts of steps not done yet are null. */
+export type Listing = {
+  id: string;
+  hostId: string;
+  status: ListingStatus;
+  car: { make: string; model: string; year: number; vin: string | null; transmission: TransmissionCode } | null;
+  condition: { odometer: OdometerRange; cleanTitle: boolean } | null;
+  location: ListingLocation | null;
+  sharingGoals: SharingGoal[];
+  carUsage: CarUsage | null;
+  monthlySharingTarget: MonthlySharingTarget | null;
+  availability: { advanceNotice: AdvanceNotice; minTripDays: number; maxTripDays: number } | null;
+  dailyPrice: Money | null;
+  rentalTerms: {
+    minAge: number;
+    minLicenseYears: number;
+    dailyMileageLimit: number | null;
+    smokingAllowed: boolean;
+    petsAllowed: boolean;
+  };
+  specs: { plate: string; bodyType: BodyTypeCode; fuelType: FuelTypeCode; seats: number; doors: number } | null;
+  features: FeatureCode[];
+  description: string | null;
+  photos: CarPhoto[];
+  /** Plain URLs of listings created before the Media module (demo data). */
+  photoUrls: string[];
+  safetyStandards: { version: string; acknowledgedOn: string } | null;
+  completedSteps: ListingStepCode[];
+  nextStep: ListingStepCode | null;
+  requiredSafetyStandardsVersion: string;
+};
