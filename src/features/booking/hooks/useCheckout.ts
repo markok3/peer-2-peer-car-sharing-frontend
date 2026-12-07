@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCheckoutCards, usePayForTrip } from "@/features/payments";
 import { useLicenseCheck } from "@/features/renters";
@@ -12,15 +12,17 @@ import { tripDatesSchema } from "../schemas/tripDatesSchema";
 import { selectBookingErrorMessage, selectBookingSaving } from "../store/bookingSelectors";
 import { clearBookingError } from "../store/bookingSlice";
 import { bookCar } from "../store/bookingThunks";
+import { useDeliveryChoice } from "./useDeliveryChoice";
 
 /** The backend's words when the dates went to someone else in the meantime. */
 const DATES_TAKEN = /already booked|blocked/i;
 
 /**
- * Checkout of a car for the chosen days: the renter's driver's license (checked automatically, inline), the card to
- * pay with, and the one button that pays and books. Paying holds the trip's price on the card (3-D Secure if the bank
- * asks); the booking is placed with that hold, charged at once for instant cars and when the host accepts a request.
- * On success the renter lands on the trip page.
+ * Checkout of a car for the chosen days: where the renter wants the car (pick-up, or delivery to an address or an
+ * airport, priced by Booking), the renter's driver's license (checked automatically, inline), the card to pay with,
+ * and the one button that pays and books. Paying holds the price, delivery included, on the card (3-D Secure if the
+ * bank asks); the booking is placed with that hold and the same delivery place, charged at once for instant cars and
+ * when the host accepts a request. On success the renter lands on the trip page.
  */
 export function useCheckout(car: BookableCar, startDate: string, endDate: string) {
   const dispatch = useAppDispatch();
@@ -43,37 +45,56 @@ export function useCheckout(car: BookableCar, startDate: string, endDate: string
   const datesProblem = datesCheck.success ? null : (datesCheck.error.issues[0]?.message ?? "Choose other dates.");
   const days = datesCheck.success ? tripDays(startDate, endDate) : 0;
   const licenseReady = license.status === "verified" || license.status === "expiring";
+  const delivery = useDeliveryChoice(car, startDate, endDate, days > 0);
+  const tripPrice = days * car.dailyPrice.amount;
 
   const { pay } = payment;
-  const book = useCallback(async () => {
-    if (!paymentMethodId) return;
+  // The delivery form checks the address and its pin first; the place sent is the one the fee was quoted for.
+  const book = delivery.form.handleSubmit(async () => {
+    if (!paymentMethodId || delivery.problem || delivery.fee === null) return;
+    const place = delivery.place;
     setPaymentError(null);
     dispatch(clearBookingError());
-    const paid = await pay({ listingId: car.listingId, startDate, endDate, paymentMethodId });
+    const paid = await pay({ listingId: car.listingId, startDate, endDate, paymentMethodId, delivery: place });
     if (!paid.ok) {
       setPaymentError(paid.message);
       return;
     }
     try {
       const booking = await dispatch(
-        bookCar({ listingId: car.listingId, startDate, endDate, paymentAuthorizationId: paid.authorizationId }),
+        bookCar({
+          listingId: car.listingId,
+          startDate,
+          endDate,
+          paymentAuthorizationId: paid.authorizationId,
+          delivery: place,
+        }),
       ).unwrap();
       router.push(`/trips/${booking.id}`);
     } catch {
       // Shown from the store. The unused hold is released by the backend.
     }
-  }, [dispatch, router, pay, car.listingId, startDate, endDate, paymentMethodId]);
+  });
 
   const busy = saving || payment.step !== "idle";
 
   return {
     instant: car.bookingMode === "INSTANT",
     days,
-    total: days * car.dailyPrice.amount,
+    tripPrice,
+    /** The trip plus delivery, as Booking prices it; the trip alone while the delivery fee is unknown. */
+    total: tripPrice + (delivery.fee ?? 0),
+    delivery,
     datesProblem,
     licenseStatus: license.status,
     licenseReady,
-    canBook: !datesProblem && licenseReady && paymentMethodId !== null && !busy,
+    canBook:
+      !datesProblem &&
+      licenseReady &&
+      paymentMethodId !== null &&
+      !busy &&
+      !delivery.quoting &&
+      delivery.problem === null,
     saving: busy,
     /** What the button is waiting for, in words; null when idle. */
     progress:

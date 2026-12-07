@@ -3,8 +3,9 @@
 import type { ApiResult } from "@/lib/api/apiResult";
 
 /**
- * Finds the coordinates of the car's pick-up address with OpenStreetMap Nominatim (free, at most one request a
- * second, identified by a User-Agent). Runs on the server so the browser only talks to this app.
+ * Finds the coordinates of an address (a car's pick-up spot, a delivery address) with OpenStreetMap Nominatim (free,
+ * at most one request a second, identified by a User-Agent). The fallback when there is no Google Maps key. Runs on
+ * the server so the browser only talks to this app.
  */
 export async function geocodeAddress(
   address: string,
