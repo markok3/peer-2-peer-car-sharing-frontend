@@ -13,6 +13,7 @@ export const exteriorSpots: PhotoSpot[] = [
 export const interiorSpots: PhotoSpot[] = [
   { slot: "INTERIOR_FRONT", title: "Front seats", tip: "From the open driver's door: seats, floor and centre console." },
   { slot: "INTERIOR_BACK", title: "Back seats", tip: "From a back door: the back seats and the floor." },
+  { slot: "TRUNK", title: "Trunk", tip: "Open the trunk: the floor, the sides and the spare wheel cover." },
 ];
 
 export const dashboardSpot: PhotoSpot = {
@@ -25,7 +26,7 @@ export const dashboardSpot: PhotoSpot = {
 export const photoTips = [
   "Photograph in good light. Turn on a light or move the car if it is dark.",
   "Hold the phone sideways (landscape) and step back so the whole side fits.",
-  "Walk around the car: front, left side, back, right side.",
+  "Eight photos: the four sides, the front seats, the back seats, the trunk and the dashboard.",
   "Get close to any scratch or dent you notice. You report those at the end.",
 ];
 

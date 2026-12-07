@@ -9,6 +9,7 @@ export type PhotoSlot =
   | "RIGHT"
   | "INTERIOR_FRONT"
   | "INTERIOR_BACK"
+  | "TRUNK"
   | "DASHBOARD"
   | "DAMAGE";
 
