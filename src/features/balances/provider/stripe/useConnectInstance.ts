@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { loadConnectAndInitialize, type StripeConnectInstance } from "@stripe/connect-js";
+// The "pure" entry loads Stripe's script only when a host opens the form, never during server rendering.
+import { loadConnectAndInitialize, type StripeConnectInstance } from "@stripe/connect-js/pure";
 import { useTheme } from "next-themes";
 import { env } from "@/config/env";
 import { unwrap } from "@/lib/api/apiResult";

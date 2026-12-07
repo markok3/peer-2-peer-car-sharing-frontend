@@ -24,6 +24,8 @@ export type HostEarning = {
   /** When it becomes available; set once the trip ended or was cancelled. */
   releaseOn: string | null;
   releasedAt: string | null;
+  /** The renter's bank is disputing the trip's payment right now. */
+  underDispute: boolean;
 };
 
 /** An earning ready to show. */
