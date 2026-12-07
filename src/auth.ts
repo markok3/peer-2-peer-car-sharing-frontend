@@ -24,7 +24,7 @@ import { needsRefresh, refreshAccessToken } from "@/lib/auth/refreshAccessToken"
 
 export { issuerOf, providerIdOf } from "@/lib/auth/keycloak";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   trustHost: true,
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SECONDS },
   providers: (["renter", "host"] as const).map((kind) =>
@@ -39,7 +39,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ),
   pages: { signIn: "/login" },
   callbacks: {
-    async jwt({ token, account }) {
+    async jwt({ token, account, trigger, session }) {
+      // The person changed their name or email in Settings (lib/auth/updateSessionProfile.ts): keep the new values.
+      if (trigger === "update" && session?.user) {
+        const user = session.user as { name?: string | null; email?: string | null };
+        return { ...token, name: user.name ?? token.name, email: user.email ?? token.email };
+      }
       // First request after the login: keep the tokens and link the login to its account in the backend.
       if (account) {
         const kind = kindOfProvider(account.provider);
