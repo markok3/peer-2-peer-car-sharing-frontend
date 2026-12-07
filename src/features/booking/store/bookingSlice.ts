@@ -7,6 +7,7 @@ import {
   acceptRequest,
   blockDates,
   bookCar,
+  cancelTrip,
   declineRequest,
   endTrip,
   loadHostCalendar,
@@ -52,7 +53,7 @@ const initialState: BookingState = {
   error: null,
 };
 
-const tripChanges = [bookCar, acceptRequest, declineRequest, startTrip, endTrip] as const;
+const tripChanges = [bookCar, acceptRequest, declineRequest, startTrip, endTrip, cancelTrip] as const;
 const changes = [...tripChanges, blockDates, unblockDates] as const;
 
 const toError = (payload: ApiError | undefined, message: string | undefined): ApiError =>

@@ -10,11 +10,13 @@ import {
   selectTrip,
 } from "../store/bookingSelectors";
 import { clearBookingError } from "../store/bookingSlice";
-import { acceptRequest, declineRequest, endTrip, loadTrip, startTrip } from "../store/bookingThunks";
+import type { CancelBookingRequest } from "../models/CancelBookingRequest";
+import { acceptRequest, cancelTrip, declineRequest, endTrip, loadTrip, startTrip } from "../store/bookingThunks";
 
 /**
  * One trip, for its renter or its host: loads it and offers what that side may do now. The renter starts the trip
- * from the pick-up day and ends it from the return day; the host accepts or declines a request.
+ * from the pick-up day and ends it from the return day; the host accepts or declines a request, and cancels a
+ * confirmed trip before its pick-up day.
  */
 export function useTrip(bookingId: string) {
   const dispatch = useAppDispatch();
@@ -55,5 +57,13 @@ export function useTrip(bookingId: string) {
       (message: string | null) => dispatch(declineRequest({ bookingId, message })).unwrap(),
       [dispatch, bookingId],
     ),
+    /** Host: may cancel a confirmed trip until the day before pick-up. */
+    cancel: {
+      allowed: trip !== null && trip.status === "CONFIRMED" && today < trip.startDate,
+      run: useCallback(
+        (request: CancelBookingRequest) => dispatch(cancelTrip({ bookingId, request })).unwrap(),
+        [dispatch, bookingId],
+      ),
+    },
   };
 }

@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
 import { formatLongTripDate, formatTripDate } from "../models/tripDates";
 import { BookingStatusBadge } from "./BookingStatusBadge";
+import { CancelTripDialog } from "./CancelTripDialog";
 import { CarThumbnail } from "./CarThumbnail";
 import { ConfirmActionButton } from "./ConfirmActionButton";
 import { RequestActions } from "./RequestActions";
@@ -21,15 +22,17 @@ type TripViewProps = {
   bookingId: string;
   /** The renter's page (/trips/[id]) or the host's (/host/trips/[id]). */
   side: "renter" | "host";
+  /** Host: open the cancel dialog right away (from the calendar, to free these days). */
+  openCancel?: boolean;
 };
 
 const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
 /**
  * One trip: car, dates, price and status, and what this side can do now. The renter starts and ends the trip (each
- * confirmed first); the host answers a request. On phones the action sits in a bar at the bottom of the screen.
+ * confirmed first); the host answers a request or cancels a confirmed trip before pick-up. On phones the action sits in a bar at the bottom of the screen.
  */
-export function TripView({ bookingId, side }: TripViewProps) {
+export function TripView({ bookingId, side, openCancel = false }: TripViewProps) {
   const view = useTrip(bookingId);
   const { trip } = view;
   const backHref = side === "renter" ? "/trips" : "/host/trips";
@@ -55,7 +58,9 @@ export function TripView({ bookingId, side }: TripViewProps) {
 
   const name = trip.carName ?? "Your car";
   const renterActions = side === "renter" && (view.start.shown || view.end.shown);
-  const hostActions = side === "host" && trip.status === "REQUESTED";
+  const hostAnswers = side === "host" && trip.status === "REQUESTED";
+  const hostCancels = side === "host" && view.cancel.allowed;
+  const hostActions = hostAnswers || hostCancels;
 
   const actions = (
     <>
@@ -97,7 +102,7 @@ export function TripView({ bookingId, side }: TripViewProps) {
           )}
         </div>
       )}
-      {hostActions && (
+      {hostAnswers && (
         <RequestActions
           request={trip}
           overlappingCount={view.overlappingCount}
@@ -105,6 +110,17 @@ export function TripView({ bookingId, side }: TripViewProps) {
           className="grid grid-cols-2 gap-2 sm:flex"
           onAccept={() => view.accept().then(() => toast.success("Request accepted. The trip is confirmed."))}
           onDecline={(message) => view.decline(message).then(() => toast.success("Request declined."))}
+        />
+      )}
+      {hostCancels && (
+        <CancelTripDialog
+          trip={trip}
+          defaultOpen={openCancel}
+          disabled={view.saving}
+          className="h-12 w-full sm:h-9 sm:w-auto"
+          onCancel={(request) =>
+            view.cancel.run(request).then(() => toast.success("Trip cancelled. The days are free on your calendar."))
+          }
         />
       )}
     </>
