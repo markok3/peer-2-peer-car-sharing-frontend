@@ -50,6 +50,7 @@ export function ConversationPanel({ side, conversationId }: ConversationPanelPro
         conversationId={conversationId}
         side={side}
         myRole={conversation.myRole}
+        counterpart={conversation.counterpart}
         items={chat.items}
         hasMore={chat.hasMore}
         loadingOlder={chat.loadingOlder}

@@ -19,5 +19,6 @@ export async function getCurrentAccount(): Promise<CurrentAccount | null> {
     kind: session.accountKind,
     name: session.user.name ?? session.user.email ?? "",
     email: session.user.email ?? "",
+    photoUrl: session.user.image ?? null,
   };
 }

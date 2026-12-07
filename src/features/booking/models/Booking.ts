@@ -48,4 +48,7 @@ export type Booking = {
   cancelMessage: string | null;
   /** Hosts only: another open request for this car asks for some of the same days. */
   overlapsPendingRequest: boolean;
+  /** The host's first name and profile photo thumbnail; null until the backend knows the host's profile. */
+  hostFirstName: string | null;
+  hostPhotoUrl: string | null;
 };

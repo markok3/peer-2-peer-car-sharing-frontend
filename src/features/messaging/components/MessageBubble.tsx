@@ -1,3 +1,4 @@
+import { PersonAvatar } from "@/components/avatar/PersonAvatar";
 import { cn } from "@/lib/utils";
 import type { Message } from "../models/Message";
 import type { ParticipantRole } from "../models/ParticipantRole";
@@ -15,39 +16,50 @@ type MessageBubbleProps = {
   /** Show the time and ticks (hidden inside a burst of messages sent in the same minute). */
   showMeta: boolean;
   myRole: ParticipantRole;
+  /** Their messages only: whose photo (or initials) to show beside the first message of a burst. */
+  sender?: { name: string; photoUrl: string | null };
   onReact: (emoji: string) => void;
 };
 
 /**
  * A text message: mine on the right in the brand colour, theirs on the left in muted grey. Time and (mine) read ticks
- * under it, reactions below, the reaction picker beside it on hover (always visible on touch screens).
+ * under it, reactions below, the reaction picker beside it on hover (always visible on touch screens). Their first
+ * message of a burst has their photo (or initials) beside it.
  */
-export function MessageBubble({ message, mine, read, continued, showMeta, myRole, onReact }: MessageBubbleProps) {
+export function MessageBubble({ message, mine, read, continued, showMeta, myRole, sender, onReact }: MessageBubbleProps) {
   const myReaction = message.reactions.find((reaction) => reaction.role === myRole)?.emoji ?? null;
   return (
-    <div className={cn("group flex flex-col", mine ? "items-end" : "items-start", continued ? "mt-1" : "mt-4")}>
-      <div className={cn("flex max-w-[85%] items-center gap-1 sm:max-w-[70%]", mine && "flex-row-reverse")}>
-        <div
-          className={cn(
-            "rounded-2xl px-3.5 py-2 text-body-sm break-words whitespace-pre-wrap shadow-xs",
-            mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted text-foreground",
-          )}
-        >
-          {message.text}
+    <div className={cn("group flex gap-2", mine ? "justify-end" : "justify-start", continued ? "mt-1" : "mt-4")}>
+      {sender &&
+        (continued ? (
+          <span className="size-6 shrink-0" aria-hidden="true" />
+        ) : (
+          <PersonAvatar name={sender.name} photoUrl={sender.photoUrl} size="sm" className="mt-0.5" />
+        ))}
+      <div className={cn("flex min-w-0 flex-1 flex-col", mine ? "items-end" : "items-start")}>
+        <div className={cn("flex max-w-[85%] items-center gap-1 sm:max-w-[70%]", mine && "flex-row-reverse")}>
+          <div
+            className={cn(
+              "rounded-2xl px-3.5 py-2 text-body-sm break-words whitespace-pre-wrap shadow-xs",
+              mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted text-foreground",
+            )}
+          >
+            {message.text}
+          </div>
+          <ReactionPicker
+            current={myReaction}
+            onPick={onReact}
+            className="opacity-100 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+          />
         </div>
-        <ReactionPicker
-          current={myReaction}
-          onPick={onReact}
-          className="opacity-100 transition-opacity focus-visible:opacity-100 data-[state=open]:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-        />
+        <MessageReactions reactions={message.reactions} myRole={myRole} onToggle={onReact} className="mt-1" />
+        {showMeta && (
+          <div className="mt-0.5 flex items-center gap-1 px-1 text-caption text-muted-foreground">
+            <time dateTime={message.sentAt}>{formatMessageTime(message.sentAt)}</time>
+            {mine && <ReadReceipt read={read} />}
+          </div>
+        )}
       </div>
-      <MessageReactions reactions={message.reactions} myRole={myRole} onToggle={onReact} className="mt-1" />
-      {showMeta && (
-        <div className="mt-0.5 flex items-center gap-1 px-1 text-caption text-muted-foreground">
-          <time dateTime={message.sentAt}>{formatMessageTime(message.sentAt)}</time>
-          {mine && <ReadReceipt read={read} />}
-        </div>
-      )}
     </div>
   );
 }
