@@ -25,6 +25,7 @@ export { ListingWizardSkeleton } from "./components/ListingWizardSkeleton";
 export { MyListings } from "./components/MyListings";
 export { StartListing } from "./components/StartListing";
 export type { Listing } from "./models/Listing";
+export { listingTitle } from "./models/listingTitle";
 export type { PublicListing } from "./models/PublicListing";
 export type { ListingStatus } from "./models/ListingEnums";
 export { listingReducer } from "./store/listingSlice";

@@ -11,3 +11,4 @@ export { TripView } from "./components/TripView";
 export type { BookableCar } from "./models/BookableCar";
 export type { Booking, BookingStatus } from "./models/Booking";
 export { bookingReducer } from "./store/bookingSlice";
+export { CarThumbnail } from "./components/CarThumbnail";
