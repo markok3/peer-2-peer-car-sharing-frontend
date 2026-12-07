@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, KeyRound, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, Camera, KeyRound, MapPin, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { TripInspectionsCard, useTripInspections } from "@/features/inspections";
 import { formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
 import { formatLongTripDate, formatTripDate } from "../models/tripDates";
@@ -29,12 +30,14 @@ type TripViewProps = {
 const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
 /**
- * One trip: car, dates, price and status, and what this side can do now. The renter starts and ends the trip (each
- * confirmed first); the host answers a request or cancels a confirmed trip before pick-up. On phones the action sits in a bar at the bottom of the screen.
+ * One trip: car, dates, price and status, its check-in and check-out photos, and what this side can do now. The renter
+ * checks in (photos, dashboard, damage) to start the trip and checks out to end it; the host answers a request or
+ * cancels a confirmed trip before pick-up. On phones the action sits in a bar at the bottom of the screen.
  */
 export function TripView({ bookingId, side, openCancel = false }: TripViewProps) {
   const view = useTrip(bookingId);
   const { trip } = view;
+  const inspections = useTripInspections(bookingId, trip?.status);
   const backHref = side === "renter" ? "/trips" : "/host/trips";
 
   if (!trip) {
@@ -60,7 +63,21 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
 
   const actions = (
     <>
-      {side === "renter" && view.start.shown && (
+      {side === "renter" && view.start.shown && !inspections.checkInDone && (
+        <div className="flex flex-col gap-1">
+          <InspectionLink
+            href={`/trips/${bookingId}/check-in`}
+            label={inspections.checkIn ? "Continue check-in" : "Check in and start trip"}
+            disabled={!view.start.allowed}
+          />
+          <p className="text-caption text-muted-foreground">
+            {view.start.allowed
+              ? "Photograph the car, the dashboard and any damage, then start the trip."
+              : `You can check in on ${formatTripDate(trip.startDate)}.`}
+          </p>
+        </div>
+      )}
+      {side === "renter" && view.start.shown && inspections.checkInDone && (
         <div className="flex flex-col gap-1">
           <ConfirmActionButton
             label={
@@ -81,7 +98,21 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
           )}
         </div>
       )}
-      {side === "renter" && view.end.shown && (
+      {side === "renter" && view.end.shown && !inspections.checkOutDone && (
+        <div className="flex flex-col gap-1">
+          <InspectionLink
+            href={`/trips/${bookingId}/check-out`}
+            label={inspections.checkOut ? "Continue check-out" : "Check out and end trip"}
+            disabled={!view.end.allowed}
+          />
+          <p className="text-caption text-muted-foreground">
+            {view.end.allowed
+              ? "Photograph the car again, the dashboard and any damage, then end the trip."
+              : `You can check out on ${formatTripDate(trip.endDate)}.`}
+          </p>
+        </div>
+      )}
+      {side === "renter" && view.end.shown && inspections.checkOutDone && (
         <div className="flex flex-col gap-1">
           <ConfirmActionButton
             label="End trip"
@@ -204,11 +235,31 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
         </CardContent>
       </Card>
 
+      <TripInspectionsCard checkIn={inspections.checkIn} checkOut={inspections.checkOut} side={side} />
+
       {(renterActions || hostActions) && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 p-4 backdrop-blur sm:hidden">
           {actions}
         </div>
       )}
     </div>
+  );
+}
+
+/** The renter's way into the check-in or check-out (a link styled as the main button). */
+function InspectionLink({ href, label, disabled }: { href: string; label: string; disabled: boolean }) {
+  if (disabled) {
+    return (
+      <Button className="h-12 w-full sm:w-auto" disabled>
+        <Camera /> {label}
+      </Button>
+    );
+  }
+  return (
+    <Button asChild className="h-12 w-full sm:w-auto">
+      <Link href={href}>
+        <Camera /> {label}
+      </Link>
+    </Button>
   );
 }
