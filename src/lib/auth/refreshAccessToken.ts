@@ -1,6 +1,6 @@
 import type { JWT } from "next-auth/jwt";
 import { serverEnv } from "@/config/serverEnv";
-import { clientSecretOf, issuerOf } from "./keycloak";
+import { clientSecretOf, issuerOf, toInternalUrl } from "./keycloak";
 
 /** Refresh this many seconds before the access token expires, so a request never reaches the API with a dead token. */
 export const REFRESH_MARGIN_SECONDS = 30;
@@ -53,7 +53,7 @@ function pickTokens(token: JWT): Partial<JWT> {
 
 async function requestNewTokens(token: JWT, refreshToken: string): Promise<JWT> {
   try {
-    const response = await fetch(`${issuerOf(token.kind)}/protocol/openid-connect/token`, {
+    const response = await fetch(toInternalUrl(`${issuerOf(token.kind)}/protocol/openid-connect/token`), {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
