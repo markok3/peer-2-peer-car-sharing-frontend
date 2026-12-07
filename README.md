@@ -33,6 +33,11 @@ for the renter or host realm, and Keycloak shows our own page: `keycloak-theme/`
 Vite) project built with the same shadcn components and Midnight Pink tokens. It is the single login/sign-up page
 with the renter/host double slider.
 
+Keycloak is served under this app's own URL: `next.config.ts` forwards `http://localhost:3000/auth/*` to Keycloak on
+8180, so the login stays on localhost:3000. Switching between renter and host, or between Log in and Sign up,
+happens in place without reloading the page. The theme prepares the other realm's login in the background while the
+panel slides.
+
 ```bash
 cd keycloak-theme
 npm install
