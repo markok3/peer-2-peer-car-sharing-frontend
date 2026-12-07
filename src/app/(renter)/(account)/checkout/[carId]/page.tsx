@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { CheckoutSkeleton, CheckoutView } from "@/features/booking";
-import { getBookableCar } from "@/features/listing";
+import { getCarBookingTerms } from "@/features/listing";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 /** Reads the car and the dates (per request), so it renders inside the page's <Suspense>. */
 async function CheckoutForCar({ params, searchParams }: PageProps<"/checkout/[carId]">) {
   const [{ carId }, query] = await Promise.all([params, searchParams]);
-  const car = await getBookableCar(carId);
+  const car = await getCarBookingTerms(carId);
   if (!car) notFound();
   const start = typeof query.start === "string" ? query.start : "";
   const end = typeof query.end === "string" ? query.end : "";

@@ -1,6 +1,7 @@
 /**
- * What the booking box needs to know about a listed car. The listing feature builds it from the public listing
- * (backend module `listing`); Booking prices a trip the same way: daily price times the days from pick-up to return.
+ * What the booking box needs to know about a listed car. The page hands it in: it comes from the listing feature's
+ * `CarBookingTerms` (same shape, neither feature imports the other). Booking prices a trip the same way: daily price
+ * times the days from pick-up to return.
  */
 export type BookableCar = {
   listingId: string;
