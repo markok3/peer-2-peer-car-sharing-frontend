@@ -56,6 +56,7 @@ export function toCarDetails(listing: PublicListing): CarDetails {
       ...(specs ? [{ kind: "body" as const, label: bodyTypeLabels[specs.bodyType] }] : []),
     ],
     description: listing.description?.trim() || null,
+    host: listing.host ?? null,
     featureGroups: featureGroups
       .map(({ title: group, features: codes }) => ({
         title: group,

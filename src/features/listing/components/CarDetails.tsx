@@ -26,14 +26,17 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { PersonAvatar } from "@/components/avatar/PersonAvatar";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import type { AccountKind } from "@/features/auth";
 import { TripBookingCard } from "@/features/booking";
 import { KnownDamageSection } from "@/features/inspections";
 import { useCarDetails } from "../hooks/useCarDetails";
 import type { CarDetails as CarDetailsModel, CarRuleKind, CarSpecKind } from "../models/CarDetails";
+import type { PublicHost } from "../models/PublicListing";
 import { CarDetailsSkeleton } from "./CarDetailsSkeleton";
 import { CarGallery } from "./CarGallery";
 
@@ -131,6 +134,7 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
         )}
 
         <div className="flex flex-col gap-8 lg:col-start-1">
+          {car.host && <CarHost host={car.host} />}
           {car.description && (
             <CarSection title="Description">
               <p className="text-body whitespace-pre-line text-muted-foreground">{car.description}</p>
@@ -187,6 +191,23 @@ function CarBreadcrumb({ car }: { car: CarDetailsModel }) {
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
+  );
+}
+
+/** Turo's "Hosted by": the host's photo (or initials) and first name. */
+function CarHost({ host }: { host: PublicHost }) {
+  return (
+    <CarSection title="Hosted by">
+      <Item className="px-0 py-0">
+        <ItemMedia>
+          <PersonAvatar name={host.firstName} photoUrl={host.photoUrl} className="size-16" fallbackClassName="text-h4" />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle className="text-body font-semibold">{host.firstName}</ItemTitle>
+          <ItemDescription>Your host for this car. You can message them once you book.</ItemDescription>
+        </ItemContent>
+      </Item>
+    </CarSection>
   );
 }
 
