@@ -4,6 +4,9 @@
 export { CarReviewsSection } from "./components/CarReviewsSection";
 export { HostReviewsSkeleton, HostReviewsView } from "./components/HostReviewsView";
 export { RenterReviewsCard } from "./components/RenterReviewsCard";
+export { StarRating } from "./components/StarRating";
 export { TripReviewCard } from "./components/TripReviewCard";
+export type { RatingSummary } from "./models/RatingSummary";
 export type { TripReview } from "./models/TripReview";
+export { ratingLabel } from "./models/ratingLabel";
 export { reviewsReducer } from "./store/reviewsSlice";
