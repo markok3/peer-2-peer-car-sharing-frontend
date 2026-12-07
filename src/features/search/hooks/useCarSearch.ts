@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { searchListings, toCarSummary, type CarSummary } from "@/features/listing";
+import { searchListings, toCarSummary, type CarSummary, type ListingSearchResult } from "@/features/listing";
 import { unwrap } from "@/lib/api/apiResult";
-import { isInBounds } from "@/lib/geo";
+import { isInBounds, type GeoBounds } from "@/lib/geo";
 import type { ApiError } from "@/models/ApiError";
 import { defaultSearchFilters, PRICE_MAX, PRICE_MIN, type SearchFilters } from "../models/SearchFilters";
 import type { SearchArea } from "../models/SearchArea";
@@ -32,7 +32,23 @@ function matches(car: CarSummary, f: SearchFilters): boolean {
   return true;
 }
 
-type SearchResponse = { area: SearchArea; cars: CarSummary[] } | { area: SearchArea; error: ApiError };
+/** One search: the area in view and whether only cars delivered there count. */
+type SearchQuery = { area: SearchArea; delivery: boolean };
+
+type SearchResponse = { query: SearchQuery; cars: CarSummary[] } | { query: SearchQuery; error: ApiError };
+
+/**
+ * A search hit as a card. A car handed over at an airport in view whose own area is outside it is pinned at the
+ * airport (with the airport as its place), so it shows on the map and passes the bounds check.
+ */
+function toResultCar(result: ListingSearchResult, bounds: GeoBounds): CarSummary {
+  const car = toCarSummary(result.listing, result.distanceKm, result.airport);
+  if (result.airport && !isInBounds(car, bounds)) {
+    const { latitude, longitude, name } = result.airport;
+    return { ...car, latitude, longitude, city: name };
+  }
+  return car;
+}
 
 /** Element id of a result card, so a map pin can scroll its card into view. */
 export const resultCardId = (carId: string) => `car-result-${carId}`;
@@ -53,32 +69,43 @@ export function useCarSearch() {
   /** The area in view on the map, searched each time the map settles. */
   const [area, setArea] = useState<SearchArea | null>(null);
   const [response, setResponse] = useState<SearchResponse | null>(null);
+  // "Deliver to me" is answered by the backend: cars whose host brings them to the searched point, or hands them
+  // over at an airport in view. The other filters run on the results in the browser.
+  const query = useMemo<SearchQuery | null>(
+    () => (area ? { area, delivery: filters.deliveryOnly } : null),
+    [area, filters.deliveryOnly],
+  );
 
   useEffect(() => {
-    if (!area) return;
+    if (!query) return;
     let cancelled = false;
+    const { area, delivery } = query;
     unwrap(
       searchListings({
         latitude: area.center.latitude,
         longitude: area.center.longitude,
         radiusKm: Math.round(area.radiusKm * 10) / 10,
+        ...(delivery && { delivery: true }),
       }),
     )
-      .then((found) => found.map((result) => toCarSummary(result.listing, result.distanceKm)))
+      .then((found) => found.map((result) => toResultCar(result, area.bounds)))
       .then(
-        (cars) => !cancelled && setResponse({ area, cars }),
-        (error: ApiError) => !cancelled && setResponse({ area, error }),
+        (cars) => !cancelled && setResponse({ query, cars }),
+        (error: ApiError) => !cancelled && setResponse({ query, error }),
       );
     return () => {
       cancelled = true;
     };
-  }, [area]);
+  }, [query]);
 
-  const loading = area === null || response?.area !== area;
+  const loading = query === null || response?.query !== query;
   const error = response && "error" in response ? response.error : null;
 
   const carsInView = useMemo(
-    () => (response && "cars" in response ? response.cars.filter((car) => isInBounds(car, response.area.bounds)) : []),
+    () =>
+      response && "cars" in response
+        ? response.cars.filter((car) => isInBounds(car, response.query.area.bounds))
+        : [],
     [response],
   );
   const results = useMemo(

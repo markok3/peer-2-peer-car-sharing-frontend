@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { MapPin, Trophy, Truck, Zap } from "lucide-react";
+import { MapPin, Plane, Trophy, Truck, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { FavouriteButton } from "@/features/favourites";
+import { formatFee } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CarSummary } from "../models/CarSummary";
 import { CarPhoto } from "./CarPhoto";
@@ -95,7 +96,13 @@ export function CarCard({
               <MapPin className="size-4" /> {car.city} · {car.distanceKm.toFixed(1)} km away
             </span>
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {car.deliveryAvailable && (
+              {car.airportDelivery && (
+                <span className="flex items-center gap-1.5 text-foreground">
+                  <Plane className="size-4 text-primary" /> Airport delivery ·{" "}
+                  {formatFee(car.airportDelivery.fee, car.airportDelivery.currency)}
+                </span>
+              )}
+              {car.deliveryAvailable && !car.airportDelivery && (
                 <span className="flex items-center gap-1.5">
                   <Truck className="size-4" /> Delivery available
                 </span>
