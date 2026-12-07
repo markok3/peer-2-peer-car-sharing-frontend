@@ -4,7 +4,7 @@ import { AdvancedMarker, APIProvider, Map as GoogleMap } from "@vis.gl/react-goo
 import { MapPinned, Minus, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Spinner } from "@/components/ui/spinner";
+import { PageSpinner, Spinner } from "@/components/ui/spinner";
 import { CarCard } from "@/features/listing";
 import { mapConfig } from "@/config/map";
 import { formatPrice } from "@/lib/format";
@@ -109,7 +109,12 @@ function ResultsGoogleMap({ search }: { search: CarSearch }) {
         )}
       </GoogleMap>
 
-      {loading && (
+      {search.firstLoad && !search.error ? (
+        // The first search of the page: the large car loader over the map until the first cars are in.
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-[2px]">
+          <PageSpinner label="Finding cars in this area" />
+        </div>
+      ) : loading && (
         <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-card/95 px-3 py-2 text-body-sm shadow-sm backdrop-blur">
           <Spinner /> Searching this area
         </div>
