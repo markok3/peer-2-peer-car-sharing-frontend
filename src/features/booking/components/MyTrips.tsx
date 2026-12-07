@@ -5,6 +5,7 @@ import { CarFront, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMyTrips } from "../hooks/useMyTrips";
+import type { Booking } from "../models/Booking";
 import { formatDeadline } from "../models/tripDates";
 import { TripCard } from "./TripCard";
 import { TripListSkeleton } from "./BookingSkeletons";
@@ -45,6 +46,7 @@ export function MyTrips() {
                   key={trip.id}
                   trip={trip}
                   href={`/trips/${trip.id}`}
+                  person={hostOf(trip)}
                   detail={
                     trip.status === "REQUESTED" && trip.responseDeadline
                       ? `The host answers by ${formatDeadline(trip.responseDeadline)}`
@@ -58,11 +60,18 @@ export function MyTrips() {
             {trips.tabs.past.length === 0 ? (
               <TripListEmpty icon={<History />} title="No past trips" description="Your finished trips show up here." />
             ) : (
-              trips.tabs.past.map((trip) => <TripCard key={trip.id} trip={trip} href={`/trips/${trip.id}`} />)
+              trips.tabs.past.map((trip) => (
+                <TripCard key={trip.id} trip={trip} href={`/trips/${trip.id}`} person={hostOf(trip)} />
+              ))
             )}
           </TabsContent>
         </Tabs>
       )}
     </div>
   );
+}
+
+/** "Hosted by Ana" with the host's photo, once the backend knows the host's profile. */
+function hostOf(trip: Booking) {
+  return trip.hostFirstName ? { label: "Hosted by", name: trip.hostFirstName, photoUrl: trip.hostPhotoUrl } : undefined;
 }
