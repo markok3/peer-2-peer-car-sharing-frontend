@@ -27,6 +27,11 @@ export type CarSummary = {
   transmission: Transmission;
   allStarHost: boolean;
   deliveryAvailable: boolean;
+  /**
+   * Set in search results when the host hands this car over at an airport in the searched area. When the car's own
+   * area is outside the map, its pin sits at the airport (`latitude`, `longitude`) and `distanceKm` is to the airport.
+   */
+  airportDelivery?: { code: string; name: string; fee: number; currency: string };
   instantBook: boolean;
   /** Placeholder map position, 0 to 100 on each axis, until there is a real map. */
   mapPosition: { x: number; y: number };

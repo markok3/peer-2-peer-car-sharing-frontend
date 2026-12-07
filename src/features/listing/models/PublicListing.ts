@@ -1,3 +1,4 @@
+import type { PublicDelivery } from "./Delivery";
 import type { CarPhoto, Money } from "./Listing";
 import type { AdvanceNotice, BodyTypeCode, BookingMode, FeatureCode, FuelTypeCode, TransmissionCode } from "./ListingEnums";
 
@@ -29,6 +30,8 @@ export type PublicListing = {
     smokingAllowed: boolean;
     petsAllowed: boolean;
   } | null;
+  /** How the host delivers the car: radius and fees to addresses, airport handovers. */
+  delivery: PublicDelivery;
   features: FeatureCode[];
   description: string | null;
   /** In display order, cover photo first. */

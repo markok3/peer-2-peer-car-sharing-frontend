@@ -16,6 +16,8 @@ import {
   UserRound,
   UsersRound,
   type LucideIcon,
+  Plane,
+  Truck,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +42,8 @@ import { KnownDamageSection } from "@/features/inspections";
 import { CarReviewsSection } from "@/features/reviews";
 import { useCarDetails } from "../hooks/useCarDetails";
 import type { CarDetails as CarDetailsModel, CarRuleKind, CarSpecKind } from "../models/CarDetails";
+import { airportHandoverLabels } from "../models/Delivery";
+import { deliveryFeeText, feeLabel, freeDeliveryText } from "../models/deliveryText";
 import type { PublicHost } from "../models/PublicListing";
 import { CarDetailsSkeleton } from "./CarDetailsSkeleton";
 import { CarGallery } from "./CarGallery";
@@ -165,6 +169,7 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
           <CarReviewsSection listingId={carId} />
           {car.rules.length > 0 && <CarRules rules={car.rules} />}
           {car.area && <CarArea area={car.area} city={car.city} />}
+          {(car.delivery.address || car.delivery.airports.length > 0) && <CarDelivery delivery={car.delivery} />}
           <KnownDamageSection listingId={carId} />
         </div>
       </div>
@@ -256,6 +261,42 @@ function CarArea({ area, city }: { area: NonNullable<CarDetailsModel["area"]>; c
           return are at the same spot.
         </span>
       </p>
+    </CarSection>
+  );
+}
+
+/** Delivery v1: the host brings the car to an address within a radius, or hands it over at airports. */
+function CarDelivery({ delivery }: { delivery: CarDetailsModel["delivery"] }) {
+  const address = delivery.address;
+  return (
+    <CarSection title="Delivery">
+      <ul className="flex flex-col gap-4">
+        {address && (
+          <li className="flex gap-3">
+            <Truck className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+            <div>
+              <p className="text-label font-semibold">To your address, up to {address.radiusKm} km away</p>
+              <p className="text-body-sm text-muted-foreground">
+                {deliveryFeeText(address)}
+                {freeDeliveryText(address) && ` · ${freeDeliveryText(address)}`}. The host brings the car and picks it
+                up there; choose the address at checkout.
+              </p>
+            </div>
+          </li>
+        )}
+        {delivery.airports.map((airport) => (
+          <li key={airport.airport} className="flex gap-3">
+            <Plane className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+            <div>
+              <p className="text-label font-semibold">{airport.name}</p>
+              <p className="text-body-sm text-muted-foreground">
+                {airport.fee.amount === 0 ? "Free" : feeLabel(airport.fee)} · {airportHandoverLabels[airport.handover]}.
+                Pick-up and return at the airport.
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </CarSection>
   );
 }

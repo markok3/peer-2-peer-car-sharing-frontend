@@ -46,6 +46,15 @@ export async function reportDamage(
   return callApi<TripInspection>(`${base(bookingId, stage)}/damage`, { method: "PUT", body });
 }
 
+/** Check-out of a delivered trip: where the renter left the car, with a photo (required at an airport). */
+export async function markParkingSpot(
+  bookingId: string,
+  stage: InspectionStage,
+  body: { latitude: number; longitude: number; note: string | null; imageId: string | null },
+) {
+  return callApi<TripInspection>(`${base(bookingId, stage)}/parking-spot`, { method: "PUT", body });
+}
+
 export async function completeInspection(bookingId: string, stage: InspectionStage) {
   return callApi<TripInspection>(`${base(bookingId, stage)}/completion`, { method: "POST" });
 }

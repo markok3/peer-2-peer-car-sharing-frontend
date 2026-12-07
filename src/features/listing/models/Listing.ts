@@ -12,6 +12,7 @@ import type {
   SharingGoal,
   TransmissionCode,
 } from "./ListingEnums";
+import type { ListingDelivery } from "./Delivery";
 
 export type Money = { amount: number; currency: string };
 /**
@@ -69,4 +70,6 @@ export type Listing = {
   completedSteps: ListingStepCode[];
   nextStep: ListingStepCode | null;
   requiredSafetyStandardsVersion: string;
+  /** How the host delivers the car (delivery v1). */
+  delivery: ListingDelivery;
 };

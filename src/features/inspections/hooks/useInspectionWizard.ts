@@ -6,7 +6,7 @@ import { downscaleImage } from "@/lib/images/downscaleImage";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import type { AttachedPhoto } from "../models/AttachedPhoto";
 import type { InspectionStage, InspectionStepName, PhotoSlot, TripInspection } from "../models/TripInspection";
-import { wizardSteps, type WizardStepId } from "../models/WizardStep";
+import { wizardStepsFor, type WizardStepId } from "../models/WizardStep";
 import { clearInspectionError } from "../store/inspectionsSlice";
 import {
   selectInspection,
@@ -22,14 +22,18 @@ const stepOf: Record<InspectionStepName, WizardStepId> = {
   DAMAGE: "damage",
 };
 
-/** Where to resume: the guide for a new inspection, else the first step not done, else the review. */
+/**
+ * Where to resume: the guide for a new inspection, else the first step not done, then where the car was left (when
+ * asked and not marked yet), else the review.
+ */
 function resumeStep(inspection: TripInspection): WizardStepId {
   if (inspection.status === "COMPLETED") return "review";
   if (inspection.photos.length === 0 && inspection.completedSteps.length === 0) return "guide";
   const open = (Object.keys(stepOf) as InspectionStepName[]).find(
     (step) => !inspection.completedSteps.includes(step),
   );
-  return open ? stepOf[open] : "review";
+  if (open) return stepOf[open];
+  return inspection.parkingSpotRequired && !inspection.parkingSpot ? "parking" : "review";
 }
 
 /**
@@ -60,14 +64,19 @@ export function useInspectionWizard(bookingId: string, stage: InspectionStage) {
       .catch((error: { message?: string }) => setOpenError(error?.message ?? "The inspection could not be opened."));
   }, [dispatch, bookingId, stage]);
 
-  const index = current ? wizardSteps.findIndex((step) => step.id === current) : 0;
+  const parkingSpotRequired = inspection?.parkingSpotRequired ?? false;
+  const wizardSteps = useMemo(() => wizardStepsFor(parkingSpotRequired), [parkingSpotRequired]);
+  const index = current ? Math.max(wizardSteps.findIndex((step) => step.id === current), 0) : 0;
   const goTo = useCallback((step: WizardStepId) => {
     setPhotoError(null);
     setCurrent(step);
     window.scrollTo({ top: 0 });
   }, []);
-  const goNext = useCallback(() => goTo(wizardSteps[Math.min(index + 1, wizardSteps.length - 1)].id), [goTo, index]);
-  const goBack = useCallback(() => goTo(wizardSteps[Math.max(index - 1, 0)].id), [goTo, index]);
+  const goNext = useCallback(
+    () => goTo(wizardSteps[Math.min(index + 1, wizardSteps.length - 1)].id),
+    [goTo, index, wizardSteps],
+  );
+  const goBack = useCallback(() => goTo(wizardSteps[Math.max(index - 1, 0)].id), [goTo, index, wizardSteps]);
 
   /** Uploads a photo through Media; resolves with its image id, or null when it failed (the error is shown). */
   const uploadPhoto = useCallback(
@@ -132,9 +141,11 @@ export function useInspectionWizard(bookingId: string, stage: InspectionStage) {
             ? index > 0
             : step.id === "review"
               ? inspection?.status === "COMPLETED"
-              : (inspection?.completedSteps ?? []).some((name) => stepOf[name] === step.id),
+              : step.id === "parking"
+                ? !!inspection?.parkingSpot
+                : (inspection?.completedSteps ?? []).some((name) => stepOf[name] === step.id),
       })),
-    [inspection, index],
+    [inspection, index, wizardSteps],
   );
 
   /** Completes the inspection (once), then starts or ends the trip. */
