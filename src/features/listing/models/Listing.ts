@@ -49,8 +49,6 @@ export type Listing = {
   features: FeatureCode[];
   description: string | null;
   photos: CarPhoto[];
-  /** Plain URLs of listings created before the Media module (demo data). */
-  photoUrls: string[];
   safetyStandards: { version: string; acknowledgedOn: string } | null;
   completedSteps: ListingStepCode[];
   nextStep: ListingStepCode | null;

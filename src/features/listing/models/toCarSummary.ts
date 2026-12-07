@@ -27,12 +27,11 @@ const fuels: Record<FuelTypeCode, FuelType> = {
   LPG: "petrol",
 };
 
-/** Photo URLs in display order: processed Media photos (640 px variant, enough for a card), else plain links (demo data). */
+/** Photo URLs in display order: the processed Media photos (640 px variant, enough for a card). */
 function photoUrls(listing: PublicListing): string[] {
-  const processed = listing.photos
+  return listing.photos
     .map((photo) => photo.smallUrl ?? photo.mediumUrl)
     .filter((url): url is string => !!url);
-  return processed.length > 0 ? processed : listing.photoUrls;
 }
 
 /**
