@@ -7,7 +7,6 @@ export { CloseHostAccountCard } from "./components/settings/CloseHostAccountCard
 export { HostEmailConfirmation } from "./components/settings/HostEmailConfirmation";
 export { HostNotificationSettings } from "./components/settings/HostNotificationSettings";
 export { HostPasswordSettings } from "./components/settings/HostPasswordSettings";
-export { HostPayoutAccountSettings } from "./components/settings/HostPayoutAccountSettings";
 export { HostProfileSettings } from "./components/settings/HostProfileSettings";
 export { useHostAccount } from "./hooks/useHostAccount";
 export type { HostAccount, OnboardingItem } from "./models/HostAccount";

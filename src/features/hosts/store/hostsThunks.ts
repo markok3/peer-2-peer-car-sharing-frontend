@@ -4,7 +4,6 @@ import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { EmailChangeValues, NameValues } from "@/lib/forms/accountSchemas";
 import * as hostsApi from "../api/hostsApi";
-import type { ChangePayoutAccountRequest } from "../models/HostRequests";
 import type { SmsPreferences } from "../models/SmsPreferences";
 
 /** Wraps a server action that returns the updated account into a thunk that rejects with the API error. */
@@ -26,10 +25,6 @@ export const saveProfilePhoto = accountThunk<string>("hosts/saveProfilePhoto", (
 
 export const verifyPhone = accountThunk<{ phoneNumber: string; code: string }>("hosts/verifyPhone", (arg) =>
   hostsApi.verifyPhoneNumber(arg.phoneNumber, arg.code),
-);
-
-export const savePayoutAccount = accountThunk<ChangePayoutAccountRequest>("hosts/savePayoutAccount", (request) =>
-  hostsApi.changePayoutAccount(request),
 );
 
 export const acceptHostAgreement = accountThunk<string>("hosts/acceptAgreement", (version) =>
