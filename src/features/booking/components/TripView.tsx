@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { TripInspectionsCard, useTripInspections } from "@/features/inspections";
+import { MessageCounterpartButton } from "@/features/messaging";
 import { formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
 import { formatLongTripDate, formatTripDate } from "../models/tripDates";
@@ -170,6 +171,11 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
             {formatTripDate(trip.startDate)} to {formatTripDate(trip.endDate)}
             {trip.city ? ` · ${trip.city}` : ""}
           </p>
+          <MessageCounterpartButton
+            side={side}
+            counterpartId={side === "renter" ? trip.hostId : trip.renterId}
+            className="w-fit"
+          />
         </div>
       </div>
 

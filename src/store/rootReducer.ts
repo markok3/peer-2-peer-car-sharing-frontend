@@ -4,6 +4,7 @@ import { favouritesReducer } from "@/features/favourites";
 import { hostsReducer } from "@/features/hosts";
 import { inspectionsReducer } from "@/features/inspections";
 import { listingReducer } from "@/features/listing";
+import { messagingReducer } from "@/features/messaging";
 import { paymentsReducer } from "@/features/payments";
 import { rentersReducer } from "@/features/renters";
 import { searchReducer } from "@/features/search";
@@ -15,6 +16,7 @@ export const rootReducer = combineReducers({
   listing: listingReducer,
   booking: bookingReducer,
   inspections: inspectionsReducer,
+  messaging: messagingReducer,
   renters: rentersReducer,
   payments: paymentsReducer,
   favourites: favouritesReducer,
