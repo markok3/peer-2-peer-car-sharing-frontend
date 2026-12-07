@@ -1,7 +1,16 @@
 import { createSlice, isFulfilled, isPending, isRejected } from "@reduxjs/toolkit";
 import type { ApiError } from "@/models/ApiError";
 import type { RenterAccount } from "../models/RenterAccount";
-import { beginLicenseCheck, closeRenterAccount, fetchRenterAccount, saveRenterEmailPreferences } from "./rentersThunks";
+import {
+  beginLicenseCheck,
+  cancelRenterEmailChange,
+  closeRenterAccount,
+  confirmRenterEmailChange,
+  fetchRenterAccount,
+  requestRenterEmailChange,
+  saveRenterEmailPreferences,
+  saveRenterName,
+} from "./rentersThunks";
 
 export type RentersState = {
   account: RenterAccount | null;
@@ -16,7 +25,14 @@ export type RentersState = {
 
 const initialState: RentersState = { account: null, busy: false, error: null, saving: false, saveError: null };
 
-const settingThunks = [saveRenterEmailPreferences, closeRenterAccount] as const;
+const settingThunks = [
+  saveRenterEmailPreferences,
+  closeRenterAccount,
+  saveRenterName,
+  requestRenterEmailChange,
+  confirmRenterEmailChange,
+  cancelRenterEmailChange,
+] as const;
 
 export const rentersSlice = createSlice({
   name: "renters",
