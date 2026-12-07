@@ -11,6 +11,7 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
     "@reduxjs/toolkit": "^2.15.0",
+    "@stomp/stompjs": "^7.5.0",
     "@stripe/react-stripe-js": "^8.0.0",
     "@stripe/stripe-js": "^10.5.0",
     "@vis.gl/react-google-maps": "^1.10.2",
