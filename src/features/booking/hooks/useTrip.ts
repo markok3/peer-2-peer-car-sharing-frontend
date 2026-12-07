@@ -11,12 +11,25 @@ import {
 } from "../store/bookingSelectors";
 import { clearBookingError } from "../store/bookingSlice";
 import type { CancelBookingRequest } from "../models/CancelBookingRequest";
-import { acceptRequest, cancelTrip, declineRequest, endTrip, loadTrip, startTrip } from "../store/bookingThunks";
+import type { AcceptEarlyReturnRequest, RequestEarlyReturnRequest } from "../models/EarlyReturnRequests";
+import { earlyReturnWindow, hasOpenEarlyReturn } from "../models/earlyReturn";
+import {
+  acceptEarlyReturn,
+  acceptRequest,
+  cancelTrip,
+  declineEarlyReturn,
+  declineRequest,
+  endTrip,
+  loadTrip,
+  requestEarlyReturn,
+  startTrip,
+  withdrawEarlyReturn,
+} from "../store/bookingThunks";
 
 /**
  * One trip, for its renter or its host: loads it and offers what that side may do now. The renter starts the trip
  * from the pick-up day and ends it from the return day; the host accepts or declines a request, and cancels a
- * confirmed trip before its pick-up day.
+ * confirmed trip before its pick-up day. During the trip the renter may ask to return early, and the host answers.
  */
 export function useTrip(bookingId: string) {
   const dispatch = useAppDispatch();
@@ -32,6 +45,8 @@ export function useTrip(bookingId: string) {
   }, [dispatch, bookingId]);
 
   const today = todayIso();
+  const returnWindow = trip ? earlyReturnWindow(trip, today) : null;
+  const open = hasOpenEarlyReturn(trip);
   return {
     trip,
     loading: trip === null && errorMessage === null,
@@ -57,6 +72,30 @@ export function useTrip(bookingId: string) {
       (message: string | null) => dispatch(declineRequest({ bookingId, message })).unwrap(),
       [dispatch, bookingId],
     ),
+    /** Ending the trip early: the renter asks (and may withdraw), the host accepts or declines. */
+    earlyReturn: {
+      /** Renter: a trip under way with no open request and at least one day left to return on. */
+      canRequest: trip?.status === "IN_PROGRESS" && !open && returnWindow !== null && returnWindow.any,
+      /** The first and last day the renter may pick. */
+      window: returnWindow,
+      /** Host: an open request on a trip under way. */
+      canAnswer: trip?.status === "IN_PROGRESS" && open,
+      /** Renter: an open request to take back. */
+      canWithdraw: trip?.status === "IN_PROGRESS" && open,
+      request: useCallback(
+        (request: RequestEarlyReturnRequest) => dispatch(requestEarlyReturn({ bookingId, request })).unwrap(),
+        [dispatch, bookingId],
+      ),
+      withdraw: useCallback(() => dispatch(withdrawEarlyReturn(bookingId)).unwrap(), [dispatch, bookingId]),
+      accept: useCallback(
+        (request: AcceptEarlyReturnRequest) => dispatch(acceptEarlyReturn({ bookingId, request })).unwrap(),
+        [dispatch, bookingId],
+      ),
+      decline: useCallback(
+        (message: string | null) => dispatch(declineEarlyReturn({ bookingId, message })).unwrap(),
+        [dispatch, bookingId],
+      ),
+    },
     /** Renter or host: may cancel a confirmed trip until the day before pick-up. */
     cancel: {
       allowed: trip !== null && trip.status === "CONFIRMED" && today < trip.startDate,

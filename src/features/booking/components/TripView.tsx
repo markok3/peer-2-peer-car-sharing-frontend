@@ -20,6 +20,7 @@ import { CancelTripDialog } from "./CancelTripDialog";
 import { RenterCancelTripDialog } from "./RenterCancelTripDialog";
 import { CarThumbnail } from "./CarThumbnail";
 import { ConfirmActionButton } from "./ConfirmActionButton";
+import { EarlyReturnCard } from "./EarlyReturnCard";
 import { RequestActions } from "./RequestActions";
 import { TripStatusAlert } from "./TripStatusAlert";
 
@@ -37,7 +38,8 @@ const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
  * One trip: car, dates, price and status, its check-in and check-out photos, and what this side can do now. The renter
  * checks in (photos, dashboard, damage) to start the trip and checks out to end it; the host answers a request or
  * cancels a confirmed trip before pick-up, and so may the renter (seeing first what they get back). Once the trip has
- * ended both review each other (`TripReviewCard`); the host also sees what other hosts said about the renter. On phones
+ * ended both review each other (`TripReviewCard`); the host also sees what other hosts said about the renter. During the
+ * trip the renter may ask to return early and the host answers (`EarlyReturnCard`). On phones
  * the action sits in a bar at the bottom of the screen.
  */
 export function TripView({ bookingId, side, openCancel = false }: TripViewProps) {
@@ -62,6 +64,9 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
   }
 
   const name = trip.carName ?? "Your car";
+  const returnedEarly = trip.earlyReturn?.status === "ACCEPTED";
+  const bookedDays = returnedEarly && trip.earlyReturn ? trip.days + trip.earlyReturn.daysGivenBack : trip.days;
+  const earlyRefund = returnedEarly ? (trip.earlyReturn?.refundAmount ?? 0) : 0;
   const renterCancels = side === "renter" && view.cancel.allowed;
   const renterActions = side === "renter" && (view.start.shown || view.end.shown || renterCancels);
   const hostAnswers = side === "host" && trip.status === "REQUESTED";
@@ -207,6 +212,8 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
 
       {(renterActions || hostActions) && <div className="hidden sm:block">{actions}</div>}
 
+      <EarlyReturnCard trip={trip} side={side} actions={view.earlyReturn} saving={view.saving} />
+
       <Card>
         <CardHeader>
           <CardTitle>Trip details</CardTitle>
@@ -240,15 +247,22 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
           {trip.dailyPriceAmount !== null && (
             <div className="flex justify-between gap-4 tabular-nums">
               <span className="text-muted-foreground">
-                {formatPrice(trip.dailyPriceAmount, trip.totalPriceCurrency)} × {daysLabel(trip.days)}
+                {formatPrice(trip.dailyPriceAmount, trip.totalPriceCurrency)} × {daysLabel(bookedDays)}
+                {returnedEarly && " booked"}
               </span>
               <span>{formatPrice(trip.totalPriceAmount, trip.totalPriceCurrency)}</span>
+            </div>
+          )}
+          {earlyRefund > 0 && (
+            <div className="flex justify-between gap-4 tabular-nums">
+              <span className="text-muted-foreground">Given back for the unused days</span>
+              <span>−{formatPrice(earlyRefund, trip.totalPriceCurrency)}</span>
             </div>
           )}
           <div className="flex items-baseline justify-between gap-4">
             <span className="font-semibold">{side === "host" ? "You earn" : "Total"}</span>
             <span className="text-price tabular-nums">
-              {formatPrice(trip.totalPriceAmount, trip.totalPriceCurrency)}
+              {formatPrice(trip.totalPriceAmount - earlyRefund, trip.totalPriceCurrency)}
             </span>
           </div>
         </CardContent>

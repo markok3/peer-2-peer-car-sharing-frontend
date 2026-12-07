@@ -6,6 +6,7 @@ import * as calendarApi from "../api/calendarApi";
 import type { BlockDatesRequest, HostCar } from "../models/HostCalendar";
 import type { CancelBookingRequest } from "../models/CancelBookingRequest";
 import type { CreateBookingRequest } from "../models/CreateBookingRequest";
+import type { AcceptEarlyReturnRequest, RequestEarlyReturnRequest } from "../models/EarlyReturnRequests";
 
 /** Wraps a server action into a thunk that rejects with the API error. */
 function apiThunk<Arg, Result>(type: string, call: (arg: Arg) => Promise<Result>) {
@@ -52,6 +53,30 @@ export const endTrip = apiThunk("booking/endTrip", (bookingId: string) => unwrap
 /** Cancels a confirmed trip; the host's calendar frees its days. */
 export const cancelTrip = apiThunk("booking/cancelTrip", (arg: { bookingId: string; request: CancelBookingRequest }) =>
   unwrap(bookingApi.cancelBooking(arg.bookingId, arg.request)),
+);
+
+/** The renter asks to return the car early. */
+export const requestEarlyReturn = apiThunk(
+  "booking/requestEarlyReturn",
+  (arg: { bookingId: string; request: RequestEarlyReturnRequest }) =>
+    unwrap(bookingApi.requestEarlyReturn(arg.bookingId, arg.request)),
+);
+
+export const withdrawEarlyReturn = apiThunk("booking/withdrawEarlyReturn", (bookingId: string) =>
+  unwrap(bookingApi.withdrawEarlyReturn(bookingId)),
+);
+
+/** The host accepts the early return; the days after the new return day open on the calendar. */
+export const acceptEarlyReturn = apiThunk(
+  "booking/acceptEarlyReturn",
+  (arg: { bookingId: string; request: AcceptEarlyReturnRequest }) =>
+    unwrap(bookingApi.acceptEarlyReturn(arg.bookingId, arg.request)),
+);
+
+export const declineEarlyReturn = apiThunk(
+  "booking/declineEarlyReturn",
+  (arg: { bookingId: string; message: string | null }) =>
+    unwrap(bookingApi.declineEarlyReturn(arg.bookingId, arg.message)),
 );
 
 export const loadHostCars = apiThunk<void, HostCar[]>("booking/loadHostCars", () => unwrap(calendarApi.getHostCars()));

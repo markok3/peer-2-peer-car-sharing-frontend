@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck, CalendarX, Car, Flag, Info } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarX, Car, Flag, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Message } from "../models/Message";
 import { formatMessageTime } from "../models/messageTime";
@@ -12,6 +12,10 @@ const ICONS: Record<string, typeof Info> = {
   BOOKING_CANCELLED: CalendarX,
   TRIP_STARTED: Car,
   TRIP_COMPLETED: Flag,
+  EARLY_RETURN_REQUESTED: CalendarClock,
+  EARLY_RETURN_ACCEPTED: CalendarCheck,
+  EARLY_RETURN_DECLINED: CalendarX,
+  EARLY_RETURN_WITHDRAWN: CalendarX,
 };
 
 /** A system notice about one of our bookings, centred between the messages, with a link to the trip. */

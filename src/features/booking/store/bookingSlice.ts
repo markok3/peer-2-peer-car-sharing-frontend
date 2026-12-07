@@ -4,10 +4,12 @@ import type { Booking } from "../models/Booking";
 import type { HostCalendar, HostCar } from "../models/HostCalendar";
 import type { UnavailablePeriod } from "../models/UnavailablePeriod";
 import {
+  acceptEarlyReturn,
   acceptRequest,
   blockDates,
   bookCar,
   cancelTrip,
+  declineEarlyReturn,
   declineRequest,
   endTrip,
   loadHostCalendar,
@@ -15,8 +17,10 @@ import {
   loadMyTrips,
   loadTrip,
   loadUnavailablePeriods,
+  requestEarlyReturn,
   startTrip,
   unblockDates,
+  withdrawEarlyReturn,
 } from "./bookingThunks";
 
 type Loadable = "idle" | "loading" | "loaded" | "failed";
@@ -53,7 +57,18 @@ const initialState: BookingState = {
   error: null,
 };
 
-const tripChanges = [bookCar, acceptRequest, declineRequest, startTrip, endTrip, cancelTrip] as const;
+const tripChanges = [
+  bookCar,
+  acceptRequest,
+  declineRequest,
+  startTrip,
+  endTrip,
+  cancelTrip,
+  requestEarlyReturn,
+  withdrawEarlyReturn,
+  acceptEarlyReturn,
+  declineEarlyReturn,
+] as const;
 const changes = [...tripChanges, blockDates, unblockDates] as const;
 
 const toError = (payload: ApiError | undefined, message: string | undefined): ApiError =>
