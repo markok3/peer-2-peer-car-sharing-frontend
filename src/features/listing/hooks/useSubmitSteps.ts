@@ -2,12 +2,13 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useHostAccount, type OnboardingItem } from "@/features/hosts";
+import type { HostOnboardingItem } from "../models/HostOnboarding";
 import { wizardSteps, type WizardStepId } from "../models/WizardStep";
 import { safetyStepSchema, type SafetyStepInput } from "../schemas/listingStepSchemas";
+import { useHostOnboarding } from "./useHostOnboarding";
 import { useListingActions } from "./useListingActions";
 
-const missingStep: Record<OnboardingItem, { step: WizardStepId; label: string }> = {
+const missingStep: Record<HostOnboardingItem, { step: WizardStepId; label: string }> = {
   PROFILE_PHOTO: { step: "profile-photo", label: "Profile photo" },
   PHONE_NUMBER: { step: "mobile-number", label: "Mobile number" },
   PAYOUT_ACCOUNT: { step: "payout", label: "Payout" },
@@ -20,7 +21,7 @@ const missingStep: Record<OnboardingItem, { step: WizardStepId; label: string }>
  */
 export function useSafetyStep(onSaved: () => void) {
   const actions = useListingActions();
-  const host = useHostAccount();
+  const host = useHostOnboarding();
   const needsAgreement = host.account !== null && !host.stepsDone.agreement;
   const form = useForm<SafetyStepInput>({
     resolver: zodResolver(safetyStepSchema(needsAgreement)),
@@ -53,7 +54,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function useSubmitStep() {
   const actions = useListingActions();
-  const host = useHostAccount();
+  const host = useHostOnboarding();
   const completed = new Set(actions.listing?.completedSteps ?? []);
   const missingListingSteps = wizardSteps
     .filter((step) => step.owner === "listing" && !step.optional && !completed.has(step.listingStep!))

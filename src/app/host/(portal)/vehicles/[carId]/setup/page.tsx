@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ListingWizard, ListingWizardSkeleton } from "@/features/listing";
+import { ListingWizardSkeleton } from "@/features/listing";
+import { VehicleSetupWizard } from "./_components/VehicleSetupWizard";
 
 export const metadata: Metadata = {
   title: "List your car",
@@ -17,5 +18,5 @@ export default function VehicleSetupPage({ params }: PageProps<"/host/vehicles/[
 
 async function VehicleSetup({ params }: Pick<PageProps<"/host/vehicles/[carId]/setup">, "params">) {
   const { carId } = await params;
-  return <ListingWizard listingId={carId} />;
+  return <VehicleSetupWizard listingId={carId} />;
 }

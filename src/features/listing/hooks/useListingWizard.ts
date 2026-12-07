@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useHostAccount } from "@/features/hosts";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useHostOnboarding } from "./useHostOnboarding";
 import { wizardSteps, type WizardStep, type WizardStepId } from "../models/WizardStep";
 import { selectCurrentListing, selectListingError } from "../store/listingSelectors";
 import { loadListing } from "../store/listingThunks";
@@ -22,7 +22,7 @@ export function useListingWizard(listingId: string) {
   const searchParams = useSearchParams();
   const listing = useAppSelector(selectCurrentListing);
   const loadError = useAppSelector(selectListingError);
-  const host = useHostAccount();
+  const host = useHostOnboarding();
   const { load: loadHost } = host;
   const [hostWasActive, setHostWasActive] = useState<boolean | null>(null);
 

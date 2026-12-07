@@ -9,8 +9,10 @@ export { collectionCategories, type CollectionCategoryOption } from "./data/coll
 export { placeholderCars } from "./data/placeholderCars";
 export type { CarSummary } from "./models/CarSummary";
 export { toCarSummary } from "./models/toCarSummary";
+export { carSummaryName } from "./models/carSummaryName";
 export { searchListings } from "./api/listingApi";
-export { getBookableCar } from "./api/bookableCarApi";
+export { getCarBookingTerms } from "./api/carBookingTermsApi";
+export type { CarBookingTerms } from "./models/CarBookingTerms";
 export type { ListingSearchRequest } from "./models/ListingSearchRequest";
 export type { ListingSearchResult } from "./models/ListingSearchResult";
 export type { ListingBrowseRequest, ListingCitiesRequest, ListingFilter } from "./models/ListingBrowseRequest";
