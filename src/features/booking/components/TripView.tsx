@@ -1,0 +1,202 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowLeft, CalendarDays, KeyRound, MapPin, UserRound } from "lucide-react";
+import { toast } from "sonner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatPrice } from "@/lib/format";
+import { useTrip } from "../hooks/useTrip";
+import { formatLongTripDate, formatTripDate } from "../models/tripDates";
+import { BookingStatusBadge } from "./BookingStatusBadge";
+import { CarThumbnail } from "./CarThumbnail";
+import { ConfirmActionButton } from "./ConfirmActionButton";
+import { RequestActions } from "./RequestActions";
+import { TripStatusAlert } from "./TripStatusAlert";
+
+type TripViewProps = {
+  bookingId: string;
+  /** The renter's page (/trips/[id]) or the host's (/host/trips/[id]). */
+  side: "renter" | "host";
+};
+
+const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
+
+/**
+ * One trip: car, dates, price and status, and what this side can do now. The renter starts and ends the trip (each
+ * confirmed first); the host answers a request. On phones the action sits in a bar at the bottom of the screen.
+ */
+export function TripView({ bookingId, side }: TripViewProps) {
+  const view = useTrip(bookingId);
+  const { trip } = view;
+  const backHref = side === "renter" ? "/trips" : "/host/trips";
+
+  if (!trip) {
+    return view.errorMessage ? (
+      <Alert variant="error">
+        <AlertDescription className="flex flex-col items-start gap-2">
+          <span>{view.errorMessage}</span>
+          <Button variant="outline" size="sm" onClick={view.retry}>
+            Try again
+          </Button>
+        </AlertDescription>
+      </Alert>
+    ) : (
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    );
+  }
+
+  const name = trip.carName ?? "Your car";
+  const renterActions = side === "renter" && (view.start.shown || view.end.shown);
+  const hostActions = side === "host" && trip.status === "REQUESTED";
+
+  const actions = (
+    <>
+      {side === "renter" && view.start.shown && (
+        <div className="flex flex-col gap-1">
+          <ConfirmActionButton
+            label={
+              <>
+                <KeyRound /> Start trip
+              </>
+            }
+            title="Have you picked up the car?"
+            description="Start the trip once you have the car and the keys. The host is told that the trip has started."
+            confirmLabel="Start trip"
+            disabled={!view.start.allowed}
+            busy={view.saving}
+            className="h-12 w-full sm:w-auto"
+            onConfirm={() => view.start.run().then(() => toast.success("Trip started. Enjoy the drive!"))}
+          />
+          {!view.start.allowed && (
+            <p className="text-caption text-muted-foreground">You can start on {formatTripDate(trip.startDate)}.</p>
+          )}
+        </div>
+      )}
+      {side === "renter" && view.end.shown && (
+        <div className="flex flex-col gap-1">
+          <ConfirmActionButton
+            label="End trip"
+            title="Have you returned the car and the keys?"
+            description="End the trip once the car is back at the pick-up address. The host is told that the trip has ended."
+            confirmLabel="End trip"
+            disabled={!view.end.allowed}
+            busy={view.saving}
+            className="h-12 w-full sm:w-auto"
+            onConfirm={() => view.end.run().then(() => toast.success("Trip ended. Thanks for driving with us."))}
+          />
+          {!view.end.allowed && (
+            <p className="text-caption text-muted-foreground">You can end the trip on {formatTripDate(trip.endDate)}.</p>
+          )}
+        </div>
+      )}
+      {hostActions && (
+        <RequestActions
+          request={trip}
+          overlappingCount={view.overlappingCount}
+          saving={view.saving}
+          className="grid grid-cols-2 gap-2 sm:flex"
+          onAccept={() => view.accept().then(() => toast.success("Request accepted. The trip is confirmed."))}
+          onDecline={(message) => view.decline(message).then(() => toast.success("Request declined."))}
+        />
+      )}
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-6 pb-24 sm:pb-0">
+      <Button asChild variant="ghost" size="sm" className="w-fit">
+        <Link href={backHref}>
+          <ArrowLeft /> All trips
+        </Link>
+      </Button>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <CarThumbnail url={trip.thumbnailUrl} alt={name} className="w-full sm:w-40" />
+        <div className="flex flex-col gap-2">
+          <BookingStatusBadge status={trip.status} />
+          <h1 className="text-h2">{name}</h1>
+          <p className="text-body text-muted-foreground">
+            {formatTripDate(trip.startDate)} to {formatTripDate(trip.endDate)}
+            {trip.city ? ` · ${trip.city}` : ""}
+          </p>
+        </div>
+      </div>
+
+      <TripStatusAlert trip={trip} side={side} />
+
+      {view.errorMessage && (
+        <Alert variant="error">
+          <AlertDescription>{view.errorMessage}</AlertDescription>
+        </Alert>
+      )}
+
+      {(renterActions || hostActions) && <div className="hidden sm:block">{actions}</div>}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Trip details</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4 text-body-sm">
+          <div className="flex gap-3">
+            <CalendarDays className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <div>
+              <p className="font-medium">
+                {formatLongTripDate(trip.startDate)} to {formatLongTripDate(trip.endDate)}
+              </p>
+              <p className="text-muted-foreground">{daysLabel(trip.days)}</p>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <div>
+              <p className="font-medium">Pick-up and return</p>
+              <p className="text-muted-foreground">
+                {trip.pickupAddress
+                  ? `${trip.pickupAddress}${trip.city ? `, ${trip.city}` : ""}`
+                  : `${trip.city ?? "The host's city"}. The address shows once the trip is confirmed.`}
+              </p>
+            </div>
+          </div>
+          {side === "host" && (
+            <div className="flex gap-3">
+              <UserRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <div>
+                <p className="font-medium">Renter</p>
+                <p className="text-muted-foreground">{trip.renterFirstName ?? "Renter"}</p>
+              </div>
+            </div>
+          )}
+          <Separator />
+          {trip.dailyPriceAmount !== null && (
+            <div className="flex justify-between gap-4 tabular-nums">
+              <span className="text-muted-foreground">
+                {formatPrice(trip.dailyPriceAmount, trip.totalPriceCurrency)} × {daysLabel(trip.days)}
+              </span>
+              <span>{formatPrice(trip.totalPriceAmount, trip.totalPriceCurrency)}</span>
+            </div>
+          )}
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="font-semibold">{side === "host" ? "You earn" : "Total"}</span>
+            <span className="text-price tabular-nums">
+              {formatPrice(trip.totalPriceAmount, trip.totalPriceCurrency)}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      {(renterActions || hostActions) && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 p-4 backdrop-blur sm:hidden">
+          {actions}
+        </div>
+      )}
+    </div>
+  );
+}
