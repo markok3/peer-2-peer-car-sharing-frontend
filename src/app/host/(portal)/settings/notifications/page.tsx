@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function HostNotificationSettingsPage() {
   return (
-    <SettingsSection title="Notifications" description="Choose which emails you get from us.">
+    <SettingsSection title="Notifications" description="Choose which emails and text messages you get from us.">
       <HostNotificationSettings />
     </SettingsSection>
   );
