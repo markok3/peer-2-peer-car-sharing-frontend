@@ -62,7 +62,7 @@ export function HostEarningsOverview() {
           <AlertTitle>Payouts are paused</AlertTitle>
           <AlertDescription>
             {balance.pause.held
-              ? `${balance.pause.reason}, so ${balance.pause.held} is held until the bank decides. If the bank sides with us, payouts carry on as before. Your other earnings are safe and keep adding up.`
+              ? `${balance.pause.reason}, so payouts wait until the bank decides (${balance.pause.held} is disputed). You keep what you earned from that trip either way, and your other earnings keep adding up.`
               : `${balance.pause.reason}. Your earnings are safe and keep adding up.`}
           </AlertDescription>
         </Alert>
