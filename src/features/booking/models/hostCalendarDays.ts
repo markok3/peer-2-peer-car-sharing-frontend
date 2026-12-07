@@ -1,5 +1,4 @@
 import { addDays, format, parseISO, subDays } from "date-fns";
-import type { DateRange as DayRange } from "react-day-picker";
 import type { Booking } from "./Booking";
 import type { CalendarBlock, HostCalendar } from "./HostCalendar";
 
@@ -23,34 +22,79 @@ export function contentOf(calendar: HostCalendar, day: string): CalendarDayConte
   return { kind: "free" };
 }
 
-/** A period [start, end) as the days it covers, for react-day-picker modifiers. */
-const days = (start: string, end: string): DayRange => ({ from: parseISO(start), to: subDays(parseISO(end), 1) });
+/** The colour of a bar on the host calendar: a trip's status, open requests or a block. */
+export type CalendarBarTone = "pending" | "booked" | "inProgress" | "completed" | "blocked";
 
-/** react-day-picker modifiers of the host calendar, in the booking status colours. */
-export function calendarModifiers(calendar: HostCalendar | null) {
-  if (!calendar) return {};
-  return {
-    booked: calendar.bookings.filter((trip) => trip.status === "CONFIRMED").map((trip) => days(trip.startDate, trip.endDate)),
-    inProgress: calendar.bookings
-      .filter((trip) => trip.status === "IN_PROGRESS")
-      .map((trip) => days(trip.startDate, trip.endDate)),
-    completed: calendar.bookings
-      .filter((trip) => trip.status === "COMPLETED")
-      .map((trip) => days(trip.startDate, trip.endDate)),
-    pending: calendar.requests.map((request) => days(request.startDate, request.endDate)),
-    blocked: calendar.blocks.map((block) => days(block.startDate, block.endDate)),
-  };
+/**
+ * What one day of the host calendar shows as a bar (Airbnb's host calendar): a trip, open requests or a block, joined
+ * across the days it covers. `starts` and `ends` round the bar's ends; the label is the renter's name, the number of
+ * requests or the block's note.
+ */
+export type CalendarDayBar = { tone: CalendarBarTone; label: string; starts: boolean; ends: boolean };
+
+const toneOfTrip: Partial<Record<Booking["status"], CalendarBarTone>> = {
+  CONFIRMED: "booked",
+  IN_PROGRESS: "inProgress",
+  COMPLETED: "completed",
+};
+
+/** One key per trip, block or set of requests, so a bar joins the days that show the same thing. */
+function keyOf(content: CalendarDayContent): string | null {
+  switch (content.kind) {
+    case "booking":
+      return `booking:${content.booking.id}`;
+    case "block":
+      return `block:${content.block.id}`;
+    case "request":
+      return `requests:${content.requests.map((request) => request.id).join(",")}`;
+    case "free":
+      return null;
+  }
 }
 
-export const calendarModifierClassNames = {
-  booked: "[&>button]:bg-info-soft [&>button]:text-info-soft-foreground",
-  inProgress: "[&>button]:bg-primary-soft [&>button]:text-primary-soft-foreground",
-  completed: "[&>button]:bg-success-soft [&>button]:text-success-soft-foreground",
-  pending: "[&>button]:bg-warning-soft [&>button]:text-warning-soft-foreground",
-  blocked: "[&>button]:bg-neutral-soft [&>button]:text-neutral-soft-foreground [&>button]:line-through",
+/** The bar on `day` (yyyy-MM-dd), or null when the day is free. */
+export function dayBar(calendar: HostCalendar, day: string): CalendarDayBar | null {
+  const content = contentOf(calendar, day);
+  const key = keyOf(content);
+  if (!key) return null;
+  const starts = keyOf(contentOf(calendar, dayBefore(day))) !== key;
+  const ends = keyOf(contentOf(calendar, dayAfter(day))) !== key;
+  switch (content.kind) {
+    case "booking":
+      return {
+        tone: toneOfTrip[content.booking.status] ?? "blocked",
+        label: content.booking.renterFirstName ?? "Renter",
+        starts,
+        ends,
+      };
+    case "request":
+      return {
+        tone: "pending",
+        label:
+          content.requests.length === 1
+            ? `${content.requests[0].renterFirstName ?? "Renter"} asks`
+            : `${content.requests.length} requests`,
+        starts,
+        ends,
+      };
+    default:
+      return { tone: "blocked", label: content.kind === "block" ? (content.block.note ?? "Blocked") : "Blocked", starts, ends };
+  }
+}
+
+/** Bar colours: the booking status colours (`BookingStatusBadge`), blocked days in neutral. */
+export const calendarBarToneClassNames: Record<CalendarBarTone, string> = {
+  pending: "bg-warning-soft text-warning-soft-foreground",
+  booked: "bg-info-soft text-info-soft-foreground",
+  inProgress: "bg-primary-soft text-primary-soft-foreground",
+  completed: "bg-success-soft text-success-soft-foreground",
+  blocked: "bg-neutral-soft text-neutral-soft-foreground",
 };
 
 export const isoDay = (date: Date) => format(date, "yyyy-MM-dd");
+
+/** The day before, as yyyy-MM-dd. */
+export const dayBefore = (day: string) => isoDay(subDays(parseISO(day), 1));
 
 /** The day after, as yyyy-MM-dd (a block's end is the day the car is free again). */
 export const dayAfter = (day: string) => isoDay(addDays(parseISO(day), 1));

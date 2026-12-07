@@ -132,51 +132,43 @@ export function CheckoutSkeleton() {
   );
 }
 
-/** Two months of days, as a grid of day cells, while a car's calendar loads. */
+/** One month of the host calendar while its days load: weekday header and a grid of large days, as `HostCalendarMonth`. */
 export function CalendarMonthsSkeleton() {
   return (
-    <div className="grid gap-6 md:grid-cols-2" aria-hidden="true">
-      {[0, 1].map((month) => (
-        <div key={month} className={month === 1 ? "hidden md:flex md:flex-col md:gap-3" : "flex flex-col gap-3"}>
-          <Skeleton className="mx-auto h-5 w-28" />
-          <div className="grid grid-cols-7 gap-1">
-            {Array.from({ length: 35 }, (_, day) => (
-              <Skeleton key={day} className="aspect-square rounded-md" />
-            ))}
+    <div className="overflow-hidden rounded-lg border" aria-hidden="true">
+      <div className="grid grid-cols-7 bg-muted/40 py-2">
+        {Array.from({ length: 7 }, (_, day) => (
+          <Skeleton key={day} className="mx-auto h-3 w-6" />
+        ))}
+      </div>
+      <div className="grid grid-cols-7">
+        {Array.from({ length: 35 }, (_, day) => (
+          <div key={day} className="flex h-16 flex-col gap-1.5 border-t border-l p-1 first:border-l-0 nth-[7n+1]:border-l-0 sm:h-24 sm:p-2">
+            <Skeleton className="size-5 rounded-full" />
+            <Skeleton className="h-2.5 w-8" />
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
 
-/** The host calendar while the host's cars load: the car list, the calendar card and the selection panel. */
+/** The host calendar while the host's cars load: the car picker, the month card and the selection panel. */
 export function HostCalendarSkeleton() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_1fr]" aria-busy="true" aria-label="Loading the calendar">
-      <div className="hidden flex-col gap-2 lg:flex">
-        {[0, 1, 2].map((key) => (
-          <Card key={key} className="flex-row items-center gap-3 p-3">
-            <ThumbnailSkeleton className="w-16" />
-            <div className="flex flex-1 flex-col gap-1.5">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
-            </div>
-          </Card>
-        ))}
-      </div>
-      <Skeleton className="h-9 w-full lg:hidden" />
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-        <Card className="min-w-0 flex-1">
-          <CardHeader>
-            <Skeleton className="h-6 w-48" />
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading the calendar">
+      <Skeleton className="h-16 w-full sm:max-w-md" />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card className="min-w-0 gap-4">
+          <CardHeader className="px-4 sm:px-6">
+            <Skeleton className="h-6 w-40" />
             <Skeleton className="h-4 w-32" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-3 sm:px-6">
             <CalendarMonthsSkeleton />
           </CardContent>
         </Card>
-        <Card className="xl:w-80">
+        <Card>
           <CardHeader>
             <Skeleton className="h-6 w-28" />
             <Skeleton className="h-4 w-full" />
