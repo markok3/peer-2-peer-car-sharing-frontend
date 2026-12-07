@@ -1,6 +1,7 @@
 import { CalendarCheck, Car, CircleCheck, CircleX, Clock, Hourglass, Ban } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Booking } from "../models/Booking";
+import { cancellationReasonLabel } from "../models/cancellationReasons";
 import { formatDeadline, formatLongTripDate } from "../models/tripDates";
 
 type TripStatusAlertProps = {
@@ -89,9 +90,29 @@ export function TripStatusAlert({ trip, side }: TripStatusAlertProps) {
       return (
         <Alert>
           <Ban />
-          <AlertTitle>Cancelled</AlertTitle>
-          <AlertDescription>This trip was cancelled.</AlertDescription>
+          <AlertTitle>{cancelledTitle(trip, renter)}</AlertTitle>
+          <AlertDescription className="flex flex-col gap-1">
+            {trip.cancelReason && <span>Reason: {cancellationReasonLabel(trip.cancelReason)}.</span>}
+            {trip.cancelMessage && (
+              <span>
+                {(trip.cancelledBy === "HOST") === renter ? "The host wrote" : "You wrote"}: &ldquo;{trip.cancelMessage}
+                &rdquo;
+              </span>
+            )}
+            <span>
+              {renter
+                ? "You weren't charged."
+                : "The days are free again on your calendar."}
+            </span>
+          </AlertDescription>
         </Alert>
       );
   }
+}
+
+/** Who cancelled, said to this side; older cancellations don't say who. */
+function cancelledTitle(trip: Booking, renter: boolean) {
+  if (trip.cancelledBy === "HOST") return renter ? "The host cancelled this trip" : "You cancelled this trip";
+  if (trip.cancelledBy === "RENTER") return renter ? "You cancelled this trip" : "The renter cancelled this trip";
+  return "Cancelled";
 }

@@ -1,3 +1,6 @@
+/** Backend `CancellationReason`: why a confirmed booking was cancelled (the host always says why). */
+export type CancellationReason = "CAR_UNAVAILABLE" | "CAR_NEEDS_REPAIR" | "PERSONAL_REASONS" | "PLANS_CHANGED" | "OTHER";
+
 export type BookingStatus =
   | "REQUESTED"
   | "CONFIRMED"
@@ -38,6 +41,11 @@ export type Booking = {
   /** Only once the trip is confirmed. */
   pickupAddress: string | null;
   renterFirstName: string | null;
+  /** Cancelled bookings only: who cancelled, when (ISO instant), why and their message to the other side. */
+  cancelledBy: "RENTER" | "HOST" | null;
+  cancelledAt: string | null;
+  cancelReason: CancellationReason | null;
+  cancelMessage: string | null;
   /** Hosts only: another open request for this car asks for some of the same days. */
   overlapsPendingRequest: boolean;
 };
