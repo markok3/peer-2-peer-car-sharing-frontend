@@ -3,7 +3,8 @@ import type { RootState } from "@/store/store";
 import { collectionCategory } from "../data/collectionCategories";
 import type { CarCollection, CollectionCategory } from "../models/CarCollection";
 import type { HomeCollections } from "../models/HomeCollections";
-import type { Listing } from "../models/Listing";
+import type { PublicListing } from "../models/PublicListing";
+import { toCarDetails } from "../models/toCarDetails";
 import { toCarSummary } from "../models/toCarSummary";
 
 export const selectCurrentListing = (state: RootState) => state.listing.current;
@@ -21,7 +22,7 @@ export const selectCompletedListingSteps = createSelector(
   (listing) => new Set(listing?.completedSteps ?? []),
 );
 
-type HomeRow = { key: string; title: string; listings: Listing[] };
+type HomeRow = { key: string; title: string; listings: PublicListing[] };
 
 /** City rows need at least this many cars; a row of one card looks unfinished. */
 const MIN_CITY_ROW_CARS = 2;
@@ -64,5 +65,23 @@ export const makeSelectHomeCollections = () =>
             }))
         : [];
       return { status: entry?.status ?? "idle", error: entry?.error ?? null, collections };
+    },
+  );
+
+/**
+ * Selector factory (one per car page): the car page of a listing. `notFound` when the API answered 404 (the car is
+ * not listed, or no longer).
+ */
+export const makeSelectCarDetails = () =>
+  createSelector(
+    [(state: RootState) => state.listing.details, (_state: RootState, listingId: string) => listingId],
+    (details, listingId) => {
+      const entry = details[listingId];
+      return {
+        status: entry?.status ?? "idle",
+        error: entry?.error ?? null,
+        notFound: entry?.status === "failed" && entry.error?.status === 404,
+        car: entry?.data ? toCarDetails(entry.data) : null,
+      };
     },
   );

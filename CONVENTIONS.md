@@ -147,3 +147,13 @@ The rows under the hero are real public listings. Each hero tab is a filter the 
 - **Pins and cards are linked:** hovering one highlights the other; clicking a pin opens a popup with the car's card above it and scrolls its card in the list into view.
 - **Dark mode:** Google applies the colour scheme only when a map is created, so a theme change re-creates the map at the same camera.
 - **No API key:** the map area says so, and results still load around the searched place (15 km).
+
+## Car page
+
+`/cars/[carId]` (the link of every car card and map popup) is laid out like Turo's vehicle page and shows only what the
+public listing API returns (`GET /v1/listings/{id}`, backend `PublicListingResponse`: no host id, plate, VIN or street
+address). No reviews, trips, host profile or cancellation policy until the backend has them.
+- **Flow:** the page reads the car id and the session (`getCurrentAccount`, inside `<Suspense>`) and renders `CarDetails` → `useCarDetails` → thunk `loadCarDetails` (once per car, kept in `listing.details`) → server action `getPublicListing` → `makeSelectCarDetails` (`toCarDetails`: photos, spec chips, feature groups from `data/featureGroups.ts`, rules of the road, and the `BookableCar` for the booking box). 404 shows "This car isn't available".
+- **Layout:** breadcrumb; `CarGallery` (cover photo plus two on large screens, carousel on phones, a Dialog viewer); title, year, body and city, spec chips; then Description, Vehicle features and Rules of the road on the left, and the booking box beside them, sticky on large screens (under the specs on phones).
+- **Booking box** (feature `booking`, `TripBookingCard`): price per day, trip dates (React Hook Form + zod against the host's notice and shortest/longest trip), total = daily price × days from pick-up to return (as Booking prices it), pick-up city, distance included. A renter books with `POST /v1/bookings` (`bookCar` thunk, `booking` slice); a visitor or a host gets "Log in to book" (renter login, back to the car). Booking confirms at once, and needs a verified driver's license.
+- Screenshots: `docs/screenshots/car-details-v1/`.
