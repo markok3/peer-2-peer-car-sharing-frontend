@@ -3,15 +3,22 @@
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { mapConfig } from "@/config/map";
 import { unwrap } from "@/lib/api/apiResult";
 import { applyServerErrors } from "@/lib/forms/applyServerErrors";
+import type { LatLng } from "@/lib/geo";
+import type { PickedPlace } from "@/lib/maps/places";
 import { geocodeAddress } from "../api/geocodingApi";
 import type { TransmissionCode } from "../models/ListingEnums";
 import { carStepSchema, VIN_PATTERN, type CarStepInput, type CarStepValues } from "../schemas/listingStepSchemas";
 import { useListingActions } from "./useListingActions";
 import { useVehicleCatalog } from "./useVehicleCatalog";
 
-type Point = { latitude: number; longitude: number };
+/** The pick-up pin, for the street and city it was set for (`key`); editing either by hand drops it. */
+type Pin = { key: string; value: LatLng; anchor: LatLng | null };
+
+const keyOf = (address: string | undefined, city: string | undefined) =>
+  `${(address ?? "").trim()}|${(city ?? "").trim()}`;
 
 function transmissionOf(text: string | null): TransmissionCode | null {
   if (!text) return null;
@@ -20,9 +27,13 @@ function transmissionOf(text: string | null): TransmissionCode | null {
 
 /**
  * Step "Your car" (React Hook Form + zod): where the car is, its VIN (which prefills year, make, model and
- * transmission), make/model/year from the vehicle catalog (all editable), odometer and title. The pick-up point is
- * looked up from the address when the host continues; if OpenStreetMap doesn't know the street, the city centre is
- * used, so a host is never stuck on an address the map doesn't know.
+ * transmission), make/model/year from the vehicle catalog (all editable), odometer and title.
+ * <p>
+ * Where (map location v1): the street comes from Google Places suggestions (they fill street and city), then the host
+ * confirms the pin on a map, Airbnb style; the pin is the pick-up spot that is saved. Typed without a suggestion,
+ * "Check address" (or continuing) looks it up with OpenStreetMap, falling back to the city centre; with a map the
+ * host then checks the pin before continuing. Without a Google Maps key there is no map and the looked-up point is
+ * used as before. Optional pick-up instructions say how to find the car there.
  */
 export function useCarStep(onSaved: () => void) {
   const actions = useListingActions();
@@ -32,6 +43,7 @@ export function useCarStep(onSaved: () => void) {
     defaultValues: {
       address: saved?.location?.address ?? "",
       city: saved?.location?.city ?? "",
+      pickupInstructions: saved?.location?.pickupInstructions ?? "",
       vin: saved?.car?.vin ?? "",
       year: saved?.car?.year,
       make: saved?.car?.make ?? "",
@@ -41,40 +53,70 @@ export function useCarStep(onSaved: () => void) {
       cleanTitle: saved?.condition?.cleanTitle,
     },
   });
-  const [year, make, vin] = useWatch({ control: form.control, name: ["year", "make", "vin"] });
+  const [year, make, vin, address, city] = useWatch({
+    control: form.control,
+    name: ["year", "make", "vin", "address", "city"],
+  });
   const catalog = useVehicleCatalog(year ?? null, make ?? "");
 
-  const savedPoint = saved?.location ? { latitude: saved.location.latitude, longitude: saved.location.longitude } : null;
-  const [point, setPoint] = useState<{ key: string; value: Point } | null>(
-    saved?.location ? { key: `${saved.location.address}|${saved.location.city}`, value: savedPoint! } : null,
+  const [pin, setPin] = useState<Pin | null>(
+    saved?.location
+      ? {
+          key: keyOf(saved.location.address, saved.location.city),
+          value: { latitude: saved.location.latitude, longitude: saved.location.longitude },
+          anchor: null,
+        }
+      : null,
   );
+  /** The pin for the street and city now in the form; null after they were edited by hand. */
+  const currentPin = pin && pin.key === keyOf(address, city) ? pin : null;
   const [locationMessage, setLocationMessage] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [vinMessage, setVinMessage] = useState<{ tone: "info" | "warning"; text: string } | null>(null);
   const [decoding, setDecoding] = useState(false);
 
-  /** Coordinates of the address and city now in the form (cached per address). */
-  async function locate(): Promise<Point | null> {
-    const address = (form.getValues("address") ?? "").trim();
-    const city = (form.getValues("city") ?? "").trim();
-    if (!address || !city) return null;
-    const key = `${address}|${city}`;
-    if (point?.key === key) return point.value;
+  /** A Google Places suggestion was chosen: it fills street and city and puts the pin there. */
+  function choosePlace(place: PickedPlace) {
+    const street = place.street ?? place.label.split(",")[0].trim();
+    const placeCity = place.city ?? (form.getValues("city") ?? "");
+    const options = { shouldValidate: form.formState.isSubmitted, shouldDirty: true };
+    form.setValue("address", street, options);
+    form.setValue("city", placeCity, options);
+    setPin({ key: keyOf(street, placeCity), value: place.point, anchor: place.point });
+    setLocationMessage(null);
+  }
+
+  /** The host moved the map under the pin. */
+  function movePin(value: LatLng) {
+    setPin((current) => (current ? { ...current, value } : current));
+  }
+
+  /** Coordinates of the address and city now in the form: the pin, or a lookup that places it. */
+  async function locate(): Promise<LatLng | null> {
+    const typedAddress = (form.getValues("address") ?? "").trim();
+    const typedCity = (form.getValues("city") ?? "").trim();
+    if (!typedAddress || !typedCity) {
+      await form.trigger(["address", "city"]);
+      return null;
+    }
+    const key = keyOf(typedAddress, typedCity);
+    if (pin?.key === key) return pin.value;
     setLocating(true);
     setLocationMessage(null);
     try {
-      const exact = await unwrap(geocodeAddress(address, city));
-      const found = exact ?? (await unwrap(geocodeAddress("", city)));
+      const exact = await unwrap(geocodeAddress(typedAddress, typedCity));
+      const found = exact ?? (await unwrap(geocodeAddress("", typedCity)));
       if (!found) {
         form.setError("city", { message: "We could not find this city. Check the spelling." });
         return null;
       }
       const value = { latitude: found.latitude, longitude: found.longitude };
-      setPoint({ key, value });
+      setPin({ key, value, anchor: exact ? value : null });
+      const pinHint = mapConfig.apiKey ? " Move the map so the pin marks where the car is parked." : "";
       setLocationMessage(
         exact
-          ? `Found: ${found.displayName}`
-          : `We could not find the street on the map, so the pick-up point is the centre of ${city}. Guests only see the area.`,
+          ? `Found: ${found.displayName}.${pinHint}`
+          : `We could not find the street on the map, so the pin is in the centre of ${typedCity}.${pinHint || " Guests only see the area."}`,
       );
       return value;
     } catch {
@@ -122,11 +164,11 @@ export function useCarStep(onSaved: () => void) {
   /** Uses the browser's position as the pick-up point for the address now entered. */
   function useMyLocation() {
     if (!navigator.geolocation) return;
-    const key = `${(form.getValues("address") ?? "").trim()}|${(form.getValues("city") ?? "").trim()}`;
+    const key = keyOf(form.getValues("address"), form.getValues("city"));
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setPoint({ key, value: { latitude: position.coords.latitude, longitude: position.coords.longitude } });
+        setPin({ key, value: { latitude: position.coords.latitude, longitude: position.coords.longitude }, anchor: null });
         setLocationMessage("Using your current location as the pick-up point.");
         setLocating(false);
       },
@@ -138,11 +180,19 @@ export function useCarStep(onSaved: () => void) {
   }
 
   const onSubmit = form.handleSubmit(async (values) => {
+    const hadPin = !!currentPin;
     const location = await locate();
     if (!location) return;
+    // A pin found only now: with a map, the host checks it first (the next Continue saves it).
+    if (!hadPin && mapConfig.apiKey) return;
     try {
       await actions.saveCar({
-        location: { ...location, address: values.address, city: values.city },
+        location: {
+          ...location,
+          address: values.address,
+          city: values.city,
+          pickupInstructions: values.pickupInstructions || null,
+        },
         vin: values.vin || null,
         make: values.make,
         model: values.model,
@@ -171,6 +221,14 @@ export function useCarStep(onSaved: () => void) {
     useMyLocation,
     locating,
     locationMessage,
+    /** Google Places suggestions and the pin map are on (a Google Maps API key is set). */
+    hasMap: !!mapConfig.apiKey,
+    choosePlace,
+    pin: currentPin?.value ?? null,
+    pinAnchor: currentPin?.anchor ?? null,
+    movePin,
+    /** Suggestions near the saved spot or the default place come first. */
+    bias: saved?.location ?? mapConfig.defaultPlace,
     /** Picking another year or make empties the model, which may not exist for it. */
     clearModel: () => form.setValue("model", ""),
     busy: actions.busy || locating || form.formState.isSubmitting,
