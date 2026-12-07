@@ -9,3 +9,4 @@ export { TripInspectionsCard } from "./components/TripInspectionsCard";
 export { useTripInspections } from "./hooks/useTripInspections";
 export type { InspectionStage, TripInspection } from "./models/TripInspection";
 export { inspectionsReducer } from "./store/inspectionsSlice";
+export type { CarDamage } from "./models/CarDamage";

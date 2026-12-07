@@ -5,3 +5,6 @@ export { HostEarningsOverview } from "./components/HostEarningsOverview";
 export { HostPayoutsCard } from "./components/HostPayoutsCard";
 export { PayoutAccountSetup } from "./components/PayoutAccountSetup";
 export { balancesReducer } from "./store/balancesSlice";
+export type { HostBalance, Money } from "./models/HostBalance";
+export type { Payout } from "./models/Payout";
+export type { PayoutAccount } from "./models/PayoutAccount";
