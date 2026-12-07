@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectLicenseStatus, selectRenterAccount, selectRentersBusy, selectRentersError } from "../store/rentersSelectors";
 import { beginLicenseCheck, fetchRenterAccount } from "../store/rentersThunks";
@@ -21,7 +21,6 @@ export function useLicenseCheck(returnPath: string) {
   const status = useAppSelector(selectLicenseStatus);
   const busy = useAppSelector(selectRentersBusy);
   const error = useAppSelector(selectRentersError);
-  const [pollingSince] = useState(() => Date.now());
 
   useEffect(() => {
     dispatch(fetchRenterAccount());
@@ -30,6 +29,7 @@ export function useLicenseCheck(returnPath: string) {
   const checking = status === "checking";
   useEffect(() => {
     if (!checking) return;
+    const pollingSince = Date.now();
     const timer = setInterval(() => {
       if (Date.now() - pollingSince > POLL_FOR_MS) {
         clearInterval(timer);
@@ -38,7 +38,7 @@ export function useLicenseCheck(returnPath: string) {
       dispatch(fetchRenterAccount());
     }, POLL_MS);
     return () => clearInterval(timer);
-  }, [checking, dispatch, pollingSince]);
+  }, [checking, dispatch]);
 
   const start = useCallback(async () => {
     try {
