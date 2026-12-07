@@ -28,20 +28,20 @@ export function MessagingLayout({
     <TooltipProvider>
       <div
         className={cn(
-          "grid min-h-[28rem] overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm md:grid-cols-[20rem_1fr] lg:grid-cols-[22rem_1fr]",
+          "grid min-h-[28rem] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm md:grid-cols-[20rem_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)]",
           className,
         )}
       >
         <aside
           className={cn(
-            "min-h-0 border-r",
+            "min-h-0 min-w-0 border-r",
             selectedId ? "hidden md:block" : "block",
           )}
         >
           <ConversationList side={side} selectedId={selectedId} />
         </aside>
         <section
-          className={cn("min-h-0", selectedId ? "block" : "hidden md:block")}
+          className={cn("min-h-0 min-w-0", selectedId ? "block" : "hidden md:block")}
         >
           {children}
         </section>

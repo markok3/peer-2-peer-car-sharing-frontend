@@ -12,7 +12,7 @@ type PendingBubbleProps = {
 /** My message on its way (photos as local previews): faded with a clock, or with Retry and Discard if it failed. */
 export function PendingBubble({ pending, onRetry, onDiscard }: PendingBubbleProps) {
   return (
-    <div className="mt-1 flex flex-col items-end gap-1">
+    <div className="mt-1 flex min-w-0 flex-col items-end gap-1">
       {pending.photos.length > 0 && (
         <div
           className={cn(
@@ -32,7 +32,7 @@ export function PendingBubble({ pending, onRetry, onDiscard }: PendingBubbleProp
       {pending.text.length > 0 && (
         <div
           className={cn(
-            "max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-body-sm break-words whitespace-pre-wrap text-primary-foreground sm:max-w-[70%]",
+            "max-w-[85%] min-w-0 rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-body-sm whitespace-pre-wrap wrap-anywhere text-primary-foreground sm:max-w-[70%]",
             pending.failed ? "opacity-60" : "opacity-75",
           )}
         >

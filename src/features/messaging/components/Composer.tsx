@@ -35,7 +35,7 @@ export function Composer({ counterpartName, onSend }: ComposerProps) {
           onRemove={composer.removePhoto}
         />
       )}
-      <div className="flex items-end gap-2">
+      <div className="flex min-w-0 items-end gap-2">
         <input
           ref={fileInput}
           type="file"
@@ -61,14 +61,14 @@ export function Composer({ counterpartName, onSend }: ComposerProps) {
           name="text"
           control={composer.form.control}
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid} className="flex-1 gap-1">
+            <Field data-invalid={fieldState.invalid} className="min-w-0 flex-1 gap-1">
               <Textarea
                 {...field}
                 rows={1}
                 aria-label={`Message ${counterpartName}`}
                 aria-invalid={fieldState.invalid}
                 placeholder={`Message ${counterpartName}`}
-                className="max-h-40 min-h-11 resize-none"
+                className="max-h-40 min-h-11 resize-none overflow-y-auto wrap-anywhere"
                 onKeyDown={composer.onKeyDown}
                 onPaste={composer.onPaste}
               />

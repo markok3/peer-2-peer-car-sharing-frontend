@@ -56,8 +56,8 @@ export function MessageList(props: MessageListProps) {
 
   return (
     <div className="relative min-h-0 flex-1">
-      <ScrollArea ref={rootRef} className="h-full">
-        <div className="flex min-h-full flex-col px-3 pb-4 sm:px-5" role="log" aria-live="polite" aria-relevant="additions">
+      <ScrollArea ref={rootRef} className="h-full [&_[data-slot=scroll-area-viewport]>div]:!block">
+        <div className="flex min-h-full min-w-0 flex-col px-3 pb-4 sm:px-5" role="log" aria-live="polite" aria-relevant="additions">
           <div ref={topRef} className="h-px" aria-hidden />
           <div className="flex justify-center py-3">
             {loadingOlder ? (
