@@ -1,4 +1,5 @@
 import type { EmailPreferences } from "@/models/EmailPreferences";
+import type { SmsPreferences } from "./SmsPreferences";
 
 /** What a host account still needs before activation (backend `OnboardingItem`). */
 export type OnboardingItem =
@@ -31,6 +32,8 @@ export type HostAccount = {
   requiredAgreementVersion: string;
   /** Optional emails the host wants (Settings → Notifications). */
   emailPreferences: EmailPreferences;
+  /** Optional text messages the host wants on their verified mobile number (Settings → Notifications). */
+  smsPreferences: SmsPreferences;
   /** A new email waiting for the host to open its confirmation link; null when none is. */
   pendingEmail: string | null;
   /** When that link stops working (ISO instant). */
