@@ -57,7 +57,7 @@ export function useTrip(bookingId: string) {
       (message: string | null) => dispatch(declineRequest({ bookingId, message })).unwrap(),
       [dispatch, bookingId],
     ),
-    /** Host: may cancel a confirmed trip until the day before pick-up. */
+    /** Renter or host: may cancel a confirmed trip until the day before pick-up. */
     cancel: {
       allowed: trip !== null && trip.status === "CONFIRMED" && today < trip.startDate,
       run: useCallback(
