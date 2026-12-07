@@ -1,7 +1,7 @@
 import type { CarSummary } from "./CarSummary";
 import type { FuelType } from "./FuelType";
-import type { Listing } from "./Listing";
 import type { BodyTypeCode, FuelTypeCode } from "./ListingEnums";
+import type { PublicListing } from "./PublicListing";
 import type { Transmission } from "./Transmission";
 import type { VehicleType } from "./VehicleType";
 
@@ -28,7 +28,7 @@ const fuels: Record<FuelTypeCode, FuelType> = {
 };
 
 /** Photo URLs in display order: processed Media photos (640 px variant, enough for a card), else plain links (demo data). */
-function photoUrls(listing: Listing): string[] {
+function photoUrls(listing: PublicListing): string[] {
   const processed = listing.photos
     .map((photo) => photo.smallUrl ?? photo.mediumUrl)
     .filter((url): url is string => !!url);
@@ -39,7 +39,7 @@ function photoUrls(listing: Listing): string[] {
  * A listing from the API as a car card. The backend has no reviews, trips, delivery or instant booking yet, so
  * those are empty. `distanceKm` comes from a search result; 0 when the listing was not found by location.
  */
-export function toCarSummary(listing: Listing, distanceKm = 0): CarSummary {
+export function toCarSummary(listing: PublicListing, distanceKm = 0): CarSummary {
   const transmission = (listing.car?.transmission ?? "AUTOMATIC").toLowerCase() as Transmission;
   return {
     id: listing.id,

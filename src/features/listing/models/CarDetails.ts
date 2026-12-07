@@ -1,0 +1,27 @@
+import type { BookableCar } from "@/features/booking";
+
+export type CarSpecKind = "seats" | "doors" | "fuel" | "transmission" | "body";
+export type CarRuleKind = "smoking" | "pets" | "age" | "license";
+
+/** A photo on the car page: the large variant for the gallery viewer, a medium one for the page. */
+export type CarDetailsPhoto = { src: string; large: string };
+
+/** The car page, built from a public listing by `toCarDetails`: only what the listing API provides. */
+export type CarDetails = {
+  id: string;
+  /** "Toyota RAV4" */
+  title: string;
+  /** "Toyota RAV4 2022" */
+  name: string;
+  year: number;
+  bodyType: string | null;
+  city: string;
+  photos: CarDetailsPhoto[];
+  specs: { kind: CarSpecKind; label: string }[];
+  description: string | null;
+  featureGroups: { title: string; features: string[] }[];
+  /** `allowed`: false for a "No ..." rule (no smoking, no pets). */
+  rules: { kind: CarRuleKind; allowed: boolean; title: string; description: string }[];
+  /** Null when the listing has no price or availability (not bookable). */
+  booking: BookableCar | null;
+};
