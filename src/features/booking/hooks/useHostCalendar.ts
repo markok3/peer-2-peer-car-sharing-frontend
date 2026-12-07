@@ -5,7 +5,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { addMonths, startOfMonth } from "date-fns";
 import type { DateRange as DayRange } from "react-day-picker";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { contentOf, dayAfter, isoDay } from "../models/hostCalendarDays";
+import { isApiError } from "@/lib/api/apiResult";
+import type { BookedDaysConflict } from "../models/BookedDaysConflict";
+import { contentOf, dayAfter, isoDay, tripsHolding } from "../models/hostCalendarDays";
 import { todayIso } from "../models/tripDates";
 import {
   selectBookingErrorMessage,
@@ -15,6 +17,7 @@ import {
   selectHostCars,
   selectHostCarsStatus,
 } from "../store/bookingSelectors";
+import { clearBookingError } from "../store/bookingSlice";
 import { blockDates, loadHostCalendar, loadHostCars, unblockDates } from "../store/bookingThunks";
 
 /** The host calendar shows two months on wide screens and loads them together. */
@@ -22,7 +25,8 @@ const MONTHS_LOADED = 2;
 
 /**
  * The host calendar (/host/calendar?car=<listingId>): the host's cars, one car's month with trips, requests and
- * blocks, the days the host selects, and blocking or unblocking them.
+ * blocks, the days the host selects, and blocking or unblocking them. Days a trip holds can't be blocked: the hook
+ * then reports the trips in the way (`bookedConflict`), so the host can open or cancel them.
  */
 export function useHostCalendar() {
   const dispatch = useAppDispatch();
@@ -38,6 +42,7 @@ export function useHostCalendar() {
 
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [selected, setSelected] = useState<DayRange | undefined>();
+  const [bookedConflict, setBookedConflict] = useState<BookedDaysConflict | null>(null);
 
   useEffect(() => {
     dispatch(loadHostCars());
@@ -90,20 +95,46 @@ export function useHostCalendar() {
     saving,
     errorMessage,
     retryCars: useCallback(() => dispatch(loadHostCars()), [dispatch]),
-    /** Blocks the selected days (both ends included). */
+    /** The trips in the way of the last block the host tried, or null. */
+    bookedConflict,
+    closeBookedConflict: useCallback(() => setBookedConflict(null), []),
+    /**
+     * Blocks the selected days (both ends included) and resolves true; resolves false without blocking when a trip
+     * holds some of them (then `bookedConflict` lists the trips).
+     */
     block: useCallback(
       async (values: { firstDay: string; lastDay: string; note: string }) => {
-        if (!carId) return;
-        await dispatch(
-          blockDates({
-            listingId: carId,
-            request: { startDate: values.firstDay, endDate: dayAfter(values.lastDay), note: values.note.trim() || null },
-          }),
-        ).unwrap();
+        if (!carId) return false;
+        const inTheWay = calendar ? tripsHolding(calendar, values.firstDay, values.lastDay) : [];
+        if (inTheWay.length > 0) {
+          setBookedConflict({ firstDay: values.firstDay, lastDay: values.lastDay, trips: inTheWay, message: null });
+          return false;
+        }
+        try {
+          await dispatch(
+            blockDates({
+              listingId: carId,
+              request: { startDate: values.firstDay, endDate: dayAfter(values.lastDay), note: values.note.trim() || null },
+            }),
+          ).unwrap();
+        } catch (error) {
+          // A trip outside the loaded months (or booked a moment ago): the API says which days.
+          if (!isApiError(error) || error.status !== 422 || !error.message.includes("is booked from")) throw error;
+          dispatch(clearBookingError());
+          const fresh = await dispatch(loadHostCalendar({ listingId: carId, from, to })).unwrap();
+          setBookedConflict({
+            firstDay: values.firstDay,
+            lastDay: values.lastDay,
+            trips: tripsHolding(fresh, values.firstDay, values.lastDay),
+            message: error.message,
+          });
+          return false;
+        }
         setSelected(undefined);
         await reload();
+        return true;
       },
-      [dispatch, carId, reload],
+      [dispatch, carId, calendar, from, to, reload],
     ),
     unblock: useCallback(
       async (blockId: string) => {
