@@ -43,9 +43,8 @@ src/
 │   │   │   ├── search/            # Results list + map with price pins, filters, sort
 │   │   │   ├── cars/[carId]/      # Car page: photos, dates, location, price, host, features, reviews, policies
 │   │   │   ├── checkout/[carId]/  # Trip summary, protection plan, extras, payment, driver verification (renter login)
-│   │   │   ├── trips/  trips/[tripId]/   # Upcoming and past trips (renter login); trips/[tripId]/check-in, check-out
-│   │   │   └── favorites/
-│   │   ├── (account)/             # inbox/, account/ profile/ verification/ payment-methods/ ... (renter login)
+│   │   │   └── trips/  trips/[tripId]/   # Upcoming and past trips (renter login); trips/[tripId]/check-in, check-out
+│   │   ├── (account)/             # inbox/, favourites/, account/ profile/ verification/ payment-methods/ ... (renter login)
 │   │   └── profiles/[userId]/     # Public profile of a host or guest, with reviews
 │   └── host/                      # HOST PORTAL: separate login, own layout, host colours
 │       ├── (auth)/                # login/ and signup/ route handlers (hosts realm)
@@ -66,7 +65,7 @@ src/
 │   ├── inspections/               # Check-in/out wizard: photos, dashboard, damage (backend: inspections)
 │   ├── messaging/                 # Inbox and trip conversations
 │   ├── reviews/                   # Ratings and reviews of cars, hosts, guests
-│   ├── favorites/                 # Saved cars
+│   ├── favourites/                # Saved cars: the heart, the Favourites page (backend: favourites)
 │   └── payments/                  # Payment methods, transactions, payouts
 ├── components/
 │   ├── ui/                        # shadcn/ui components, restyled for Midnight Pink
@@ -125,8 +124,8 @@ keycloak-theme/                    # Separate Vite project: the Keycloak login t
 - **Refresh:** `proxy.ts` refreshes the access token before it expires and writes the new cookie to the response and
   to the request, so the page renders with it. Refresh tokens are single-use, so parallel requests share one refresh
   (`lib/auth/refreshAccessToken.ts`). A failed refresh clears the session.
-- **Route guard:** `proxy.ts` sends `/host/**` without a host login to `/host/login`, and trips, checkout, account and
-  inbox without a renter login to `/login`. This only picks the right login; the backend enforces roles and the
+- **Route guard:** `proxy.ts` sends `/host/**` without a host login to `/host/login`, and trips, checkout, account,
+  inbox and favourites without a renter login to `/login`. This only picks the right login; the backend enforces roles and the
   aggregates enforce business rules.
 - **Colours:** the host side uses `.mode-host` (sky blue primary) on the portal layout and the login theme.
 - Env: `AUTH_SECRET`, `AUTH_URL`, `KEYCLOAK_URL`, `KEYCLOAK_INTERNAL_URL`, `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_RENTERS_CLIENT_SECRET`,
@@ -197,3 +196,12 @@ Plan: `../peer-2-peer-car-sharing/docs/payments/payments-v1-plan.md`. The backen
 - Feature `payments`: `PaymentMethodsCard` (saved cards, default, remove with `AlertDialog`, `AddCardDialog`), `TripPaymentsCard` (history), `HostPayoutsCard` (earnings tiles and payouts). Models mirror the plan's in-house API (`/v1/payments/me/payment-methods`, `/card-setups`, `/default-payment-method`, `/payment-methods/{id}/removal`, `/trip-payments`, `/v1/payments/host/earnings-summary`, `/payouts`). Until Payments owns payout accounts, the host's bank account is still the Hosts one (`HostPayoutAccountSettings`, `PUT /v1/hosts/me/payout-account`).
 - **The provider is hidden in `features/payments/provider/`**, the only folder that may import a payment provider's SDK. Components and hooks use `CardFieldsProvider`, `CardFields` and `useCardFields()` (contract in `cardFieldsContract.ts`). Today only `provider/fake` exists (test cards 4242 4242 4242 4242 accepted, 4000 0000 0000 0002 declined; the number never goes to our backend). The Stripe implementation (plan phase 3) goes into `provider/stripe/`: Stripe Elements styled with the Appearance API from the Midnight Pink tokens, no Link, no "Powered by Stripe", and the card dialog non-modal while 3-D Secure runs (Radix's focus trap blocks the bank's iframe otherwise; learned in allchat). No Stripe names in models, API paths or copy: users read "our secure payment partner".
 - `useAddCard` keeps a setup the bank already confirmed, so retrying after a server error never saves the same card twice.
+
+## Favourites
+
+Renters save cars with the heart, like Turo and Airbnb. Backend module `favourites` (`GET /v1/favourites`, `GET /v1/favourites/listing-ids`, `PUT|DELETE /v1/favourites/{listingId}`, renters only); design: `../peer-2-peer-car-sharing/docs/favourites/favourites-v1-saved-cars.md`.
+- **The heart** is `FavouriteButton` (`listingId`, `label`), on `CarCard` (home rows, search results and the map popup) and `CarGallery` (car page). `useFavouriteButton` → thunks `saveFavourite` / `removeFavourite` → server actions in `api/favouritesApi.ts`. Optimistic: the slice flips `saved[listingId]` on `pending` and flips it back on `rejected` (only if no newer toggle of that car was sent, `latestRequest`), with a toast saying why (for example the host paused the car).
+- **Who is looking:** `useSavedFavourites` dispatches `loadSavedFavourites` once per page load (thunk `condition`); the server action reads the session and asks the API only for a renter. A visitor's tap opens `FavouriteLoginDialog` (Log in / Sign up, back to the same page); the car is remembered in `sessionStorage` (`lib/pendingSave.ts`) and saved once the renter is back. A host gets "Favourites are for renters" with "Log in as a renter".
+- **Page** `/favourites` (renter login, `proxy.ts`): `FavouritesView` with `FavouritesSkeleton`, empty state and retry. `FavouriteCard` shows the backend's copy of the car (name, cover thumbnail, city, price per day); paused cars say "Not available right now", delisted ones "No longer listed", both dimmed and without a link. Removing shows a toast with Undo; removed cars stay in `favourites.list` and are hidden through `saved`, so Undo brings them back in place. "Favourites" in the renter menu and the header heart link here.
+- Screenshots: `docs/screenshots/favourites-v1/`.
+
