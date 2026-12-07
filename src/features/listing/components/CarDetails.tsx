@@ -95,7 +95,7 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
   return (
     <article className="flex flex-col gap-6">
       <CarBreadcrumb car={car} />
-      <CarGallery photos={car.photos} name={car.name} />
+      <CarGallery carId={carId} photos={car.photos} name={car.name} />
 
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <header className="flex flex-col gap-4 lg:col-start-1">
