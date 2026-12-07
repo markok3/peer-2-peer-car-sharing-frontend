@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RenterAccountMenu, RenterAccountMenuButton } from "@/features/renters/server";
+import { SupportUnreadBadge } from "@/features/support";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -37,7 +38,7 @@ export function SiteHeader({ children, fluid = false }: SiteHeaderProps) {
             </Link>
           </Button>
           <Suspense fallback={<RenterAccountMenuButton disabled />}>
-            <RenterAccountMenu />
+            <RenterAccountMenu supportBadge={<SupportUnreadBadge className="ml-auto" />} />
           </Suspense>
         </nav>
       </div>

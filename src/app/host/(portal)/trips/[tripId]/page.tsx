@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { TripView, TripViewSkeleton } from "@/features/booking";
+import { GetHelpButton } from "@/features/support";
 
 export const metadata: Metadata = {
   title: "Trip",
@@ -11,7 +12,14 @@ type HostTripPageProps = PageProps<"/host/trips/[tripId]">;
 async function HostTripForId({ params, searchParams }: Pick<HostTripPageProps, "params" | "searchParams">) {
   const { tripId } = await params;
   const { cancel } = await searchParams;
-  return <TripView bookingId={tripId} side="host" openCancel={cancel === "1"} />;
+  return (
+    <TripView
+      bookingId={tripId}
+      side="host"
+      openCancel={cancel === "1"}
+      getHelp={<GetHelpButton side="host" bookingId={tripId} />}
+    />
+  );
 }
 
 /**

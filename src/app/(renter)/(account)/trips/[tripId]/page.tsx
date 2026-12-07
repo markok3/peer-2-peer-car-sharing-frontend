@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { TripView, TripViewSkeleton } from "@/features/booking";
+import { GetHelpButton } from "@/features/support";
 
 export const metadata: Metadata = {
   title: "Trip",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 async function TripForId({ params }: { params: PageProps<"/trips/[tripId]">["params"] }) {
   const { tripId } = await params;
-  return <TripView bookingId={tripId} side="renter" />;
+  return <TripView bookingId={tripId} side="renter" getHelp={<GetHelpButton side="renter" bookingId={tripId} />} />;
 }
 
 /** One of the renter's trips: status, details, and starting or ending it. */

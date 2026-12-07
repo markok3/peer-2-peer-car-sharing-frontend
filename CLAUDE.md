@@ -298,9 +298,11 @@ Plans: `../peer-2-peer-car-sharing/docs/support/support-system-v2-plan-in-app-me
 - **Routes:** renters `/support`, `/support/new?bookingId=`, `/support/[caseId]` (renter login, in `RENTER_PATHS` of
   `proxy.ts`); hosts `/host/support`, `/host/support/new`, `/host/support/[caseId]` in the portal. Both sides share
   feature `support`; `SupportSide` picks paths and topics (`topicsFor`).
-- **Entry points:** "Support" in `RenterAccountMenu` and the host sidebar (with `SupportUnreadBadge` /
-  `SupportUnreadSidebarBadge`: requests with an unread reply), and `GetHelpButton` on both sides' trip page (opens a
-  request about that trip).
+- **Entry points:** "Support" in `RenterAccountMenu` and the host sidebar, and "Get help" on both sides' trip page
+  (opens a request about that trip). Support meets the other features on the page (`featureDependencies`: support
+  imports only `reviews`, for the stars): `SiteHeader` fills `RenterAccountMenu`'s `supportBadge` slot with
+  `SupportUnreadBadge`, the host portal layout fills `HostSidebar`'s with `SupportUnreadSidebarBadge` (requests with
+  an unread reply), and the trip pages fill `TripView`'s `getHelp` slot with `GetHelpButton`.
 - **New request** (`NewCaseView`, `useNewCaseForm`, RHF + zod `newCaseSchema`): `SafetyNotice` first ("In danger? Call
   112", and the roadside number from `NEXT_PUBLIC_ROADSIDE_PHONE` when set), then topic, subject, optional trip,
   message.
