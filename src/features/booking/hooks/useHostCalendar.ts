@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { addMonths, startOfMonth } from "date-fns";
+import { addMonths, isSameMonth, startOfMonth } from "date-fns";
 import type { DateRange as DayRange } from "react-day-picker";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { isApiError } from "@/lib/api/apiResult";
@@ -20,7 +20,10 @@ import {
 import { clearBookingError } from "../store/bookingSlice";
 import { blockDates, loadHostCalendar, loadHostCars, unblockDates } from "../store/bookingThunks";
 
-/** The host calendar shows two months on wide screens and loads them together. */
+/**
+ * The host calendar shows one month and loads it with the next, so a range picked across the turn of the month is
+ * checked against the trips and requests in both.
+ */
 const MONTHS_LOADED = 2;
 
 /**
@@ -129,6 +132,10 @@ export function useHostCalendar() {
     calendarLoading: calendarStatus === "loading" || calendarStatus === "idle",
     month,
     setMonth,
+    previousMonth: useCallback(() => setMonth((current) => addMonths(current, -1)), []),
+    nextMonth: useCallback(() => setMonth((current) => addMonths(current, 1)), []),
+    goToToday: useCallback(() => setMonth(startOfMonth(new Date())), []),
+    showsThisMonth: isSameMonth(month, new Date()),
     selected,
     setSelected,
     clearSelection: useCallback(() => setSelected(undefined), []),
