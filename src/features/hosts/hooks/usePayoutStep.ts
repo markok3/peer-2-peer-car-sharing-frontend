@@ -1,34 +1,25 @@
 "use client";
 
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { applyServerErrors } from "@/lib/forms/applyServerErrors";
-import { payoutSchema, type PayoutInput, type PayoutValues } from "../schemas/hostStepSchemas";
+import { useCallback, type FormEvent } from "react";
 import { useHostAccount } from "./useHostAccount";
 
-/** Step "Payout" (placeholder): the IBAN and account holder are only saved; no payment provider is connected yet. */
-export function usePayoutStep(onSaved: () => void) {
+/**
+ * Step "Payout": done once the host's payout account is ready. The account itself lives in feature `balances`; when
+ * it becomes ready the host account is read again, so the step is ticked and the host can be activated.
+ */
+export function usePayoutStep(onContinue: () => void) {
   const host = useHostAccount();
-  const form = useForm<PayoutInput, unknown, PayoutValues>({
-    resolver: zodResolver(payoutSchema),
-    defaultValues: {
-      iban: host.account?.payoutAccount?.iban ?? "",
-      accountHolder:
-        host.account?.payoutAccount?.accountHolder ??
-        [host.account?.firstName, host.account?.lastName].filter(Boolean).join(" "),
-    },
-  });
+  const { load } = host;
+  const onReady = useCallback(() => {
+    load().catch(() => undefined);
+  }, [load]);
   return {
-    form,
-    onSubmit: form.handleSubmit(async (values) => {
-      try {
-        await host.savePayoutAccount(values);
-        onSaved();
-      } catch (error) {
-        applyServerErrors(form, error);
-      }
-    }),
-    busy: host.busy || form.formState.isSubmitting,
-    error: host.error?.message ?? null,
+    onReady,
+    ready: host.stepsDone.payout,
+    busy: host.busy,
+    onSubmit: (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (host.stepsDone.payout) onContinue();
+    },
   };
 }
