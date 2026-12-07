@@ -1,5 +1,7 @@
 // Public API of the listing feature.
 export { CarCard } from "./components/CarCard";
+export { CarDetails } from "./components/CarDetails";
+export { CarDetailsSkeleton } from "./components/CarDetailsSkeleton";
 export { CarCollectionCarousel } from "./components/CarCollectionCarousel";
 export { FeaturedCollections } from "./components/FeaturedCollections";
 export { collectionCategories, type CollectionCategoryOption } from "./data/collectionCategories";
@@ -20,5 +22,6 @@ export { ListingWizard } from "./components/ListingWizard";
 export { MyListings } from "./components/MyListings";
 export { StartListing } from "./components/StartListing";
 export type { Listing } from "./models/Listing";
+export type { PublicListing } from "./models/PublicListing";
 export type { ListingStatus } from "./models/ListingEnums";
 export { listingReducer } from "./store/listingSlice";

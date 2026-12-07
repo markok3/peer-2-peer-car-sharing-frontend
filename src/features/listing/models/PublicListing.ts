@@ -1,0 +1,30 @@
+import type { CarPhoto, Money } from "./Listing";
+import type { AdvanceNotice, BodyTypeCode, FeatureCode, FuelTypeCode, TransmissionCode } from "./ListingEnums";
+
+/**
+ * Backend `PublicListingResponse`: an active listing as anyone may see it (car page, search, home page rows). It has
+ * no host id, plate, VIN, street address or listing steps; the host's own `Listing` has all of these as well.
+ */
+export type PublicListing = {
+  id: string;
+  car: { make: string; model: string; year: number; transmission: TransmissionCode } | null;
+  specs: { bodyType: BodyTypeCode; fuelType: FuelTypeCode; seats: number; doors: number } | null;
+  /** Pick-up city and map position (the street address is not public). */
+  location: { latitude: number; longitude: number; city: string } | null;
+  dailyPrice: Money | null;
+  availability: { advanceNotice: AdvanceNotice; minTripDays: number; maxTripDays: number } | null;
+  rentalTerms: {
+    minAge: number;
+    minLicenseYears: number;
+    /** Kilometres per day; null for unlimited. */
+    dailyMileageLimit: number | null;
+    smokingAllowed: boolean;
+    petsAllowed: boolean;
+  } | null;
+  features: FeatureCode[];
+  description: string | null;
+  /** In display order, cover photo first. */
+  photos: CarPhoto[];
+  /** Plain URLs of listings created before the Media module (demo data). */
+  photoUrls: string[];
+};

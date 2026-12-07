@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { format, parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import type { Matcher } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -22,6 +23,8 @@ type DatePickerProps = {
   defaultMonth?: Date;
   invalid?: boolean;
   disabled?: boolean;
+  /** Days that cannot be picked (react-day-picker matchers), e.g. `{ before: earliestStart }`. */
+  disabledDays?: Matcher | Matcher[];
 };
 
 /**
@@ -39,6 +42,7 @@ export function DatePicker({
   defaultMonth,
   invalid,
   disabled,
+  disabledDays,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const selected = value ? parseISO(value) : undefined;
@@ -71,6 +75,7 @@ export function DatePicker({
           defaultMonth={selected ?? defaultMonth}
           startMonth={startMonth}
           endMonth={endMonth}
+          disabled={disabledDays}
           onSelect={(date) => {
             onChange(date ? format(date, "yyyy-MM-dd") : "");
             setOpen(false);
