@@ -138,3 +138,12 @@ Turo-style, resumable wizard: `/host/vehicles` (My cars: status, continue setup,
 ## Home page cars
 
 The rows under the hero are real public listings. Each hero tab is a filter the backend supports (`features/listing/data/collectionCategories.ts`: All, SUVs, Electric & hybrid, Family). Flow: `useHomeCollections(category)` → thunk `loadHomeCollections` (once per tab, kept in `listing.home`, again only after a failure) → server action `getHomeCollections` (`GET /api/v1/listings/browse` newest and cheapest, `GET /api/v1/listings/cities` and the newest per top city) → `makeSelectHomeCollections` (row titles, drops empty rows and rows that repeat the cars of a row above, `toCarSummary`) → `FeaturedCollections` (skeletons, error with retry, empty state). `toCarSummary` turns a backend listing into a card; reviews, trips, delivery and instant booking stay empty until the backend has them. Car photos skip the Next.js image optimizer: Media serves resized WebP variants.
+
+## Search map
+
+`/search` shows the results next to a Google map (`@vis.gl/react-google-maps`, Maps JavaScript API). Env: `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (development: a free Maps Demo Key; never commit it) and `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` (`DEMO_MAP_ID` in development; price pins are Advanced Markers, which need a Map ID). Settings in `config/map.ts`.
+- **Results follow the map.** When the map settles (`idle`), `useResultsMap` reports the area in view; `useCarSearch` calls the listing search (`GET /v1/listings/search`, centre plus a radius reaching the view's corners, at most 200 km) and keeps the cars inside the view's bounds. Every pan or zoom searches again.
+- **Where:** `/search?location=...` is looked up with Nominatim (`search/api/geocodingApi.ts`) and the map fits that place; nothing typed or not found: the default place (Skopje).
+- **Pins and cards are linked:** hovering one highlights the other; clicking a pin opens a popup with the car's card above it and scrolls its card in the list into view.
+- **Dark mode:** Google applies the colour scheme only when a map is created, so a theme change re-creates the map at the same camera.
+- **No API key:** the map area says so, and results still load around the searched place (15 km).

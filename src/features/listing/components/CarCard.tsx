@@ -11,6 +11,8 @@ import { CarRating } from "./CarRating";
 
 type CarCardProps = {
   car: CarSummary;
+  /** Element id, e.g. so a map pin can scroll its card into view. */
+  id?: string;
   /** "result": photo carousel and full details (search page). "compact": one photo (home rows). */
   variant?: "result" | "compact";
   priceUnit?: "day" | "month";
@@ -25,6 +27,7 @@ const photoSizes = "(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw";
 /** A car in a grid or row: photo, name and year, rating and trips, location, price. */
 export function CarCard({
   car,
+  id,
   variant = "result",
   priceUnit = "day",
   highlighted = false,
@@ -38,6 +41,7 @@ export function CarCard({
 
   return (
     <article
+      id={id}
       className={cn(
         "group/card relative flex flex-col overflow-hidden rounded-lg border bg-card text-card-foreground shadow-sm transition-shadow duration-150 ease-standard hover:shadow-md",
         highlighted && "shadow-md ring-2 ring-primary",

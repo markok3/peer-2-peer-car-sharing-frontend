@@ -1,8 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { placeholderCars, type CarSummary } from "@/features/listing";
+import { useEffect, useMemo, useState } from "react";
+import { searchListings, toCarSummary, type CarSummary } from "@/features/listing";
+import { unwrap } from "@/lib/api/apiResult";
+import { isInBounds } from "@/lib/geo";
+import type { ApiError } from "@/models/ApiError";
 import { defaultSearchFilters, PRICE_MAX, PRICE_MIN, type SearchFilters } from "../models/SearchFilters";
+import type { SearchArea } from "../models/SearchArea";
+import { useSearchPlace } from "./useSearchPlace";
 
 const sorters: Record<SearchFilters["sort"], (a: CarSummary, b: CarSummary) => number> = {
   relevance: () => 0,
@@ -26,19 +31,59 @@ function matches(car: CarSummary, f: SearchFilters): boolean {
   return true;
 }
 
+type SearchResponse = { area: SearchArea; cars: CarSummary[] } | { area: SearchArea; error: ApiError };
+
+/** Element id of a result card, so a map pin can scroll its card into view. */
+export const resultCardId = (carId: string) => `car-result-${carId}`;
+
 /**
- * Search page state: filters, filtered and sorted results, the car hovered in the list or on the map,
- * and the mobile list/map toggle. Filters run over static placeholder cars until the search API exists.
+ * Search page state. The map reports the area in view; the cars in it come from the listing search
+ * (`GET /listings/search`, centre and radius), narrowed to the map's bounds. Filters and sorting run on those
+ * cars in the browser. Also holds the car hovered or selected in the list or on the map, and the mobile list/map
+ * toggle.
  */
 export function useCarSearch() {
+  const place = useSearchPlace();
   const [filters, setFilters] = useState<SearchFilters>(defaultSearchFilters);
   const [hoveredCarId, setHoveredCarId] = useState<string | null>(null);
+  const [selectedCarId, setSelectedCarId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
+  /** The area in view on the map, searched each time the map settles. */
+  const [area, setArea] = useState<SearchArea | null>(null);
+  const [response, setResponse] = useState<SearchResponse | null>(null);
 
-  const results = useMemo(
-    () => placeholderCars.filter((car) => matches(car, filters)).sort(sorters[filters.sort]),
-    [filters],
+  useEffect(() => {
+    if (!area) return;
+    let cancelled = false;
+    unwrap(
+      searchListings({
+        latitude: area.center.latitude,
+        longitude: area.center.longitude,
+        radiusKm: Math.round(area.radiusKm * 10) / 10,
+      }),
+    )
+      .then((found) => found.map((result) => toCarSummary(result.listing, result.distanceKm)))
+      .then(
+        (cars) => !cancelled && setResponse({ area, cars }),
+        (error: ApiError) => !cancelled && setResponse({ area, error }),
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [area]);
+
+  const loading = area === null || response?.area !== area;
+  const error = response && "error" in response ? response.error : null;
+
+  const carsInView = useMemo(
+    () => (response && "cars" in response ? response.cars.filter((car) => isInBounds(car, response.area.bounds)) : []),
+    [response],
   );
+  const results = useMemo(
+    () => carsInView.filter((car) => matches(car, filters)).sort(sorters[filters.sort]),
+    [carsInView, filters],
+  );
+  const selectedCar = results.find((car) => car.id === selectedCarId) ?? null;
 
   const update = <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) =>
     setFilters((current) => ({ ...current, [key]: value }));
@@ -55,14 +100,31 @@ export function useCarSearch() {
     filters.allStarHostOnly,
   ].filter(Boolean).length;
 
+  /** Selects a car from its map pin and scrolls its card into view; `null` closes the selection. */
+  const selectCar = (carId: string | null) => {
+    setSelectedCarId(carId);
+    if (carId) {
+      document.getElementById(resultCardId(carId))?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
   return {
+    place,
     filters,
     update,
     reset: () => setFilters(defaultSearchFilters),
     activeCount,
     results,
+    loading,
+    /** True until the first search of the page has answered. */
+    firstLoad: response === null,
+    error,
     hoveredCarId,
     setHoveredCarId,
+    selectedCar,
+    selectCar,
+    /** The map settled after loading, a pan or a zoom: search the area in view. */
+    onMapAreaChange: setArea,
     mobileView,
     setMobileView,
   };

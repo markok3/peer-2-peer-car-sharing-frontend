@@ -2,4 +2,11 @@
 export const env = {
   /** Base URL of the Spring Boot API, e.g. http://localhost:8080/api */
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api",
+  /**
+   * Google Maps JavaScript API key for the search map (browser key, restricted by HTTP referrer). Without it the
+   * map shows a note and search still works around the searched place.
+   */
+  googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "",
+  /** Google Maps Map ID (needed for the price pins, which are Advanced Markers). DEMO_MAP_ID works for development. */
+  googleMapsMapId: process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID ?? "DEMO_MAP_ID",
 } as const;
