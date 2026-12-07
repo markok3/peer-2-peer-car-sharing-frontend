@@ -16,6 +16,8 @@ const ICONS: Record<string, typeof Info> = {
   EARLY_RETURN_ACCEPTED: CalendarCheck,
   EARLY_RETURN_DECLINED: CalendarX,
   EARLY_RETURN_WITHDRAWN: CalendarX,
+  EARLY_RETURN_COMPLETED: Flag,
+  EARLY_RETURN_MISSED: CalendarX,
 };
 
 /** A system notice about one of our bookings, centred between the messages, with a link to the trip. */
