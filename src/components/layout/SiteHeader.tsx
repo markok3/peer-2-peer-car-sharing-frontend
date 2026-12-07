@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { RenterAccountMenu, RenterAccountMenuButton } from "@/features/renters";
+import { RenterAccountMenu, RenterAccountMenuButton } from "@/features/renters/server";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeToggle";
