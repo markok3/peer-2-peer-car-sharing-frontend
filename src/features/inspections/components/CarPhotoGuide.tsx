@@ -28,10 +28,14 @@ type CarPhotoGuideProps = {
  */
 export function CarPhotoGuide({ slot, animate = false, className }: CarPhotoGuideProps) {
   const shown = useGuideAnimation(animate, slot);
-  const view = shown ? views[shown] : undefined;
 
   return (
-    <svg viewBox="0 0 200 260" role="img" aria-label={`Where to stand: ${shown?.toLowerCase() ?? "around the car"}`} className={cn("h-full w-full", className)}>
+    <svg
+      viewBox="0 0 200 260"
+      role="img"
+      aria-label={`Where to stand to photograph the ${shown?.toLowerCase() ?? "car"}`}
+      className={cn("h-full w-full", className)}
+    >
       {/* Wheels */}
       {[
         [60, 72],
@@ -49,34 +53,39 @@ export function CarPhotoGuide({ slot, animate = false, className }: CarPhotoGuid
       <rect x={58} y={104} width={10} height={6} rx={2} className="fill-foreground/50" />
       <rect x={132} y={104} width={10} height={6} rx={2} className="fill-foreground/50" />
       <path d="M86 58 h28" className="stroke-primary/60" strokeWidth={3} strokeLinecap="round" />
-      {view && (
-        <>
-          {/* What the phone sees, and the side to photograph */}
-          <polygon
-            points={`${view.camera.x},${view.camera.y} ${view.edge[0].x},${view.edge[0].y} ${view.edge[1].x},${view.edge[1].y}`}
-            className="fill-primary/10 stroke-primary/50 transition-all duration-700 ease-in-out"
-            strokeDasharray="4 4"
-            strokeWidth={1.5}
-          />
-          <line
-            x1={view.edge[0].x}
-            y1={view.edge[0].y}
-            x2={view.edge[1].x}
-            y2={view.edge[1].y}
-            className="stroke-primary transition-all duration-700 ease-in-out"
-            strokeWidth={5}
-            strokeLinecap="round"
-          />
+      {(Object.keys(views) as PhotoSlot[]).map((side) => {
+        const { camera, edge } = views[side]!;
+        return (
           <g
-            className="transition-transform duration-700 ease-in-out"
-            style={{ transform: `translate(${view.camera.x}px, ${view.camera.y}px)` }}
+            key={side}
+            aria-hidden
+            className={cn(
+              "transition-opacity duration-500 ease-in-out",
+              side === shown ? "opacity-100" : "opacity-0",
+            )}
           >
-            <circle r={14} className="fill-primary" />
-            <rect x={-7} y={-5} width={14} height={10} rx={2} className="fill-primary-foreground" />
-            <circle r={3} className="fill-primary" />
+            {/* What the phone sees, the side to photograph, and where to stand */}
+            <polygon
+              points={`${camera.x},${camera.y} ${edge[0].x},${edge[0].y} ${edge[1].x},${edge[1].y}`}
+              className="fill-primary/10 stroke-primary/50"
+              strokeDasharray="4 4"
+              strokeWidth={1.5}
+            />
+            <line
+              x1={edge[0].x}
+              y1={edge[0].y}
+              x2={edge[1].x}
+              y2={edge[1].y}
+              className="stroke-primary"
+              strokeWidth={5}
+              strokeLinecap="round"
+            />
+            <circle cx={camera.x} cy={camera.y} r={14} className="fill-primary" />
+            <rect x={camera.x - 7} y={camera.y - 5} width={14} height={10} rx={2} className="fill-primary-foreground" />
+            <circle cx={camera.x} cy={camera.y} r={3} className="fill-primary" />
           </g>
-        </>
-      )}
+        );
+      })}
     </svg>
   );
 }
