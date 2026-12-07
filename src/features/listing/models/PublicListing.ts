@@ -25,6 +25,4 @@ export type PublicListing = {
   description: string | null;
   /** In display order, cover photo first. */
   photos: CarPhoto[];
-  /** Plain URLs of listings created before the Media module (demo data). */
-  photoUrls: string[];
 };
