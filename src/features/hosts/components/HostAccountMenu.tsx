@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronsUpDown, KeyRound, LifeBuoy, Settings, UserRound } from "lucide-react";
+import { ChevronsUpDown, KeyRound, LifeBuoy, Settings } from "lucide-react";
+import { PersonAvatar } from "@/components/avatar/PersonAvatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,14 +13,19 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui
 import { Skeleton } from "@/components/ui/skeleton";
 import { authRoutes } from "@/config/authRoutes";
 import { getCurrentAccount, LogOutMenuItem } from "@/features/auth";
+import { cn } from "@/lib/utils";
 
 /** Sidebar footer button of the host portal: opens the account menu. */
-export function HostAccountMenuButton({ name, email }: { name?: string; email?: string }) {
+export function HostAccountMenuButton({
+  name,
+  email,
+  photoUrl,
+  className,
+  ...props
+}: { name?: string; email?: string; photoUrl?: string | null } & React.ComponentProps<typeof SidebarMenuButton>) {
   return (
-    <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
-      <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-        <UserRound className="size-4" />
-      </span>
+    <SidebarMenuButton size="lg" className={cn("data-[state=open]:bg-sidebar-accent", className)} {...props}>
+      <PersonAvatar name={name ?? "Host"} photoUrl={photoUrl} />
       <span className="grid flex-1 text-left text-sm leading-tight">
         <span className="truncate font-medium">{name ?? "Host"}</span>
         <span className="truncate text-xs text-sidebar-foreground/70">{email ?? ""}</span>
@@ -56,7 +62,7 @@ export async function HostAccountMenu() {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <HostAccountMenuButton name={account?.name} email={account?.email} />
+            <HostAccountMenuButton name={account?.name} email={account?.email} photoUrl={account?.photoUrl} />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width) min-w-56">
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Host account</DropdownMenuLabel>

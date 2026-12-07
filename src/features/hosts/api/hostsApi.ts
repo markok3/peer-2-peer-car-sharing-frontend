@@ -13,8 +13,11 @@ export async function getMyHostAccount() {
   return callApi<HostAccount>("/v1/hosts/me");
 }
 
+/** Sets the profile photo, then renews it in the session so the header and sidebar show it at once. */
 export async function changeProfilePhoto(imageId: string) {
-  return callApi<HostAccount>("/v1/hosts/me/profile-photo", { method: "PUT", body: { imageId } });
+  const result = await callApi<HostAccount>("/v1/hosts/me/profile-photo", { method: "PUT", body: { imageId } });
+  if (result.ok) await updateSessionProfile({ image: result.data.profilePhoto?.thumbnailUrl ?? null });
+  return result;
 }
 
 /** Texts a one-time code to the number (locally the backend's fake provider only logs it; the code is 000000). */
