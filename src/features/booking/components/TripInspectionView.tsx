@@ -59,6 +59,7 @@ export function TripInspectionView({ bookingId, stage }: TripInspectionViewProps
       bookingId={bookingId}
       stage={stage}
       header={header}
+      deliveryPoint={trip?.delivery ? { latitude: trip.delivery.latitude, longitude: trip.delivery.longitude } : null}
       onFinished={onFinished}
       backLink={
         <Button asChild variant="outline" size="sm">

@@ -14,4 +14,6 @@ export type ListingSearchRequest = {
   fuelType?: FuelTypeCode;
   minSeats?: number;
   maxDailyPrice?: number;
+  /** "Deliver to me": only cars the host brings to the searched point, and cars handed over at an airport there. */
+  delivery?: boolean;
 };

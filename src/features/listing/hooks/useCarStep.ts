@@ -8,7 +8,7 @@ import { unwrap } from "@/lib/api/apiResult";
 import { applyServerErrors } from "@/lib/forms/applyServerErrors";
 import type { LatLng } from "@/lib/geo";
 import type { PickedPlace } from "@/lib/maps/places";
-import { geocodeAddress } from "../api/geocodingApi";
+import { geocodeAddress } from "@/lib/maps/geocodeAddress";
 import type { TransmissionCode } from "../models/ListingEnums";
 import { carStepSchema, VIN_PATTERN, type CarStepInput, type CarStepValues } from "../schemas/listingStepSchemas";
 import { useListingActions } from "./useListingActions";

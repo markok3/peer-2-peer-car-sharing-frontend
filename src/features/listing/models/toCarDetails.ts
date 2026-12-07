@@ -100,6 +100,7 @@ export function toCarDetails(listing: PublicListing): CarDetails {
           },
         ]
       : [],
+    delivery: listing.delivery ?? { address: null, airports: [] },
     booking:
       dailyPrice && availability
         ? {
@@ -114,6 +115,16 @@ export function toCarDetails(listing: PublicListing): CarDetails {
             advanceNoticeLabel: advanceNoticeLabels[availability.advanceNotice],
             city,
             dailyMileageLimit: terms?.dailyMileageLimit ?? null,
+            delivery: {
+              near: location ? { latitude: location.latitude, longitude: location.longitude } : null,
+              address: listing.delivery?.address ?? null,
+              airports: (listing.delivery?.airports ?? []).map((airport) => ({
+                code: airport.airport,
+                name: airport.name,
+                fee: airport.fee,
+                handover: airport.handover,
+              })),
+            },
           }
         : null,
   };

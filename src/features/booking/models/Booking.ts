@@ -1,3 +1,5 @@
+import type { BookingDelivery } from "./Delivery";
+
 /** Backend `CancellationReason`: why a confirmed booking was cancelled (the host always says why). */
 export type CancellationReason = "CAR_UNAVAILABLE" | "CAR_NEEDS_REPAIR" | "PERSONAL_REASONS" | "PLANS_CHANGED" | "OTHER";
 
@@ -52,7 +54,10 @@ export type Booking = {
   endDate: string;
   /** Days from the pick-up day to the return day (fewer than were paid for after an early return). */
   days: number;
+  /** What the renter pays: the trip plus delivery. */
   totalPriceAmount: number;
+  /** The days alone (daily price × days), without delivery. */
+  tripPriceAmount: number;
   totalPriceCurrency: string;
   dailyPriceAmount: number | null;
   status: BookingStatus;
@@ -72,6 +77,8 @@ export type Booking = {
    * and null on trips booked before the pin was kept.
    */
   pickupSpot: { latitude: number; longitude: number; instructions: string | null } | null;
+  /** Delivery v1: the host brings the car to an address or an airport (and collects it there); null for pick-up. */
+  delivery: BookingDelivery | null;
   renterFirstName: string | null;
   /** Cancelled bookings only: who cancelled, when (ISO instant), why and their message to the other side. */
   cancelledBy: "RENTER" | "HOST" | null;

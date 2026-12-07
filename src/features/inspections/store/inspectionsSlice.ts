@@ -12,6 +12,7 @@ import {
   recordDashboard,
   repairDamage,
   reportDamage,
+  markParkingSpot,
 } from "./inspectionsThunks";
 
 type Loadable = "idle" | "loading" | "loaded" | "failed";
@@ -44,7 +45,14 @@ const initialState: InspectionsState = {
 
 export const inspectionKey = (bookingId: string, stage: TripInspection["stage"]) => `${bookingId}:${stage}`;
 
-const changes = [openInspection, attachPhoto, recordDashboard, reportDamage, completeInspection] as const;
+const changes = [
+  openInspection,
+  attachPhoto,
+  recordDashboard,
+  reportDamage,
+  markParkingSpot,
+  completeInspection,
+] as const;
 
 const toError = (payload: ApiError | undefined, message: string | undefined): ApiError =>
   payload ?? { status: 0, error: "Error", message: message ?? "Something went wrong." };

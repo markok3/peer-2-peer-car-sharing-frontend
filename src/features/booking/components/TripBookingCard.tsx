@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Gauge, Hourglass, LogIn, MapPin, Zap } from "lucide-react";
+import { ArrowRight, Gauge, Hourglass, LogIn, MapPin, Truck, Zap } from "lucide-react";
 import { Controller } from "react-hook-form";
 import { DatePicker } from "@/components/forms/DatePicker";
 import { env } from "@/config/env";
@@ -139,6 +139,15 @@ export function TripBookingCard({ car, viewer }: TripBookingCardProps) {
               <dd className="text-muted-foreground">{car.city}</dd>
             </div>
           </div>
+          {deliveryText(car) && (
+            <div className="flex gap-3">
+              <Truck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <div>
+                <dt className="font-medium">Delivery available</dt>
+                <dd className="text-muted-foreground">{deliveryText(car)}. Choose it at checkout.</dd>
+              </div>
+            </div>
+          )}
           <div className="flex gap-3">
             <Gauge className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div>
@@ -156,4 +165,15 @@ export function TripBookingCard({ car, viewer }: TripBookingCardProps) {
       </CardContent>
     </Card>
   );
+}
+
+/** "To your address (up to 15 km) or Skopje International Airport", or null when the host doesn't deliver. */
+function deliveryText({ delivery }: BookableCar): string | null {
+  const places = [
+    ...(delivery.address ? [`to your address (up to ${delivery.address.radiusKm} km)`] : []),
+    ...delivery.airports.map((airport) => `to ${airport.name}`),
+  ];
+  if (places.length === 0) return null;
+  const text = places.length === 1 ? places[0] : `${places.slice(0, -1).join(", ")} or ${places.at(-1)}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

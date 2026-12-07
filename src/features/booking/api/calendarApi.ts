@@ -3,6 +3,7 @@
 import { callApi, callPublicApi } from "@/lib/api/serverApi";
 import { queryString } from "@/lib/api/queryString";
 import type { BlockDatesRequest, CalendarBlock, HostCalendar, HostCar } from "../models/HostCalendar";
+import type { DeliveryPlace, DeliveryQuote } from "../models/Delivery";
 import type { UnavailablePeriod } from "../models/UnavailablePeriod";
 
 // Car calendars, backend module `booking`.
@@ -11,6 +12,13 @@ import type { UnavailablePeriod } from "../models/UnavailablePeriod";
 export async function getUnavailablePeriods(listingId: string, from: string, to: string) {
   return callPublicApi<UnavailablePeriod[]>(
     `/v1/car-calendars/${encodeURIComponent(listingId)}/unavailable-periods${queryString({ from, to })}`,
+  );
+}
+
+/** Public: whether the host delivers the car to this address or airport for these dates, and the fee. */
+export async function getDeliveryQuote(listingId: string, startDate: string, endDate: string, place: DeliveryPlace) {
+  return callPublicApi<DeliveryQuote>(
+    `/v1/car-calendars/${encodeURIComponent(listingId)}/delivery-quote${queryString({ startDate, endDate, ...place })}`,
   );
 }
 
