@@ -1,11 +1,16 @@
+"use client";
+
 import { Fuel, Gauge, Pencil, ShieldAlert, ShieldCheck } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { useKnownDamage } from "../hooks/useKnownDamage";
 import { dashboardSpot, exteriorSpots, fuelLabel, interiorSpots } from "../models/inspectionGuide";
 import type { TripInspection } from "../models/TripInspection";
 import type { WizardStepId } from "../models/WizardStep";
+import { DamagePhotos } from "./DamagePhotos";
+import { KnownDamageItem } from "./KnownDamageItem";
 
 type InspectionDetailsProps = {
   inspection: TripInspection;
@@ -45,9 +50,16 @@ function Section({
   );
 }
 
-/** The photos, the readings and the damage report of an inspection (wizard review, trip page). */
+/**
+ * The photos, the readings and the damage report of an inspection (wizard review, trip page): new damage with its
+ * photos, and the car's known damage the renter confirmed is still there.
+ */
 export function InspectionDetails({ inspection, urlOf, onEdit }: InspectionDetailsProps) {
   const url = (imageId: string, fallback: string | null) => urlOf?.(imageId) ?? fallback;
+  // Ticked known damage, resolved from the car's register; repaired since then, it is only counted.
+  const knownDamage = useKnownDamage(inspection.stillThereIds.length > 0 ? inspection.listingId : null);
+  const stillThere = (knownDamage ?? []).filter((damage) => inspection.stillThereIds.includes(damage.id));
+  const unlisted = knownDamage === null ? 0 : inspection.stillThereIds.length - stillThere.length;
   const photosOf = (slots: string[]) =>
     inspection.photos
       .filter((photo) => slots.includes(photo.slot))
@@ -115,13 +127,45 @@ export function InspectionDetails({ inspection, urlOf, onEdit }: InspectionDetai
         {inspection.damageFound === null ? (
           <p className="text-body-sm text-muted-foreground">Not answered yet.</p>
         ) : inspection.damageFound ? (
-          <>
-            <p className="flex items-start gap-2 text-body-sm">
-              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" />
-              {inspection.damageDescription ?? "Damage reported, see the photos."}
-            </p>
-            {grid(["DAMAGE"])}
-          </>
+          <div className="flex flex-col gap-4">
+            {inspection.newDamages.map((damage, index) => (
+              <div key={damage.damageId} className="flex flex-col gap-2">
+                <p className="flex items-start gap-2 text-body-sm">
+                  <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" />
+                  <span>
+                    <span className="font-medium">New damage {index + 1}: </span>
+                    {damage.description ?? "see the photos."}
+                  </span>
+                </p>
+                <DamagePhotos
+                  label={`New damage ${index + 1}, photo`}
+                  photos={damage.imageIds.map((imageId) => {
+                    const photo = inspection.photos.find((candidate) => candidate.imageId === imageId);
+                    return {
+                      imageId,
+                      url: url(imageId, photo?.thumbnailUrl ?? null),
+                      largeUrl: photo?.largeUrl ?? null,
+                    };
+                  })}
+                />
+              </div>
+            ))}
+            {stillThere.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <p className="text-body-sm font-medium">Known damage, still there</p>
+                {stillThere.map((damage) => (
+                  <KnownDamageItem key={damage.id} damage={damage} />
+                ))}
+              </div>
+            )}
+            {unlisted > 0 && (
+              <p className="text-body-sm text-muted-foreground">
+                {unlisted === 1
+                  ? "1 earlier reported damage is still there."
+                  : `${unlisted} earlier reported damages are still there.`}
+              </p>
+            )}
+          </div>
         ) : (
           <p className="flex items-center gap-2 text-body-sm">
             <ShieldCheck className="size-4 text-success" /> No damage found.
