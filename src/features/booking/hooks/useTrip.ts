@@ -12,7 +12,7 @@ import {
 import { clearBookingError } from "../store/bookingSlice";
 import type { CancelBookingRequest } from "../models/CancelBookingRequest";
 import type { AcceptEarlyReturnRequest, RequestEarlyReturnRequest } from "../models/EarlyReturnRequests";
-import { earlyReturnWindow, hasOpenEarlyReturn } from "../models/earlyReturn";
+import { earlyReturnWindow, hasOpenEarlyReturn, returnDay } from "../models/earlyReturn";
 import {
   acceptEarlyReturn,
   acceptRequest,
@@ -62,7 +62,9 @@ export function useTrip(bookingId: string) {
     /** Renter: may end now, or from which day. */
     end: {
       shown: trip?.status === "IN_PROGRESS",
-      allowed: trip !== null && trip.status === "IN_PROGRESS" && today >= trip.endDate,
+      allowed: trip !== null && trip.status === "IN_PROGRESS" && today >= returnDay(trip),
+      /** The day the trip can be ended: the agreed early return day, if any. */
+      from: trip ? returnDay(trip) : null,
       run: useCallback(() => dispatch(endTrip(bookingId)).unwrap(), [dispatch, bookingId]),
     },
     /** Host: open requests of the same car for some of the same days (from the host's trip list, when loaded). */
@@ -74,8 +76,13 @@ export function useTrip(bookingId: string) {
     ),
     /** Ending the trip early: the renter asks (and may withdraw), the host accepts or declines. */
     earlyReturn: {
-      /** Renter: a trip under way with no open request and at least one day left to return on. */
-      canRequest: trip?.status === "IN_PROGRESS" && !open && returnWindow !== null && returnWindow.any,
+      /** Renter: a trip under way with no open or agreed request and at least one day left to return on. */
+      canRequest:
+        trip?.status === "IN_PROGRESS" &&
+        !open &&
+        trip.earlyReturn?.status !== "ACCEPTED" &&
+        returnWindow !== null &&
+        returnWindow.any,
       /** The first and last day the renter may pick. */
       window: returnWindow,
       /** Host: an open request on a trip under way. */

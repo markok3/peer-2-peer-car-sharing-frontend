@@ -13,6 +13,7 @@ import { MessageCounterpartButton } from "@/features/messaging";
 import { RenterReviewsCard, TripReviewCard } from "@/features/reviews";
 import { formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
+import { daysBetween } from "../models/earlyReturn";
 import { formatLongTripDate, formatTripDate } from "../models/tripDates";
 import { BookingStatusBadge } from "./BookingStatusBadge";
 import { TripViewSkeleton } from "./BookingSkeletons";
@@ -64,8 +65,9 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
   }
 
   const name = trip.carName ?? "Your car";
-  const returnedEarly = trip.earlyReturn?.status === "ACCEPTED";
-  const bookedDays = returnedEarly && trip.earlyReturn ? trip.days + trip.earlyReturn.daysGivenBack : trip.days;
+  const returnedEarly = trip.earlyReturn?.status === "RETURNED";
+  const bookedDays =
+    returnedEarly && trip.earlyReturn ? daysBetween(trip.startDate, trip.earlyReturn.bookedReturnDate) : trip.days;
   const earlyRefund = returnedEarly ? (trip.earlyReturn?.refundAmount ?? 0) : 0;
   const renterCancels = side === "renter" && view.cancel.allowed;
   const renterActions = side === "renter" && (view.start.shown || view.end.shown || renterCancels);
@@ -120,7 +122,7 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
           <p className="text-caption text-muted-foreground">
             {view.end.allowed
               ? "Photograph the car again, the dashboard and any damage, then end the trip."
-              : `You can check out on ${formatTripDate(trip.endDate)}.`}
+              : `You can check out on ${formatTripDate(view.end.from ?? trip.endDate)}.`}
           </p>
         </div>
       )}
@@ -137,7 +139,9 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
             onConfirm={() => view.end.run().then(() => toast.success("Trip ended. Thanks for driving with us."))}
           />
           {!view.end.allowed && (
-            <p className="text-caption text-muted-foreground">You can end the trip on {formatTripDate(trip.endDate)}.</p>
+            <p className="text-caption text-muted-foreground">
+              You can end the trip on {formatTripDate(view.end.from ?? trip.endDate)}.
+            </p>
           )}
         </div>
       )}
@@ -225,7 +229,9 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
               <p className="font-medium">
                 {formatLongTripDate(trip.startDate)} to {formatLongTripDate(trip.endDate)}
               </p>
-              <p className="text-muted-foreground">{daysLabel(trip.days)}</p>
+              <p className="text-muted-foreground">
+                {returnedEarly ? `${daysLabel(trip.days + 1)} used, returned early` : daysLabel(trip.days)}
+              </p>
             </div>
           </div>
           <div className="flex gap-3">

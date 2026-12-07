@@ -10,24 +10,30 @@ export type BookingStatus =
   | "EXPIRED"
   | "CANCELLED";
 
-/** Backend `EarlyReturnStatus`: only `REQUESTED` is open. */
-export type EarlyReturnStatus = "REQUESTED" | "ACCEPTED" | "DECLINED" | "WITHDRAWN" | "LAPSED";
+/**
+ * Backend `EarlyReturnStatus`: only `REQUESTED` is open. `ACCEPTED` waits for the car on the agreed day; it ends as
+ * `RETURNED` (trip ended that day, refund sent) or `MISSED` (the day passed, no refund, booked return day stands).
+ */
+export type EarlyReturnStatus = "REQUESTED" | "ACCEPTED" | "DECLINED" | "WITHDRAWN" | "LAPSED" | "RETURNED" | "MISSED";
 
 /** Backend `EarlyReturnResponse`: the renter's latest request to return the car early, and the host's answer. */
 export type EarlyReturn = {
   status: EarlyReturnStatus;
-  /** The day the renter asked to return (the trip's return day once accepted), yyyy-MM-dd. */
+  /** The day the renter asked to return (the day the car is due once accepted), yyyy-MM-dd. */
   returnDate: string;
   /** The return day the renter booked, yyyy-MM-dd. */
   bookedReturnDate: string;
-  daysGivenBack: number;
+  /** Charged days the renter won't use: the full days after `returnDate` (which counts as used). */
+  unusedDays: number;
+  /** What one booked day cost (total ÷ booked days); the refund cap is this × `unusedDays`. */
+  refundPerDay: number;
   requestedAt: string;
   renterMessage: string | null;
   answeredAt: string | null;
   hostMessage: string | null;
-  /** Accepted only: what the host gave back (0 for nothing). */
+  /** Accepted, returned or missed: what the host gives back (0 for nothing); paid only once `RETURNED`. */
   refundAmount: number | null;
-  /** Open only: the most the host may give back (the price of the days returned). */
+  /** Open only: the most the host may give back (`refundPerDay` × `unusedDays`). */
   maxRefundAmount: number | null;
 };
 
