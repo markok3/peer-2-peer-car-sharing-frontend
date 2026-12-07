@@ -31,6 +31,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Separator } from "@/components/ui/separator";
 import type { AccountKind } from "@/features/auth";
 import { TripBookingCard } from "@/features/booking";
+import { KnownDamageSection } from "@/features/inspections";
 import { useCarDetails } from "../hooks/useCarDetails";
 import type { CarDetails as CarDetailsModel, CarRuleKind, CarSpecKind } from "../models/CarDetails";
 import { CarDetailsSkeleton } from "./CarDetailsSkeleton";
@@ -154,6 +155,7 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
             </CarSection>
           )}
           {car.rules.length > 0 && <CarRules rules={car.rules} />}
+          <KnownDamageSection listingId={carId} />
         </div>
       </div>
     </article>

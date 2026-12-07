@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useImageUpload } from "@/features/media";
+import { downscaleImage } from "@/lib/images/downscaleImage";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import type { AttachedPhoto } from "../models/AttachedPhoto";
 import type { InspectionStage, InspectionStepName, PhotoSlot, TripInspection } from "../models/TripInspection";
@@ -74,7 +75,7 @@ export function useInspectionWizard(bookingId: string, stage: InspectionStage) {
       setPhotoError(null);
       setBusySlots((slots) => [...slots, slot]);
       try {
-        const [image] = await upload([file]);
+        const [image] = await upload([await downscaleImage(file)]);
         if (!image) {
           setPhotoError("The photo could not be uploaded. Try again.");
           return null;

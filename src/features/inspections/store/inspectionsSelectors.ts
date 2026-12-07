@@ -24,3 +24,15 @@ export const makeSelectTripInspections = () =>
       checkOut: byKey[inspectionKey(bookingId, "CHECK_OUT")] ?? null,
     }),
   );
+
+const EMPTY: never[] = [];
+
+/** A car's known damage; null until loaded. */
+export const selectKnownDamage = (state: RootState, listingId: string | null) =>
+  listingId ? (state.inspections.knownDamage[listingId] ?? null) : EMPTY;
+
+export const selectDamageHistory = (state: RootState, listingId: string) =>
+  state.inspections.damageHistory[listingId] ?? null;
+
+export const selectDamageHistoryStatus = (state: RootState, listingId: string) =>
+  state.inspections.damageHistoryStatus[listingId] ?? "idle";

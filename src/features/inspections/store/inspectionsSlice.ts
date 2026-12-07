@@ -1,12 +1,16 @@
 import { createSlice, isFulfilled, isPending, isRejected } from "@reduxjs/toolkit";
 import type { ApiError } from "@/models/ApiError";
+import type { CarDamage } from "../models/CarDamage";
 import type { TripInspection } from "../models/TripInspection";
 import {
   attachPhoto,
   completeInspection,
+  loadDamageHistory,
+  loadKnownDamage,
   loadTripInspections,
   openInspection,
   recordDashboard,
+  repairDamage,
   reportDamage,
 } from "./inspectionsThunks";
 
@@ -17,6 +21,11 @@ export type InspectionsState = {
   byKey: Record<string, TripInspection>;
   /** Whether a trip's inspections were loaded (trip page), by booking id. */
   tripStatus: Record<string, Loadable>;
+  /** Each car's known damage (not repaired), by listing id. */
+  knownDamage: Record<string, CarDamage[]>;
+  /** Each car's whole damage register, for its host, by listing id. */
+  damageHistory: Record<string, CarDamage[]>;
+  damageHistoryStatus: Record<string, Loadable>;
   /** A step is being saved. */
   saving: boolean;
   /** The latest error of a load or a change. */
@@ -26,6 +35,9 @@ export type InspectionsState = {
 const initialState: InspectionsState = {
   byKey: {},
   tripStatus: {},
+  knownDamage: {},
+  damageHistory: {},
+  damageHistoryStatus: {},
   saving: false,
   error: null,
 };
@@ -58,6 +70,42 @@ const inspectionsSlice = createSlice({
       })
       .addCase(loadTripInspections.rejected, (state, action) => {
         state.tripStatus[action.meta.arg] = "failed";
+        state.error = toError(action.payload, action.error.message);
+      })
+      .addCase(loadKnownDamage.fulfilled, (state, action) => {
+        state.knownDamage[action.meta.arg] = action.payload;
+      })
+      .addCase(loadDamageHistory.pending, (state, action) => {
+        state.damageHistoryStatus[action.meta.arg] = "loading";
+      })
+      .addCase(loadDamageHistory.fulfilled, (state, action) => {
+        state.damageHistoryStatus[action.meta.arg] = "loaded";
+        state.damageHistory[action.meta.arg] = action.payload;
+      })
+      .addCase(loadDamageHistory.rejected, (state, action) => {
+        state.damageHistoryStatus[action.meta.arg] = "failed";
+        state.error = toError(action.payload, action.error.message);
+      })
+      .addCase(repairDamage.pending, (state) => {
+        state.saving = true;
+        state.error = null;
+      })
+      .addCase(repairDamage.fulfilled, (state, action) => {
+        state.saving = false;
+        const repaired = action.payload;
+        const history = state.damageHistory[repaired.listingId];
+        if (history) {
+          state.damageHistory[repaired.listingId] = history.map((damage) =>
+            damage.id === repaired.id ? repaired : damage,
+          );
+        }
+        const known = state.knownDamage[repaired.listingId];
+        if (known) {
+          state.knownDamage[repaired.listingId] = known.filter((damage) => damage.id !== repaired.id);
+        }
+      })
+      .addCase(repairDamage.rejected, (state, action) => {
+        state.saving = false;
         state.error = toError(action.payload, action.error.message);
       })
       .addMatcher(isPending(...changes), (state) => {
