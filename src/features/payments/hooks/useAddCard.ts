@@ -67,5 +67,7 @@ export function useAddCard(onAdded: () => void) {
     error,
     /** The bank confirmed the card but saving it failed: the button retries saving only. */
     retrying: confirmedSetup !== null && !busy,
+    /** The bank is checking the card (3-D Secure): the dialog must let the bank's window be used. */
+    confirming: cardFields.confirming,
   };
 }
