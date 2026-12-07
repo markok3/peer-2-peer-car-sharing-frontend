@@ -41,6 +41,8 @@ export type SharingGoal =
 export type CarUsage = "NEVER" | "A_FEW_TIMES_A_MONTH" | "A_FEW_TIMES_A_WEEK" | "DAILY";
 export type MonthlySharingTarget = "UP_TO_5_DAYS" | "FROM_6_TO_15_DAYS" | "MORE_THAN_15_DAYS";
 export type AdvanceNotice = "ONE_HOUR" | "THREE_HOURS" | "SIX_HOURS" | "TWELVE_HOURS" | "ONE_DAY" | "TWO_DAYS";
+/** How renters book a car: confirmed at once, or the host accepts or declines each request. */
+export type BookingMode = "INSTANT" | "REQUEST";
 
 export const listingStatusLabels: Record<ListingStatus, string> = {
   IN_PROGRESS: "In progress",
