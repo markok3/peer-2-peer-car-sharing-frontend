@@ -1,3 +1,5 @@
+import type { EmailPreferences } from "@/models/EmailPreferences";
+
 /** Backend `LicenseCheckResponse`: the renter's latest automatic driver's license check. */
 export type LicenseCheck = {
   status: "STARTED" | "IN_REVIEW" | "APPROVED" | "RETRY_NEEDED";
@@ -21,6 +23,8 @@ export type RenterAccount = {
   } | null;
   licenseCheck: LicenseCheck | null;
   status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+  /** Optional emails the renter wants (Settings → Notifications). */
+  emailPreferences: EmailPreferences;
 };
 
 /** Backend `LicenseCheckStartResponse`: where to send the renter to take the photos. */

@@ -18,3 +18,8 @@ export const selectHostStepsDone = createSelector([selectHostAccount], (account)
     agreement: account !== null && !missing.has("CONTRACTOR_AGREEMENT"),
   };
 });
+
+/** "MJ" for Marko Jovanov: the avatar fallback in Settings. */
+export const selectHostInitials = createSelector([selectHostAccount], (account) =>
+  account ? `${account.firstName.charAt(0)}${account.lastName.charAt(0)}`.toUpperCase() : "",
+);

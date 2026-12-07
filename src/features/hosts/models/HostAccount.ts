@@ -1,3 +1,5 @@
+import type { EmailPreferences } from "@/models/EmailPreferences";
+
 /** What a host account still needs before activation (backend `OnboardingItem`). */
 export type OnboardingItem =
   | "PROFILE_PHOTO"
@@ -27,4 +29,6 @@ export type HostAccount = {
   missingForActivation: OnboardingItem[];
   /** The contractor agreement version the host must accept before activation. */
   requiredAgreementVersion: string;
+  /** Optional emails the host wants (Settings → Notifications). */
+  emailPreferences: EmailPreferences;
 };
