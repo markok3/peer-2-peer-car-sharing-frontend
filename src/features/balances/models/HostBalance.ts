@@ -11,9 +11,16 @@ export type HostBalance = {
   owed: Money;
   /** Paid out to the host, ever. */
   paidOut: Money;
+  /** Held back by renters' banks for disputed trips until they decide. */
+  underDispute: Money;
   /** Payouts are stopped for now. */
   frozen: boolean;
+  /** Why payouts are stopped, in words for the host; null when they are not. */
+  frozenReason: string | null;
 };
+
+/** Why the host's payouts are paused, ready to show. */
+export type PayoutPause = { reason: string; held: string | null };
 
 /** Whether the balance could be loaded. "unavailable": the backend does not have the Balances API. */
 export type BalancesLoadState = "idle" | "loading" | "ready" | "unavailable" | "error";
