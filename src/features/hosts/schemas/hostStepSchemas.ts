@@ -24,30 +24,6 @@ export const mobileNumberSchema = z
   });
 export type MobileNumberInput = z.input<typeof mobileNumberSchema>;
 
-
-/** ISO 13616 check digits (mod 97), so typos are caught before saving. */
-function validIban(value: string) {
-  const iban = value.replace(/\s/g, "").toUpperCase();
-  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
-  const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (letter) => String(letter.charCodeAt(0) - 55));
-  let remainder = 0;
-  for (const digit of digits) remainder = (remainder * 10 + Number(digit)) % 97;
-  return remainder === 1;
-}
-
-/** Step "Payout" (placeholder: only saved). */
-export const payoutSchema = z.object({
-  accountHolder: z.string().trim().min(1, "Enter the account holder's name.").max(100),
-  iban: z
-    .string()
-    .trim()
-    .min(1, "Enter the IBAN.")
-    .refine(validIban, { message: "This IBAN is not valid. Check it against your bank card or statement." })
-    .transform((value) => value.replace(/\s/g, "").toUpperCase()),
-});
-export type PayoutInput = z.input<typeof payoutSchema>;
-export type PayoutValues = z.output<typeof payoutSchema>;
-
 /** Settings → Notifications. */
 export const emailPreferencesSchema = z.object({
   tripUpdates: z.boolean(),

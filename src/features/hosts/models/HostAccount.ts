@@ -25,7 +25,6 @@ export type HostAccount = {
   } | null;
   /** The verified mobile number; null until verified. */
   phoneNumber: string | null;
-  payoutAccount: { iban: string; accountHolder: string } | null;
   agreement: { version: string; acceptedOn: string } | null;
   missingForActivation: OnboardingItem[];
   /** The contractor agreement version the host must accept before activation. */

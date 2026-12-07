@@ -6,7 +6,6 @@ import type { EmailChangeValues, NameValues } from "@/lib/forms/accountSchemas";
 import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { HostAccount } from "../models/HostAccount";
 import type { SmsPreferences } from "../models/SmsPreferences";
-import type { ChangePayoutAccountRequest } from "../models/HostRequests";
 
 /** The logged-in host's own account (`/v1/hosts/me`), backend module `hosts`. */
 export async function getMyHostAccount() {
@@ -25,10 +24,6 @@ export async function requestPhoneCode(phoneNumber: string) {
 /** Saves the mobile number with the code texted to it. */
 export async function verifyPhoneNumber(phoneNumber: string, code: string) {
   return callApi<HostAccount>("/v1/hosts/me/phone-number", { method: "PUT", body: { phoneNumber, code } });
-}
-
-export async function changePayoutAccount(request: ChangePayoutAccountRequest) {
-  return callApi<HostAccount>("/v1/hosts/me/payout-account", { method: "PUT", body: request });
 }
 
 export async function acceptAgreement(version: string) {
