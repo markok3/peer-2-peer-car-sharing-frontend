@@ -3,6 +3,7 @@
 import { ArrowRight, Gauge, Hourglass, LogIn, MapPin, Zap } from "lucide-react";
 import { Controller } from "react-hook-form";
 import { DatePicker } from "@/components/forms/DatePicker";
+import { env } from "@/config/env";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -102,7 +103,7 @@ export function TripBookingCard({ car, viewer }: TripBookingCardProps) {
             </FieldGroup>
             <FieldDescription>
               Trips of {car.minTripDays === car.maxTripDays ? days(car.minTripDays) : `${car.minTripDays} to ${days(car.maxTripDays)}`}.
-              Book at least {car.advanceNoticeLabel} ahead.
+              {env.sameDayBooking ? " Same-day booking is on for testing." : ` Book at least ${car.advanceNoticeLabel} ahead.`}
             </FieldDescription>
           </FieldSet>
 

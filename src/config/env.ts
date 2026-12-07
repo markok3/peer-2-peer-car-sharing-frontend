@@ -9,4 +9,9 @@ export const env = {
   googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "",
   /** Google Maps Map ID (needed for the price pins, which are Advanced Markers). DEMO_MAP_ID works for development. */
   googleMapsMapId: process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID ?? "DEMO_MAP_ID",
+  /**
+   * Testing only: trips can start today, whatever notice the host asks for. Mirrors the backend's SAME_DAY_BOOKING
+   * (both on unless set to "false"); set both to false in production.
+   */
+  sameDayBooking: process.env.NEXT_PUBLIC_SAME_DAY_BOOKING !== "false",
 } as const;
