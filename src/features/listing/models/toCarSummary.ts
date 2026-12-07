@@ -1,4 +1,5 @@
 import type { CarSummary } from "./CarSummary";
+import type { PublicAirportDelivery } from "./Delivery";
 import type { FuelType } from "./FuelType";
 import type { BodyTypeCode, FuelTypeCode } from "./ListingEnums";
 import type { PublicListing } from "./PublicListing";
@@ -35,10 +36,15 @@ function photoUrls(listing: PublicListing): string[] {
 }
 
 /**
- * A listing from the API as a car card. The backend has no reviews, trips, delivery or instant booking yet, so
- * those are empty. `distanceKm` comes from a search result; 0 when the listing was not found by location.
+ * A listing from the API as a car card. The backend has no reviews, trips or instant booking yet, so those are
+ * empty. `distanceKm` comes from a search result; 0 when the listing was not found by location. `airport` is the
+ * search result's airport handover in the searched area, if any.
  */
-export function toCarSummary(listing: PublicListing, distanceKm = 0): CarSummary {
+export function toCarSummary(
+  listing: PublicListing,
+  distanceKm = 0,
+  airport: PublicAirportDelivery | null = null,
+): CarSummary {
   const transmission = (listing.car?.transmission ?? "AUTOMATIC").toLowerCase() as Transmission;
   return {
     id: listing.id,
@@ -59,7 +65,15 @@ export function toCarSummary(listing: PublicListing, distanceKm = 0): CarSummary
     fuel: listing.specs ? fuels[listing.specs.fuelType] : "petrol",
     transmission,
     allStarHost: false,
-    deliveryAvailable: false,
+    deliveryAvailable: !!listing.delivery?.address || (listing.delivery?.airports.length ?? 0) > 0,
+    ...(airport && {
+      airportDelivery: {
+        code: airport.airport,
+        name: airport.name,
+        fee: airport.fee.amount,
+        currency: airport.fee.currency,
+      },
+    }),
     instantBook: false,
     // Centre of the old placeholder map; real maps use latitude and longitude.
     mapPosition: { x: 50, y: 50 },
