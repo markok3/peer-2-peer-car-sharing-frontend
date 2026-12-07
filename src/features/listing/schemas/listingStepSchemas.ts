@@ -73,6 +73,7 @@ export type MonthlyTripsStepInput = z.input<typeof monthlyTripsStepSchema>;
 export const availabilityStepSchema = z
   .object({
     advanceNotice: z.enum(notices),
+    bookingMode: z.enum(["INSTANT", "REQUEST"]),
     minTripDays: z.number().int().min(1),
     maxTripDays: z.number().int().min(1),
     price: z

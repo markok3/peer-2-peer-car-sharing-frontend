@@ -1,5 +1,5 @@
 import type { CarPhoto, Money } from "./Listing";
-import type { AdvanceNotice, BodyTypeCode, FeatureCode, FuelTypeCode, TransmissionCode } from "./ListingEnums";
+import type { AdvanceNotice, BodyTypeCode, BookingMode, FeatureCode, FuelTypeCode, TransmissionCode } from "./ListingEnums";
 
 /**
  * Backend `PublicListingResponse`: an active listing as anyone may see it (car page, search, home page rows). It has
@@ -12,7 +12,12 @@ export type PublicListing = {
   /** Pick-up city and map position (the street address is not public). */
   location: { latitude: number; longitude: number; city: string } | null;
   dailyPrice: Money | null;
-  availability: { advanceNotice: AdvanceNotice; minTripDays: number; maxTripDays: number } | null;
+  availability: {
+    advanceNotice: AdvanceNotice;
+    minTripDays: number;
+    maxTripDays: number;
+    bookingMode: BookingMode;
+  } | null;
   rentalTerms: {
     minAge: number;
     minLicenseYears: number;
