@@ -54,6 +54,16 @@ export const reportDamage = apiThunk(
     unwrap(inspectionsApi.reportDamage(bookingId, stage, body)),
 );
 
+export const markParkingSpot = apiThunk(
+  "inspections/markParkingSpot",
+  ({
+    bookingId,
+    stage,
+    ...body
+  }: StageArg & { latitude: number; longitude: number; note: string | null; imageId: string | null }) =>
+    unwrap(inspectionsApi.markParkingSpot(bookingId, stage, body)),
+);
+
 export const completeInspection = apiThunk("inspections/completeInspection", ({ bookingId, stage }: StageArg) =>
   unwrap(inspectionsApi.completeInspection(bookingId, stage)),
 );

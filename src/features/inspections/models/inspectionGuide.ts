@@ -22,6 +22,13 @@ export const dashboardSpot: PhotoSpot = {
   tip: "Ignition on, so the odometer and the fuel gauge are lit and readable.",
 };
 
+/** Check-out of a delivered trip: a photo of where the car is parked (required at an airport). */
+export const parkingPhotoSpot: PhotoSpot = {
+  slot: "PARKING",
+  title: "Where the car is parked",
+  tip: "The car and what tells the spot: the level and space number, a sign or the building behind it.",
+};
+
 /** Tips on the guide screen before the first photo. */
 export const photoTips = [
   "Photograph in good light. Turn on a light or move the car if it is dark.",
