@@ -1,14 +1,20 @@
 "use server";
 
-import { callApi } from "@/lib/api/serverApi";
+import { callApi, callPublicApi } from "@/lib/api/serverApi";
 import type { ApiResult } from "@/lib/api/apiResult";
 import type { CardSetup } from "../models/CardSetup";
 import type { EarningsSummary, HostPayout, HostPayoutsOverview } from "../models/HostPayout";
 import type { PaymentMethod } from "../models/PaymentMethod";
+import type { PaymentsConfig } from "../models/PaymentsConfig";
 import type { TripPayment } from "../models/TripPayment";
 
-// Payments (backend module `payments`, planned in docs/payments/payments-v1-plan.md). The API is the in-house one:
-// no payment provider's names or ids appear here.
+// Payments (backend module `payments`, docs/payments/payments-v3-plan-stripe-checked.md). The API is the in-house
+// one: no payment provider's ids appear here.
+
+/** Which provider's card fields to show (public, no keys). */
+export async function getPaymentsConfig() {
+  return callPublicApi<PaymentsConfig>("/v1/payments/config");
+}
 
 /** The renter's saved cards. */
 export async function getPaymentMethods() {
