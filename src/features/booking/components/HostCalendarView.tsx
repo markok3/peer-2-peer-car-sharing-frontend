@@ -24,6 +24,7 @@ import {
 import { formatTripDate } from "../models/tripDates";
 import { BlockDatesForm } from "./BlockDatesForm";
 import { BookedDaysDialog } from "./BookedDaysDialog";
+import { PendingRequestsDialog } from "./PendingRequestsDialog";
 import { CalendarMonthsSkeleton, HostCalendarSkeleton } from "./BookingSkeletons";
 import { BookingStatusBadge } from "./BookingStatusBadge";
 import { CarThumbnail } from "./CarThumbnail";
@@ -67,6 +68,20 @@ export function HostCalendarView() {
   return (
     <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
       <BookedDaysDialog conflict={view.bookedConflict} today={view.today} onClose={view.closeBookedConflict} />
+      <PendingRequestsDialog
+        conflict={view.requestsConflict}
+        onClose={view.closeRequestsConflict}
+        onConfirm={() => {
+          const values = view.requestsConflict?.values;
+          return view.confirmBlockOverRequests().then((blocked) => {
+            if (blocked && values) {
+              toast.success(
+                `Blocked ${formatTripDate(values.firstDay)} to ${formatTripDate(values.lastDay)}; the requests were declined`,
+              );
+            }
+          });
+        }}
+      />
       {/* Cars: a list from lg, a select on smaller screens. */}
       <ScrollArea className="hidden max-h-[70vh] lg:block">
         <ul className="flex flex-col gap-2 pr-3">
