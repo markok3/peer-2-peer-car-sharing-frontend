@@ -26,6 +26,16 @@ export function CarDetailsSkeleton() {
             ))}
           </div>
           <div className="mt-6 flex flex-col gap-3">
+            <Skeleton className="h-7 w-32" />
+            <div className="flex items-center gap-4">
+              <Skeleton className="size-16 rounded-full" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-2/3" />
+              </div>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-col gap-3">
             <Skeleton className="h-7 w-40" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-full" />

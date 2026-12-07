@@ -1,4 +1,5 @@
 import type { BookableCar } from "@/features/booking";
+import type { PublicHost } from "./PublicListing";
 
 export type CarSpecKind = "seats" | "doors" | "fuel" | "transmission" | "body";
 export type CarRuleKind = "smoking" | "pets" | "age" | "license";
@@ -22,6 +23,8 @@ export type CarDetails = {
   featureGroups: { title: string; features: string[] }[];
   /** `allowed`: false for a "No ..." rule (no smoking, no pets). */
   rules: { kind: CarRuleKind; allowed: boolean; title: string; description: string }[];
+  /** "Hosted by": first name and photo; null until the backend knows the host's profile. */
+  host: PublicHost | null;
   /** Null when the listing has no price or availability (not bookable). */
   booking: BookableCar | null;
 };

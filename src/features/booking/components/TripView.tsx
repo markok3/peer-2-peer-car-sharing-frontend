@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Camera, KeyRound, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, Camera, KeyRound, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { PersonAvatar } from "@/components/avatar/PersonAvatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -229,14 +230,9 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
               </p>
             </div>
           </div>
-          {side === "host" && (
-            <div className="flex gap-3">
-              <UserRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-              <div>
-                <p className="font-medium">Renter</p>
-                <p className="text-muted-foreground">{trip.renterFirstName ?? "Renter"}</p>
-              </div>
-            </div>
+          {side === "host" && <TripPerson role="Renter" name={trip.renterFirstName ?? "Renter"} photoUrl={null} />}
+          {side === "renter" && trip.hostFirstName && (
+            <TripPerson role="Host" name={trip.hostFirstName} photoUrl={trip.hostPhotoUrl} />
           )}
           <Separator />
           {trip.dailyPriceAmount !== null && (
@@ -282,5 +278,18 @@ function InspectionLink({ href, label, disabled }: { href: string; label: string
         <Camera /> {label}
       </Link>
     </Button>
+  );
+}
+
+/** The other side of the trip, with their profile photo or initials. */
+function TripPerson({ role, name, photoUrl }: { role: string; name: string; photoUrl: string | null }) {
+  return (
+    <div className="flex items-center gap-3">
+      <PersonAvatar name={name} photoUrl={photoUrl} />
+      <div>
+        <p className="font-medium">{role}</p>
+        <p className="text-muted-foreground">{name}</p>
+      </div>
+    </div>
   );
 }

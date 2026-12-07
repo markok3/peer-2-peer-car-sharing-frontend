@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Menu, UserRound } from "lucide-react";
+import { PersonAvatar } from "@/components/avatar/PersonAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,14 +14,24 @@ import {
 import { authRoutes } from "@/config/authRoutes";
 import { getCurrentAccount, LogOutMenuItem } from "@/features/auth";
 
-/** The round menu button of the renter site's header. Also the placeholder while the session is read. */
-export function RenterAccountMenuButton(props: React.ComponentProps<typeof Button>) {
+/**
+ * The round menu button of the renter site's header. Also the placeholder while the session is read. A logged-in
+ * person gets their profile photo (hosts) or initials; a visitor gets the person icon.
+ */
+export function RenterAccountMenuButton({
+  account,
+  ...props
+}: { account?: { name: string; photoUrl: string | null } | null } & React.ComponentProps<typeof Button>) {
   return (
     <Button variant="outline" className="rounded-full pr-2 pl-3" aria-label="Open menu" {...props}>
       <Menu />
-      <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-        <UserRound className="size-4" />
-      </span>
+      {account ? (
+        <PersonAvatar name={account.name} photoUrl={account.photoUrl} className="size-7" fallbackClassName="text-xs" />
+      ) : (
+        <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+          <UserRound className="size-4" />
+        </span>
+      )}
     </Button>
   );
 }
@@ -37,7 +48,7 @@ export async function RenterAccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <RenterAccountMenuButton />
+        <RenterAccountMenuButton account={account} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         {account?.kind === "renter" && (

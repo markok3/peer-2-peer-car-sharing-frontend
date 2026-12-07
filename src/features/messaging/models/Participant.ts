@@ -11,4 +11,6 @@ export type Participant = {
   lastSeenAt: string | null;
   /** My messages up to this sequence are read by them. */
   lastReadSequence: number;
+  /** Their profile photo's thumbnail; null when they have none (renters always). */
+  photoUrl: string | null;
 };

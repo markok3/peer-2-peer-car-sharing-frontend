@@ -40,22 +40,31 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   pages: { signIn: "/login" },
   callbacks: {
     async jwt({ token, account, trigger, session }) {
-      // The person changed their name or email in Settings (lib/auth/updateSessionProfile.ts): keep the new values.
+      // The person changed their name, email or profile photo in Settings (lib/auth/updateSessionProfile.ts): keep the
+      // new values. A photo can also be removed (null), so only a missing image keeps the old one.
       if (trigger === "update" && session?.user) {
-        const user = session.user as { name?: string | null; email?: string | null };
-        return { ...token, name: user.name ?? token.name, email: user.email ?? token.email };
+        const user = session.user as { name?: string | null; email?: string | null; image?: string | null };
+        return {
+          ...token,
+          name: user.name ?? token.name,
+          email: user.email ?? token.email,
+          picture: user.image === undefined ? token.picture : user.image,
+        };
       }
       // First request after the login: keep the tokens and link the login to its account in the backend.
       if (account) {
         const kind = kindOfProvider(account.provider);
-        if (account.access_token) {
-          await linkLogin(kind, account.access_token).catch((error) =>
-            console.warn(`Could not link the ${kind} login to its account`, error),
-          );
-        }
+        const linked = account.access_token
+          ? await linkLogin(kind, account.access_token).catch((error) => {
+              console.warn(`Could not link the ${kind} login to its account`, error);
+              return null;
+            })
+          : null;
         return {
           ...token,
           kind,
+          // The header shows the host's profile photo (thumbnail); renters have none yet.
+          picture: linked && "profilePhoto" in linked ? (linked.profilePhoto?.thumbnailUrl ?? null) : null,
           accessToken: account.access_token,
           refreshToken: account.refresh_token,
           idToken: account.id_token,
@@ -74,6 +83,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       session.accountKind = token.kind;
       session.accessToken = token.accessToken;
       session.error = token.error;
+      session.user.image = token.picture ?? null;
       return session;
     },
   },

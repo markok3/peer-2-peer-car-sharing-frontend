@@ -30,4 +30,13 @@ export type PublicListing = {
   description: string | null;
   /** In display order, cover photo first. */
   photos: CarPhoto[];
+  /** Only on the car page (`GET /v1/listings/{id}`): the host's first name and photo thumbnail; null in lists. */
+  host?: PublicHost | null;
+};
+
+/** Backend `PublicHostResponse`: what anyone may see of a car's host. */
+export type PublicHost = {
+  firstName: string;
+  /** Profile photo thumbnail; null when the host has none. */
+  photoUrl: string | null;
 };
