@@ -35,7 +35,7 @@ export function GuideStep({ wizard, eyebrow }: InspectionStepProps) {
       </ol>
       <p className="flex gap-2 text-caption text-muted-foreground">
         <Lightbulb className="size-4 shrink-0" />
-        You will photograph the outside, the inside and the dashboard, then tell us about any damage.
+        You will photograph the outside, the inside, the trunk and the dashboard, then tell us about any damage.
       </p>
       <StepActions continueLabel="Start photos" onContinue={wizard.goNext} />
     </div>

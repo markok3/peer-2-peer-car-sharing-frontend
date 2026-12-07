@@ -7,7 +7,7 @@ import type { InspectionWizardModel } from "./useInspectionWizard";
 const stepOfMissing = (missing: string): WizardStepId => {
   if (missing.startsWith("dashboard")) return "dashboard";
   if (missing.startsWith("damage")) return "damage";
-  if (missing.includes("seats")) return "interior";
+  if (missing.includes("seats") || missing === "trunk") return "interior";
   return "exterior";
 };
 
