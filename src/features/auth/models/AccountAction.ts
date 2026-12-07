@@ -1,12 +1,10 @@
 /**
- * Changes to the login itself that Keycloak owns, run as Keycloak "application initiated actions" (kc_action): the
- * person goes through the same login flow, Keycloak shows the form in our own theme (keycloak-theme/), then comes
- * back. The app never sees a password. The new name reaches the backend on the way back (linkLogin copies it).
+ * Changes to the login that stay in Keycloak's own screens, run as Keycloak "application initiated actions"
+ * (kc_action): the person goes through the same login flow, Keycloak shows the form in our own theme
+ * (keycloak-theme/), then comes back. Only the second step at login is left here: the name, email and password are
+ * changed in the app's own Settings forms (the backend changes them in Keycloak).
  */
 export const accountActions = {
-  /** First and last name. The email is the login and cannot be changed here. */
-  profile: "UPDATE_PROFILE",
-  password: "UPDATE_PASSWORD",
   /** An authenticator app (one-time codes) as a second step at login. */
   "two-step": "CONFIGURE_TOTP",
 } as const;
