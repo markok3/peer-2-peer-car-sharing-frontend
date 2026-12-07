@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { MapPin, Plane, Trophy, Truck, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { FavouriteButton } from "@/features/favourites";
 import { formatFee } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CarSummary } from "../models/CarSummary";
+import { carSummaryName } from "../models/carSummaryName";
 import { CarPhoto } from "./CarPhoto";
 import { CarPhotoCarousel } from "./CarPhotoCarousel";
 import { CarPrice } from "./CarPrice";
@@ -20,6 +20,8 @@ type CarCardProps = {
   /** Outlined when its map pin is hovered. */
   highlighted?: boolean;
   onHoverChange?: (hovered: boolean) => void;
+  /** Shown over the top-right corner of the photo (the page puts the save button there). */
+  action?: React.ReactNode;
   className?: string;
 };
 
@@ -33,9 +35,10 @@ export function CarCard({
   priceUnit = "day",
   highlighted = false,
   onHoverChange,
+  action,
   className,
 }: CarCardProps) {
-  const name = `${car.make} ${car.model} ${car.year}`;
+  const name = carSummaryName(car);
   const discount = car.originalPricePerDay
     ? Math.round((1 - car.pricePerDay / car.originalPricePerDay) * 100)
     : 0;
@@ -71,7 +74,7 @@ export function CarCard({
               </Badge>
             )}
           </div>
-          <FavouriteButton listingId={car.id} label={name} className="pointer-events-auto" />
+          {action && <div className="pointer-events-auto">{action}</div>}
         </div>
       </div>
 

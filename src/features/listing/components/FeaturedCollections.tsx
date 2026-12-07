@@ -6,6 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import type { CollectionCategory } from "../models/CarCollection";
+import type { CarSummary } from "../models/CarSummary";
 import { useHomeCollections } from "../hooks/useHomeCollections";
 import { CarCollectionCarousel } from "./CarCollectionCarousel";
 import { CarCollectionSkeleton } from "./CarCollectionSkeleton";
@@ -13,10 +14,12 @@ import { CarCollectionSkeleton } from "./CarCollectionSkeleton";
 type FeaturedCollectionsProps = {
   /** Selected home page category; the tabs that set it live in the hero. */
   category: CollectionCategory;
+  /** What each card shows over its photo (the page puts the save button there). */
+  carAction?: (car: CarSummary) => React.ReactNode;
 };
 
 /** Rows of real listings matching the selected home page category, with loading, error and empty states. */
-export function FeaturedCollections({ category }: FeaturedCollectionsProps) {
+export function FeaturedCollections({ category, carAction }: FeaturedCollectionsProps) {
   const { loading, failed, error, collections, noun, retry } = useHomeCollections(category);
 
   if (loading) {
@@ -68,7 +71,7 @@ export function FeaturedCollections({ category }: FeaturedCollectionsProps) {
   return (
     <div className="flex flex-col gap-12">
       {collections.map((collection) => (
-        <CarCollectionCarousel key={collection.id} collection={collection} />
+        <CarCollectionCarousel key={collection.id} collection={collection} carAction={carAction} />
       ))}
     </div>
   );
