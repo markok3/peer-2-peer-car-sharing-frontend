@@ -6,10 +6,10 @@ import { CircleAlert, ClipboardList, ImagePlus, Smartphone } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useMyListings } from "../hooks/useMyListings";
 import { listingTitle } from "../models/listingTitle";
+import { StartListingSkeleton } from "./StartListingSkeleton";
 
 const youWillNeed = [
   { icon: ClipboardList, text: "Your car's VIN or make, model and year, and its license plate" },
@@ -43,7 +43,7 @@ export function StartListing() {
         </p>
       </header>
       {listings === null && !error ? (
-        <Skeleton className="h-64" />
+        <StartListingSkeleton />
       ) : (
         <>
           {inProgress.length > 0 && (

@@ -5,7 +5,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
 import { MobileNumberStep, PayoutStep, ProfilePhotoStep } from "@/features/hosts";
 import { cn } from "@/lib/utils";
 import { useListingWizard } from "../hooks/useListingWizard";
@@ -15,6 +14,7 @@ import { AvailabilityStep } from "./AvailabilityStep";
 import { CarPhotosStep } from "./CarPhotosStep";
 import { CarStep } from "./CarStep";
 import { GoalsStep } from "./GoalsStep";
+import { ListingWizardSkeleton } from "./ListingWizardSkeleton";
 import { MonthlyTripsStep } from "./MonthlyTripsStep";
 import { SafetyStandardsStep } from "./SafetyStandardsStep";
 import { SubmitStep } from "./SubmitStep";
@@ -52,15 +52,7 @@ export function ListingWizard({ listingId }: { listingId: string }) {
   }
 
   if (!wizard.ready) {
-    return (
-      <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
-        <Skeleton className="h-96" />
-        <div className="space-y-4">
-          <Skeleton className="h-10 w-2/3" />
-          <Skeleton className="h-64" />
-        </div>
-      </div>
-    );
+    return <ListingWizardSkeleton />;
   }
 
   const Step = stepComponents[wizard.current.id];

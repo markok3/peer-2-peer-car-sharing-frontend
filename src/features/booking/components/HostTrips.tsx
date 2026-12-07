@@ -11,7 +11,8 @@ import type { Booking } from "../models/Booking";
 import { formatDeadline, formatTripDate } from "../models/tripDates";
 import { RequestActions } from "./RequestActions";
 import { TripCard } from "./TripCard";
-import { TripListEmpty, TripListError, TripListSkeleton } from "./TripListStates";
+import { TripListSkeleton } from "./BookingSkeletons";
+import { TripListEmpty, TripListError } from "./TripListStates";
 
 const overlapLabel = (count: number) => (count === 1 ? "Overlaps with 1 other request" : `Overlaps with ${count} other requests`);
 

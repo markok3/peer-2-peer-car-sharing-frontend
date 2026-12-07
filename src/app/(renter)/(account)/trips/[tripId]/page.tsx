@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { Skeleton } from "@/components/ui/skeleton";
-import { TripView } from "@/features/booking";
+import { TripView, TripViewSkeleton } from "@/features/booking";
 
 export const metadata: Metadata = {
   title: "Trip",
@@ -20,7 +19,7 @@ export default function TripPage({ params }: PageProps<"/trips/[tripId]">) {
     <>
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 pt-6 pb-16 sm:px-6">
-        <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+        <Suspense fallback={<TripViewSkeleton />}>
           <TripForId params={params} />
         </Suspense>
       </main>

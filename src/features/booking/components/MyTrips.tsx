@@ -7,7 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMyTrips } from "../hooks/useMyTrips";
 import { formatDeadline } from "../models/tripDates";
 import { TripCard } from "./TripCard";
-import { TripListEmpty, TripListError, TripListSkeleton } from "./TripListStates";
+import { TripListSkeleton } from "./BookingSkeletons";
+import { TripListEmpty, TripListError } from "./TripListStates";
 
 /** The renter's trips (/trips): Upcoming and Past. */
 export function MyTrips() {
