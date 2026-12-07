@@ -10,7 +10,6 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { FavouriteButton } from "@/features/favourites";
 import { cn } from "@/lib/utils";
 import { useCarGallery } from "../hooks/useCarGallery";
 import type { CarDetailsPhoto } from "../models/CarDetails";
@@ -18,18 +17,18 @@ import { CarPhoto } from "./CarPhoto";
 import { CarPhotoCarousel } from "./CarPhotoCarousel";
 
 type CarGalleryProps = {
-  /** The car's listing id, for the heart. */
-  carId: string;
   photos: CarDetailsPhoto[];
   /** "Toyota RAV4 2022", for the alt texts. */
   name: string;
+  /** Shown over the top-right corner of the photos (the page puts the save button there). */
+  action?: React.ReactNode;
 };
 
 /**
  * Photos at the top of the car page, as on Turo: on large screens the cover photo with the next two beside it and
  * "View all photos"; on phones a swipeable carousel. Any photo opens the viewer at that photo.
  */
-export function CarGallery({ carId, photos, name }: CarGalleryProps) {
+export function CarGallery({ photos, name, action }: CarGalleryProps) {
   const gallery = useCarGallery();
   const side = photos.slice(1, 3);
 
@@ -73,7 +72,7 @@ export function CarGallery({ carId, photos, name }: CarGalleryProps) {
         )}
       </div>
 
-      <FavouriteButton listingId={carId} label={name} className="absolute top-3 right-3 z-10" />
+      {action && <div className="absolute top-3 right-3 z-10">{action}</div>}
       {photos.length > 1 && (
         <Button
           variant="overlay"

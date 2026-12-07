@@ -9,6 +9,7 @@ import { mapConfig } from "@/config/map";
 import { cn } from "@/lib/utils";
 import { resultCardId, useCarSearch } from "../hooks/useCarSearch";
 import { ResultsMap } from "./ResultsMap";
+import { SaveCarButton } from "./SaveCarButton";
 import { SearchBar } from "./SearchBar";
 import { SearchFilterBar } from "./SearchFilterBar";
 import { SearchResultCardsSkeleton } from "./SearchResultsSkeleton";
@@ -84,6 +85,7 @@ export function SearchResultsView() {
                   car={car}
                   highlighted={car.id === hoveredCarId || car.id === selectedCar?.id}
                   onHoverChange={(hovered) => setHoveredCarId(hovered ? car.id : null)}
+                  action={<SaveCarButton car={car} />}
                   className="scroll-mt-40"
                 />
               ))}

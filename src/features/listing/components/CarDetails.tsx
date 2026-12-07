@@ -36,11 +36,8 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
-import type { AccountKind } from "@/features/auth";
-import { TripBookingCard } from "@/features/booking";
-import { KnownDamageSection } from "@/features/inspections";
-import { CarReviewsSection } from "@/features/reviews";
 import { useCarDetails } from "../hooks/useCarDetails";
+import type { CarBookingTerms } from "../models/CarBookingTerms";
 import type { CarDetails as CarDetailsModel, CarRuleKind, CarSpecKind } from "../models/CarDetails";
 import { airportHandoverLabels } from "../models/Delivery";
 import { deliveryFeeText, feeLabel, freeDeliveryText } from "../models/deliveryText";
@@ -50,8 +47,14 @@ import { CarGallery } from "./CarGallery";
 
 type CarDetailsProps = {
   carId: string;
-  /** Who is looking (from the session): decides what the booking box offers. */
-  viewer: AccountKind | null;
+  /**
+   * The parts other features own, filled in by the page (listing never imports them): the booking box for the car's
+   * booking terms, the save button on the photos, the reviews and the car's known damage.
+   */
+  bookingBox?: (terms: CarBookingTerms) => React.ReactNode;
+  photoAction?: (carName: string) => React.ReactNode;
+  reviews?: React.ReactNode;
+  knownDamage?: React.ReactNode;
 };
 
 const specIcons: Record<CarSpecKind, LucideIcon> = {
@@ -67,7 +70,7 @@ const specIcons: Record<CarSpecKind, LucideIcon> = {
  * features and rules on the left, and the booking box beside them (sticky) on large screens. Shows only what the
  * listing API provides: no reviews, trips or host profile until the backend has them.
  */
-export function CarDetails({ carId, viewer }: CarDetailsProps) {
+export function CarDetails({ carId, bookingBox, photoAction, reviews, knownDamage }: CarDetailsProps) {
   const { loading, notFound, failed, error, car, retry } = useCarDetails(carId);
 
   if (loading) return <CarDetailsSkeleton />;
@@ -107,7 +110,7 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
   return (
     <article className="flex flex-col gap-6">
       <CarBreadcrumb car={car} />
-      <CarGallery carId={carId} photos={car.photos} name={car.name} />
+      <CarGallery photos={car.photos} name={car.name} action={photoAction?.(car.name)} />
 
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <header className="flex flex-col gap-4 lg:col-start-1">
@@ -133,10 +136,10 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
           )}
         </header>
 
-        {car.booking && (
+        {car.booking && bookingBox && (
           <aside className="lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="Book this car">
             <div className="lg:sticky lg:top-24">
-              <TripBookingCard car={car.booking} viewer={viewer} />
+              {bookingBox(car.booking)}
             </div>
           </aside>
         )}
@@ -166,11 +169,11 @@ export function CarDetails({ carId, viewer }: CarDetailsProps) {
               </div>
             </CarSection>
           )}
-          <CarReviewsSection listingId={carId} />
+          {reviews}
           {car.rules.length > 0 && <CarRules rules={car.rules} />}
           {car.area && <CarArea area={car.area} city={car.city} />}
           {(car.delivery.address || car.delivery.airports.length > 0) && <CarDelivery delivery={car.delivery} />}
-          <KnownDamageSection listingId={carId} />
+          {knownDamage}
         </div>
       </div>
     </article>
