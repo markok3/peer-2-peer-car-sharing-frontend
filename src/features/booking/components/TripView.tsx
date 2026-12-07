@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { TripInspectionsCard, useTripInspections } from "@/features/inspections";
 import { MessageCounterpartButton } from "@/features/messaging";
+import { RenterReviewsCard, TripReviewCard } from "@/features/reviews";
 import { formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
 import { formatLongTripDate, formatTripDate } from "../models/tripDates";
@@ -35,8 +36,9 @@ const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 /**
  * One trip: car, dates, price and status, its check-in and check-out photos, and what this side can do now. The renter
  * checks in (photos, dashboard, damage) to start the trip and checks out to end it; the host answers a request or
- * cancels a confirmed trip before pick-up, and so may the renter (seeing first what they get back). On phones the
- * action sits in a bar at the bottom of the screen.
+ * cancels a confirmed trip before pick-up, and so may the renter (seeing first what they get back). Once the trip has
+ * ended both review each other (`TripReviewCard`); the host also sees what other hosts said about the renter. On phones
+ * the action sits in a bar at the bottom of the screen.
  */
 export function TripView({ bookingId, side, openCancel = false }: TripViewProps) {
   const view = useTrip(bookingId);
@@ -251,6 +253,12 @@ export function TripView({ bookingId, side, openCancel = false }: TripViewProps)
           </div>
         </CardContent>
       </Card>
+
+      <TripReviewCard bookingId={bookingId} side={side} tripStatus={trip.status} />
+
+      {side === "host" && (
+        <RenterReviewsCard bookingId={bookingId} renterName={trip.renterFirstName ?? "this renter"} />
+      )}
 
       <TripInspectionsCard checkIn={inspections.checkIn} checkOut={inspections.checkOut} side={side} />
 
