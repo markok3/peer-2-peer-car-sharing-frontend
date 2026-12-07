@@ -28,7 +28,7 @@ export function NoticeMessage({ message, side }: { message: Message; side: Messa
         <Icon className="size-4" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="text-body-sm">{message.text}</p>
+        <p className="text-body-sm wrap-anywhere">{message.text}</p>
         <div className="flex items-center gap-2">
           <time dateTime={message.sentAt} className="text-caption text-muted-foreground">
             {formatMessageTime(message.sentAt)}

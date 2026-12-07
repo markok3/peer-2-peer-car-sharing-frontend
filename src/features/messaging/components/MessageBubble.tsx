@@ -50,15 +50,15 @@ export function MessageBubble({
           <PersonAvatar name={sender.name} photoUrl={sender.photoUrl} size="sm" className="mt-0.5" />
         ))}
       <div className={cn("flex min-w-0 flex-1 flex-col", mine ? "items-end" : "items-start")}>
-        <div className={cn("flex max-w-[85%] items-center gap-1 sm:max-w-[70%]", mine && "flex-row-reverse")}>
-          <div className={cn("flex min-w-0 flex-col gap-1", mine ? "items-end" : "items-start")}>
+        <div className={cn("flex max-w-[85%] min-w-0 items-center gap-1 sm:max-w-[70%]", mine && "flex-row-reverse")}>
+          <div className={cn("flex max-w-full min-w-0 flex-col gap-1", mine ? "items-end" : "items-start")}>
             {message.photos.length > 0 && (
               <MessagePhotos photos={message.photos} senderName={senderName} mine={mine} />
             )}
             {message.text.length > 0 && (
               <div
                 className={cn(
-                  "rounded-2xl px-3.5 py-2 text-body-sm break-words whitespace-pre-wrap shadow-xs",
+                  "max-w-full min-w-0 rounded-2xl px-3.5 py-2 text-body-sm whitespace-pre-wrap wrap-anywhere shadow-xs",
                   mine ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted text-foreground",
                 )}
               >
