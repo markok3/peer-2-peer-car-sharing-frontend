@@ -47,7 +47,7 @@ export function PhotoSpotTile({
           // eslint-disable-next-line @next/next/no-img-element -- Media URLs and local previews
           <img src={photo.url} alt={title} className="size-full object-cover" />
         ) : (
-          <div className="flex size-full items-center justify-center p-4 text-muted-foreground">{illustration}</div>
+          <div className="flex size-full items-center justify-center p-2 text-muted-foreground sm:p-4">{illustration}</div>
         )}
         {(busy || (taken && !photo?.url)) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/70 text-label">
@@ -61,8 +61,8 @@ export function PhotoSpotTile({
           </Badge>
         )}
       </AspectRatio>
-      <CardContent className="flex flex-col gap-3 p-4">
-        <div className="flex flex-col gap-1">
+      <CardContent className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
+        <div className="flex flex-1 flex-col gap-1">
           <p className="text-label">{title}</p>
           <p className="text-caption text-muted-foreground">{tip}</p>
         </div>
@@ -83,7 +83,7 @@ export function PhotoSpotTile({
         <Button
           type="button"
           variant={taken ? "outline" : "default"}
-          className="h-11 w-full"
+          className="h-11 w-full px-2"
           disabled={busy || disabled}
           onClick={() => input.current?.click()}
         >

@@ -55,7 +55,7 @@ export function DashboardStep({ wizard, eyebrow }: InspectionStepProps) {
                   id="odometer"
                   inputMode="numeric"
                   autoComplete="off"
-                  placeholder="84210"
+                  placeholder="e.g. 84210"
                   aria-invalid={fieldState.invalid}
                   name={field.name}
                   ref={field.ref}

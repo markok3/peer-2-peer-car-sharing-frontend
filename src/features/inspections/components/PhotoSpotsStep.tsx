@@ -33,7 +33,7 @@ export function PhotoSpotsStep({ wizard, eyebrow, part }: PhotoSpotsStepProps) {
         }
       />
       <StepError message={step.missingMessage ?? wizard.errorMessage} />
-      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         {step.spots.map((spot) => (
           <PhotoSpotTile
             key={spot.slot}
@@ -44,9 +44,9 @@ export function PhotoSpotsStep({ wizard, eyebrow, part }: PhotoSpotsStepProps) {
             invalid={step.showMissing}
             illustration={
               part === "exterior" ? (
-                <CarPhotoGuide slot={spot.slot} className="max-h-40" />
+                <CarPhotoGuide slot={spot.slot} className="max-h-36" />
               ) : (
-                <Armchair className="size-16" strokeWidth={1.25} />
+                <Armchair className="size-12 sm:size-16" strokeWidth={1.25} />
               )
             }
             onCapture={(file) => step.take(spot.slot, file)}
