@@ -1,5 +1,5 @@
 /**
- * A card the renter saved (planned backend `PaymentMethodResponse`, payments plan v1 section 6). We only ever get the
+ * A card the renter saved (backend `PaymentMethodResponse`). We only ever get the
  * brand, last four digits, expiry and holder's name: the full number stays with the payment provider.
  */
 export type PaymentMethod = {
