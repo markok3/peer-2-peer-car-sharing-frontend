@@ -21,13 +21,12 @@ const advanceNoticeHours: Record<AdvanceNotice, number> = {
 
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
-/** Processed Media photos (medium on the page, large in the viewer), else the plain links of demo listings. */
+/** The processed Media photos: medium on the page, large in the viewer. */
 function photos(listing: PublicListing): CarDetailsPhoto[] {
-  const processed = listing.photos.flatMap((photo) => {
+  return listing.photos.flatMap((photo) => {
     const src = photo.mediumUrl ?? photo.largeUrl ?? photo.smallUrl;
     return src ? [{ src, large: photo.largeUrl ?? src }] : [];
   });
-  return processed.length > 0 ? processed : listing.photoUrls.map((url) => ({ src: url, large: url }));
 }
 
 /** A public listing as the car page shows it (Turo's vehicle page, limited to what the listing API provides). */
@@ -102,7 +101,7 @@ export function toCarDetails(listing: PublicListing): CarDetails {
         ? {
             listingId: listing.id,
             carName: car ? `${title} ${car.year}` : title,
-            thumbnailUrl: listing.photos.find((photo) => photo.processed)?.smallUrl ?? listing.photoUrls[0] ?? null,
+            thumbnailUrl: listing.photos.find((photo) => photo.processed)?.smallUrl ?? null,
             bookingMode: availability.bookingMode,
             dailyPrice,
             minTripDays: availability.minTripDays,
