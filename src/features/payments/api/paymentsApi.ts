@@ -6,6 +6,7 @@ import type { CardSetup } from "../models/CardSetup";
 import type { EarningsSummary, HostPayout, HostPayoutsOverview } from "../models/HostPayout";
 import type { PaymentMethod } from "../models/PaymentMethod";
 import type { PaymentsConfig } from "../models/PaymentsConfig";
+import type { TripAuthorization, TripAuthorizationRequest } from "../models/TripAuthorization";
 import type { TripPayment } from "../models/TripPayment";
 
 // Payments (backend module `payments`, docs/payments/payments-v3-plan-stripe-checked.md). The API is the in-house
@@ -43,6 +44,19 @@ export async function removePaymentMethod(paymentMethodId: string) {
   return callApi<PaymentMethod[]>(`/v1/payments/me/payment-methods/${encodeURIComponent(paymentMethodId)}/removal`, {
     method: "POST",
   });
+}
+
+/** Holds the trip's price on a saved card (the backend asks Booking for the price). */
+export async function authorizeTripPayment(request: TripAuthorizationRequest) {
+  return callApi<TripAuthorization>("/v1/payments/me/trip-authorizations", { method: "POST", body: request });
+}
+
+/** After 3-D Secure: the backend reads the hold back from the payment provider. */
+export async function confirmTripAuthorization(authorizationId: string) {
+  return callApi<TripAuthorization>(
+    `/v1/payments/me/trip-authorizations/${encodeURIComponent(authorizationId)}/confirmation`,
+    { method: "POST" },
+  );
 }
 
 /** The renter's payment history, one entry per trip. */
