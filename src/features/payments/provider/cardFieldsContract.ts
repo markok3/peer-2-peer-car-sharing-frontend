@@ -1,13 +1,18 @@
 /**
  * What the app needs from a payment provider's card fields, in our own words. Components and hooks use only this;
- * each provider implements it in its own folder (`provider/fake`, later `provider/stripe`), the only place that may
- * import the provider's SDK. See docs/payments/payments-v1-plan.md (backend repo), section 2.2.
+ * each provider implements it in its own folder (`provider/fake`, `provider/stripe`), the only place that may import
+ * the provider's SDK. See docs/payments/payments-v3-plan-stripe-checked.md (backend repo), section 8.
  */
 export type CardSetupOutcome = { ok: true } | { ok: false; message: string };
 
 export type CardFieldsHandle = {
   /** The person filled in the card fields and the provider thinks they look right. */
   complete: boolean;
+  /**
+   * The bank is checking the card (3-D Secure may show the bank's own window over the page). While true, the dialog
+   * around the fields must not trap focus or clicks, or the bank's window can't be used.
+   */
+  confirming: boolean;
   /** Asks the provider to show what is wrong in its fields (called when the form is submitted). */
   showErrors(): void;
   /**
