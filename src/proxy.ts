@@ -49,6 +49,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Every page, but not Auth.js's own routes, Next.js assets or static files.
-  matcher: ["/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt)$).*)"],
+  // Every page, but not Auth.js's own routes, Keycloak under /auth (next.config.ts), Next.js assets or static files.
+  matcher: ["/((?!api/auth|auth/|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|txt)$).*)"],
 };
