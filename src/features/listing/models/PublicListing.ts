@@ -9,8 +9,11 @@ export type PublicListing = {
   id: string;
   car: { make: string; model: string; year: number; transmission: TransmissionCode } | null;
   specs: { bodyType: BodyTypeCode; fuelType: FuelTypeCode; seats: number; doors: number } | null;
-  /** Pick-up city and map position (the street address is not public). */
-  location: { latitude: number; longitude: number; city: string } | null;
+  /**
+   * Pick-up city and the car's approximate area: a point near the pick-up spot and a radius that contains it (the
+   * street address and the exact spot are not public).
+   */
+  location: { latitude: number; longitude: number; city: string; radiusMeters: number } | null;
   dailyPrice: Money | null;
   availability: {
     advanceNotice: AdvanceNotice;

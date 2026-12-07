@@ -14,7 +14,17 @@ import type {
 } from "./ListingEnums";
 
 export type Money = { amount: number; currency: string };
-export type ListingLocation = { latitude: number; longitude: number; address: string; city: string };
+/**
+ * Backend `LocationDto`: the car's pick-up spot. The point is the host's pin; `pickupInstructions` tell renters how to
+ * find the car there (shown to them only once a trip is confirmed).
+ */
+export type ListingLocation = {
+  latitude: number;
+  longitude: number;
+  address: string;
+  city: string;
+  pickupInstructions: string | null;
+};
 
 export type CarPhoto = {
   imageId: string;

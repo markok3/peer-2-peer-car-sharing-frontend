@@ -36,6 +36,7 @@ const features = [
 export const carStepSchema = z.object({
   address: z.string().trim().min(1, "Enter the street address.").max(200),
   city: z.string().trim().min(1, "Enter the city.").max(100),
+  pickupInstructions: z.string().trim().max(500, "At most 500 characters."),
   vin: z
     .string()
     .transform((value) => value.replace(/\s/g, "").toUpperCase())
