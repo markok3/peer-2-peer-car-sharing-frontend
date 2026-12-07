@@ -51,7 +51,7 @@ export async function RenterAccountMenu() {
               <Link href="/trips">Trips</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href="/favorites">Favourites</Link>
+              <Link href="/favourites">Favourites</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/inbox">Inbox</Link>
