@@ -56,7 +56,15 @@ export function CatalogCombobox({ id, value, options, onChange, placeholder, dis
         <Command>
           <CommandInput placeholder="Search..." value={search} onValueChange={setSearch} />
           <CommandList>
-            <CommandEmpty>{loading ? "Loading..." : "Nothing found."}</CommandEmpty>
+            <CommandEmpty>
+              {loading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <Spinner /> Loading
+                </span>
+              ) : (
+                "Nothing found."
+              )}
+            </CommandEmpty>
             {typed && !exact && (
               <CommandGroup>
                 <CommandItem value={`use-${typed}`} onSelect={() => choose(typed)}>

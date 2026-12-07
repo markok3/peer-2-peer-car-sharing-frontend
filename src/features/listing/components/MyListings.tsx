@@ -6,10 +6,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useMyListings } from "../hooks/useMyListings";
 import { listingTitle } from "../models/listingTitle";
 import { ListingStatusBadge } from "./ListingStatusBadge";
+import { MyListingsSkeleton } from "./MyListingsSkeleton";
 
 /** "My cars": every listing of the host with its status; resume a setup, pause a listed car or list it again. */
 export function MyListings() {
@@ -37,11 +37,7 @@ export function MyListings() {
             <AlertDescription>{error.message}</AlertDescription>
           </Alert>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {[0, 1, 2].map((index) => (
-              <Skeleton key={index} className="h-72" />
-            ))}
-          </div>
+          <MyListingsSkeleton />
         )}
       </>
     );
