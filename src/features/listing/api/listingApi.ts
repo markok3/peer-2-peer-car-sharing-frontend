@@ -3,6 +3,7 @@
 import type { ApiResult } from "@/lib/api/apiResult";
 import { queryString } from "@/lib/api/queryString";
 import { callApi, callPublicApi } from "@/lib/api/serverApi";
+import type { Airport, ChangeDeliveryRequest, DeliverySettingsData } from "../models/Delivery";
 import type { HomeCollections } from "../models/HomeCollections";
 import type { Listing } from "../models/Listing";
 import type { ListingBrowseRequest, ListingCitiesRequest, ListingFilter } from "../models/ListingBrowseRequest";
@@ -72,6 +73,30 @@ export async function pauseListing(listingId: string) {
   return callApi<Listing>(`/v1/listings/${listingId}/pause`, { method: "POST" });
 }
 
+/** Delivery v1: to the renter's address within a radius, and airport handovers, with the host's fees. */
+export async function changeDelivery(listingId: string, request: ChangeDeliveryRequest) {
+  return callApi<Listing>(`/v1/listings/${listingId}/delivery`, { method: "PUT", body: request });
+}
+
+/** The host's delivery settings page: the car and the airports to choose from, in one call from the browser. */
+export async function getDeliverySettings(listingId: string): Promise<ApiResult<DeliverySettingsData>> {
+  const [listing, airports] = await Promise.all([getMyListing(listingId), getAirports()]);
+  if (!listing.ok) return listing;
+  if (!airports.ok) return airports;
+  const car = listing.data.car;
+  return {
+    ok: true,
+    data: {
+      listingId: listing.data.id,
+      carName: car ? `${car.make} ${car.model} ${car.year}` : "Your car",
+      currency: listing.data.dailyPrice?.currency ?? "EUR",
+      hasLocation: listing.data.location !== null,
+      delivery: listing.data.delivery,
+      airports: airports.data,
+    },
+  };
+}
+
 export async function resumeListing(listingId: string) {
   return callApi<Listing>(`/v1/listings/${listingId}/resumption`, { method: "POST" });
 }
@@ -84,6 +109,11 @@ export async function getPublicListing(listingId: string) {
 }
 
 /** Active listings near a point (`GET /v1/listings/search`), nearest first. */
+/** Airports hosts may hand cars over at. */
+export async function getAirports() {
+  return callPublicApi<Airport[]>("/v1/listings/airports");
+}
+
 export async function searchListings(request: ListingSearchRequest) {
   return callPublicApi<ListingSearchResult[]>(`/v1/listings/search${queryString(request)}`);
 }

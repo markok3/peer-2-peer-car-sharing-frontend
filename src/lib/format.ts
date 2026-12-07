@@ -29,6 +29,11 @@ export function formatMoney(amount: number, currency = "EUR", locale = "en-IE"):
   return formatter.format(amount);
 }
 
+/** "€10" or "€1.50": a fee, with cents only when it has some. */
+export function formatFee(amount: number, currency = "EUR", locale = "en-IE"): string {
+  return Number.isInteger(amount) ? formatPrice(amount, currency, locale) : formatMoney(amount, currency, locale);
+}
+
 /** "Tue 8 Dec at 14:30": a moment in the person's own time zone, for deadlines and expiry times. */
 export function formatMoment(iso: string, locale = "en-GB"): string {
   const date = new Date(iso);
