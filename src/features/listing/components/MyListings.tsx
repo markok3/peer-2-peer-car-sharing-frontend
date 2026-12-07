@@ -80,7 +80,7 @@ export function MyListings() {
       )}
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {listings.map((listing) => {
-          const cover = listing.photos.find((photo) => photo.processed)?.mediumUrl ?? listing.photoUrls[0];
+          const cover = listing.photos.find((photo) => photo.processed)?.mediumUrl;
           return (
             <li key={listing.id}>
               <Card className="h-full overflow-hidden pt-0">
