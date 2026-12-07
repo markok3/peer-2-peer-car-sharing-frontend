@@ -1,12 +1,15 @@
 "use client";
 
-import { Fuel, Gauge, Pencil, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Fuel, Gauge, Navigation, Pencil, ShieldAlert, ShieldCheck } from "lucide-react";
+import { PickupSpotMap } from "@/components/location/PickupSpotMap";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { mapConfig } from "@/config/map";
+import { directionsUrl } from "@/lib/maps/places";
 import { useKnownDamage } from "../hooks/useKnownDamage";
-import { dashboardSpot, exteriorSpots, fuelLabel, interiorSpots } from "../models/inspectionGuide";
+import { dashboardSpot, exteriorSpots, fuelLabel, interiorSpots, parkingPhotoSpot } from "../models/inspectionGuide";
 import type { TripInspection } from "../models/TripInspection";
 import type { WizardStepId } from "../models/WizardStep";
 import { DamagePhotos } from "./DamagePhotos";
@@ -21,7 +24,7 @@ type InspectionDetailsProps = {
 };
 
 const spotTitles: Record<string, string> = Object.fromEntries(
-  [...exteriorSpots, ...interiorSpots, dashboardSpot].map((spot) => [spot.slot, spot.title]),
+  [...exteriorSpots, ...interiorSpots, dashboardSpot, parkingPhotoSpot].map((spot) => [spot.slot, spot.title]),
 );
 
 function Section({
@@ -172,6 +175,27 @@ export function InspectionDetails({ inspection, urlOf, onEdit }: InspectionDetai
           </p>
         )}
       </Section>
+      {inspection.parkingSpotRequired && (
+        <>
+          <Separator />
+          <Section title="Where the car was left" step="parking" onEdit={onEdit}>
+            {inspection.parkingSpot ? (
+              <div className="flex flex-col gap-3 text-body-sm">
+                {mapConfig.apiKey && <PickupSpotMap point={inspection.parkingSpot} label="Where the car was left" />}
+                {inspection.parkingSpot.note && <p className="whitespace-pre-line">{inspection.parkingSpot.note}</p>}
+                <Button asChild variant="outline" size="sm" className="self-start">
+                  <a href={directionsUrl(inspection.parkingSpot)} target="_blank" rel="noopener noreferrer">
+                    <Navigation /> Directions
+                  </a>
+                </Button>
+                {inspection.photos.some((photo) => photo.slot === "PARKING") && grid(["PARKING"])}
+              </div>
+            ) : (
+              <p className="text-body-sm text-muted-foreground">Not marked yet.</p>
+            )}
+          </Section>
+        </>
+      )}
     </div>
   );
 }

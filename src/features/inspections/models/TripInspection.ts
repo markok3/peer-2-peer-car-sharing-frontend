@@ -11,7 +11,9 @@ export type PhotoSlot =
   | "INTERIOR_BACK"
   | "TRUNK"
   | "DASHBOARD"
-  | "DAMAGE";
+  | "DAMAGE"
+  /** Delivery v1: where the renter left a delivered car at check-out. */
+  | "PARKING";
 
 /** Backend `InspectionStep`, in flow order. */
 export type InspectionStepName = "EXTERIOR" | "INTERIOR" | "DASHBOARD" | "DAMAGE";
@@ -28,6 +30,9 @@ export type InspectionPhoto = {
 
 /** Backend `NewDamageResponse`: a damage the renter found; its photos are among the inspection's photos. */
 export type NewDamage = { damageId: string; description: string | null; imageIds: string[] };
+
+/** Backend `ParkingSpotResponse`: where the renter left a delivered car; its photo is the `PARKING` photo. */
+export type ParkingSpot = { latitude: number; longitude: number; note: string | null };
 
 /** Backend `TripInspectionResponse`: a trip's check-in or check-out. */
 export type TripInspection = {
@@ -52,6 +57,11 @@ export type TripInspection = {
   completedSteps: InspectionStepName[];
   /** What is still missing, in words for the renter. */
   missing: string[];
+  /** Delivery v1: the check-out of a delivered trip asks where the car was left. */
+  parkingSpotRequired: boolean;
+  /** An airport return also needs a photo of the spot. */
+  parkingPhotoRequired: boolean;
+  parkingSpot: ParkingSpot | null;
   startedAt: string;
   completedAt: string | null;
 };
