@@ -1,8 +1,20 @@
 "use client";
 
 import { Controller } from "react-hook-form";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Zap } from "lucide-react";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+  FieldTitle,
+} from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { WizardActions } from "@/components/wizard/WizardActions";
 import { WizardStepHeader } from "@/components/wizard/WizardStepHeader";
@@ -17,7 +29,7 @@ const CURRENCIES = ["EUR", "MKD", "USD", "GBP", "CHF"];
 
 const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
-/** Step "Car availability": notice before a trip, shortest and longest trip, and the daily price. */
+/** Step "Car availability": how renters book, notice before a trip, shortest and longest trip, and the daily price. */
 export function AvailabilityStep({ eyebrow, onBack, onContinue }: ListingStepProps) {
   const step = useAvailabilityStep(onContinue);
   const { control } = step.form;
@@ -27,6 +39,46 @@ export function AvailabilityStep({ eyebrow, onBack, onContinue }: ListingStepPro
         eyebrow={eyebrow}
         title="When is your car available?"
         description="Set how much notice you need and how long trips can be. You can block dates on your calendar later."
+      />
+      <Controller
+        name="bookingMode"
+        control={control}
+        render={({ field, fieldState }) => (
+          <FieldSet data-invalid={fieldState.invalid}>
+            <FieldLegend>How renters book</FieldLegend>
+            <FieldDescription>You can change this at any time.</FieldDescription>
+            <RadioGroup
+              name={field.name}
+              className="grid gap-3 sm:grid-cols-2"
+              value={field.value}
+              onValueChange={field.onChange}
+              aria-invalid={fieldState.invalid}
+            >
+              <FieldLabel htmlFor="booking-instant">
+                <Field orientation="horizontal" data-invalid={fieldState.invalid}>
+                  <FieldContent>
+                    <FieldTitle>
+                      <Zap className="size-4 text-highlight" aria-hidden="true" />
+                      Book instantly (recommended)
+                    </FieldTitle>
+                    <FieldDescription>Trips that fit your availability are confirmed at once.</FieldDescription>
+                  </FieldContent>
+                  <RadioGroupItem id="booking-instant" value="INSTANT" aria-invalid={fieldState.invalid} />
+                </Field>
+              </FieldLabel>
+              <FieldLabel htmlFor="booking-request">
+                <Field orientation="horizontal" data-invalid={fieldState.invalid}>
+                  <FieldContent>
+                    <FieldTitle>I review each request</FieldTitle>
+                    <FieldDescription>You accept or decline every trip within 24 hours.</FieldDescription>
+                  </FieldContent>
+                  <RadioGroupItem id="booking-request" value="REQUEST" aria-invalid={fieldState.invalid} />
+                </Field>
+              </FieldLabel>
+            </RadioGroup>
+            <FieldError errors={[fieldState.error]} />
+          </FieldSet>
+        )}
       />
       <FieldSet>
         <FieldLegend>Trip preferences</FieldLegend>

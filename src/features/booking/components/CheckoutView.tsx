@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { CalendarDays, Hourglass, MapPin, Zap } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
+import { LicenseCheckCard } from "@/features/renters";
+import { formatPrice } from "@/lib/format";
+import { useCheckout } from "../hooks/useCheckout";
+import { CarThumbnail } from "./CarThumbnail";
+import type { BookableCar } from "../models/BookableCar";
+import { checkoutHref } from "../models/checkout";
+import { formatLongTripDate } from "../models/tripDates";
+
+type CheckoutViewProps = {
+  car: BookableCar;
+  /** Pick-up day and return day, yyyy-MM-dd. */
+  startDate: string;
+  endDate: string;
+};
+
+const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
+
+/**
+ * Checkout (Turo's and Airbnb's "Confirm and pay" without payment yet): the trip and the driver's license on the
+ * left, the price summary with the one primary action on the right. Instant cars are booked at once; request cars
+ * send a request the host answers within 24 hours.
+ */
+export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
+  const checkout = useCheckout(car, startDate, endDate);
+  const { currency } = car.dailyPrice;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
+      <div className="flex flex-col gap-6">
+        <h1 className="text-h2">{checkout.instant ? "Confirm your trip" : "Request to book"}</h1>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CalendarDays className="size-5 text-muted-foreground" /> Your trip
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4 text-body-sm">
+            <div className="flex flex-col gap-1">
+              <span className="font-medium">
+                {formatLongTripDate(startDate)} to {formatLongTripDate(endDate)}
+              </span>
+              <span className="text-muted-foreground">
+                Pick up on {formatLongTripDate(startDate)}, return on {formatLongTripDate(endDate)}.
+              </span>
+            </div>
+            <div className="flex gap-2 text-muted-foreground">
+              <MapPin className="mt-0.5 size-4 shrink-0" />
+              <span>
+                {car.city}. You get the exact pick-up address once the trip is confirmed.
+              </span>
+            </div>
+            {checkout.datesProblem && (
+              <Alert variant="error">
+                <AlertTitle>These dates don&apos;t work</AlertTitle>
+                <AlertDescription className="flex flex-col items-start gap-2">
+                  <span>{checkout.datesProblem}</span>
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={checkout.carHref}>Choose other dates</Link>
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            )}
+          </CardContent>
+        </Card>
+
+        <LicenseCheckCard returnPath={checkoutHref(car.listingId, startDate, endDate)} />
+      </div>
+
+      <Card className="gap-0 py-0 shadow-md lg:sticky lg:top-24">
+        <CardHeader className="gap-4 p-6">
+          <div className="flex gap-4">
+            <CarThumbnail url={car.thumbnailUrl} alt={car.carName} className="w-28" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <CardTitle className="truncate">{car.carName}</CardTitle>
+              <CardDescription>{car.city}</CardDescription>
+              {checkout.instant ? (
+                <span className="flex items-center gap-1 text-caption font-medium">
+                  <Zap className="size-3.5 fill-current text-highlight" /> Book instantly
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 text-caption text-muted-foreground">
+                  <Hourglass className="size-3.5" /> Host answers within 24 hours
+                </span>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+        <Separator />
+        <CardContent className="flex flex-col gap-3 p-6 text-body-sm">
+          {checkout.days > 0 && (
+            <>
+              <div className="flex justify-between gap-4 tabular-nums">
+                <span className="text-muted-foreground">
+                  {formatPrice(car.dailyPrice.amount, currency)} × {daysLabel(checkout.days)}
+                </span>
+                <span>{formatPrice(checkout.total, currency)}</span>
+              </div>
+              <Separator />
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="font-semibold">Total</span>
+                <span className="text-price tabular-nums">{formatPrice(checkout.total, currency)}</span>
+              </div>
+            </>
+          )}
+          {checkout.errorMessage && (
+            <Alert variant="error">
+              <AlertDescription className="flex flex-col items-start gap-2">
+                <span>{checkout.errorMessage}</span>
+                {checkout.datesTaken && (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={checkout.carHref}>Choose other dates</Link>
+                  </Button>
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+        <CardFooter className="flex flex-col items-stretch gap-2 px-6 pb-6">
+          <Button size="lg" className="h-12 w-full" disabled={!checkout.canBook} onClick={checkout.book}>
+            {checkout.saving && <Spinner />}
+            {checkout.instant ? "Book instantly" : "Send request"}
+          </Button>
+          {!checkout.licenseReady && checkout.licenseStatus !== null && (
+            <p className="text-center text-caption text-muted-foreground">Verify your driver&apos;s license to book.</p>
+          )}
+          {!checkout.instant && (
+            <p className="text-center text-caption text-muted-foreground">
+              You won&apos;t be charged unless the host accepts.
+            </p>
+          )}
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}

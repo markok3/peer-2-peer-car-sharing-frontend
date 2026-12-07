@@ -41,7 +41,6 @@ export function useListingWizard(listingId: string) {
     const hostStepDone: Record<string, boolean> = {
       "profile-photo": done.profilePhoto,
       "mobile-number": done.phoneNumber,
-      "drivers-license": done.driverLicense,
       payout: done.payout,
     };
     return wizardSteps

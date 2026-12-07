@@ -14,7 +14,6 @@ export const selectHostStepsDone = createSelector([selectHostAccount], (account)
     active: account?.status === "ACTIVE",
     profilePhoto: account !== null && !missing.has("PROFILE_PHOTO"),
     phoneNumber: account !== null && !missing.has("PHONE_NUMBER"),
-    driverLicense: account !== null && !missing.has("DRIVER_LICENSE"),
     payout: account !== null && !missing.has("PAYOUT_ACCOUNT"),
     agreement: account !== null && !missing.has("CONTRACTOR_AGREEMENT"),
   };

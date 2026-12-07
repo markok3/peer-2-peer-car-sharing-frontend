@@ -2,16 +2,6 @@ import { z } from "zod";
 
 // Validation of the host steps of "List your car" (React Hook Form + zod). The backend checks the same rules again.
 
-export const MIN_HOST_AGE = 21;
-
-const today = () => new Date().toISOString().slice(0, 10);
-
-/** yyyy-MM-dd of the day someone born on `date` turns `years`. */
-function addYears(date: string, years: number) {
-  const [y, m, d] = date.split("-").map(Number);
-  return `${String(y + years).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-}
-
 /** "+389 70 123 456" → "+38970123456". */
 export const normalizePhone = (value: string) => value.replace(/[\s()-]/g, "");
 
@@ -34,29 +24,6 @@ export const mobileNumberSchema = z
   });
 export type MobileNumberInput = z.input<typeof mobileNumberSchema>;
 
-/** Step "Driver's license". */
-export const driverLicenseSchema = z.object({
-  firstName: z.string().trim().min(1, "Enter the first name as on the license.").max(100),
-  lastName: z.string().trim().min(1, "Enter the last name as on the license.").max(100),
-  country: z
-    .string()
-    .trim()
-    .regex(/^[A-Za-z]{2}$/, "Use the two-letter country code, like MK or DE.")
-    .transform((value) => value.toUpperCase()),
-  number: z.string().trim().min(1, "Enter the license number.").max(30, "At most 30 characters."),
-  dateOfBirth: z
-    .string()
-    .min(1, "Enter your date of birth.")
-    .refine((date) => addYears(date, MIN_HOST_AGE) <= today(), {
-      message: `Hosts must be at least ${MIN_HOST_AGE} years old.`,
-    }),
-  expiresOn: z
-    .string()
-    .min(1, "Enter the expiration date.")
-    .refine((date) => date > today(), { message: "This license has expired." }),
-});
-export type DriverLicenseInput = z.input<typeof driverLicenseSchema>;
-export type DriverLicenseValues = z.output<typeof driverLicenseSchema>;
 
 /** ISO 13616 check digits (mod 97), so typos are caught before saving. */
 function validIban(value: string) {
