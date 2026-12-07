@@ -4,6 +4,7 @@ const TABS = [
   { href: "/host/settings/profile", label: "Profile" },
   { href: "/host/settings/security", label: "Login and security" },
   { href: "/host/settings/notifications", label: "Notifications" },
+  { href: "/host/settings/payouts", label: "Payouts" },
 ] as const;
 
 /** The host's settings inside the portal: one page per tab under /host/settings. */

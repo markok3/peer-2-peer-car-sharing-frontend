@@ -7,6 +7,7 @@ const TABS = [
   { href: "/account/verification", label: "Driver's license" },
   { href: "/account/security", label: "Login and security" },
   { href: "/account/notifications", label: "Notifications" },
+  { href: "/account/payment-methods", label: "Payments" },
 ] as const;
 
 /** The renter's account settings: one page per tab under /account (renter login, see src/proxy.ts). */
