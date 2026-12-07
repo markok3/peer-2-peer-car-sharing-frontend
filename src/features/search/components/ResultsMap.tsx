@@ -67,7 +67,7 @@ function ResultsGoogleMap({ search }: { search: CarSearch }) {
               anchorLeft="-50%"
               anchorTop="-50%"
               zIndex={active ? 2 : 1}
-              onClick={() => selectCar(car.id)}
+              onClick={() => search.onPinClick(car.id)}
               onMouseEnter={() => setHoveredCarId(car.id)}
               onMouseLeave={() => setHoveredCarId(null)}
             >
@@ -83,12 +83,15 @@ function ResultsGoogleMap({ search }: { search: CarSearch }) {
           );
         })}
         {selectedCar && (
-          // Popup next to the selected pin: the car's card, linking to the car page.
+          // Popup next to the selected pin: the car's card; clicking it (or the pin again) opens the car page.
           <AdvancedMarker
             key={`popup-${selectedCar.id}`}
             position={{ lat: selectedCar.latitude, lng: selectedCar.longitude }}
             {...popupAnchor(selectedCar)}
             zIndex={3}
+            // A clickable marker gets the clicks itself (a plain one lets them through to the map, which would close
+            // it), so the card's link, heart and close button work.
+            clickable
           >
             <div className="relative w-64">
               <CarCard car={selectedCar} variant="compact" className="shadow-lg" />

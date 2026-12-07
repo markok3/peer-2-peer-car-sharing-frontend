@@ -144,7 +144,7 @@ The rows under the hero are real public listings. Each hero tab is a filter the 
 `/search` shows the results next to a Google map (`@vis.gl/react-google-maps`, Maps JavaScript API). Env: `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (development: a free Maps Demo Key; never commit it) and `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` (`DEMO_MAP_ID` in development; price pins are Advanced Markers, which need a Map ID). Settings in `config/map.ts`.
 - **Results follow the map.** When the map settles (`idle`), `useResultsMap` reports the area in view; `useCarSearch` calls the listing search (`GET /v1/listings/search`, centre plus a radius reaching the view's corners, at most 200 km) and keeps the cars inside the view's bounds. Every pan or zoom searches again.
 - **Where:** `/search?location=...` is looked up with Nominatim (`search/api/geocodingApi.ts`) and the map fits that place; nothing typed or not found: the default place (Skopje).
-- **Pins and cards are linked:** hovering one highlights the other; clicking a pin opens a popup with the car's card above it and scrolls its card in the list into view.
+- **Pins and cards are linked:** hovering one highlights the other; clicking a pin opens a popup with the car's card next to it (kept inside the map) and scrolls its card in the list into view; clicking the popup card, or the open car's pin again, opens the car page (Airbnb-style). The popup is a `clickable` Advanced Marker, otherwise Google passes its clicks through to the map.
 - **Dark mode:** Google applies the colour scheme only when a map is created, so a theme change re-creates the map at the same camera.
 - **No API key:** the map area says so, and results still load around the searched place (15 km).
 
