@@ -43,7 +43,7 @@ export function BlockDatesForm({ firstDay, lastDay, today, onBlock }: BlockDates
   const end = addMonths(start, 18);
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <FieldGroup className="grid gap-4 sm:grid-cols-2">
+      <FieldGroup className="grid gap-4">
         <Controller
           name="firstDay"
           control={form.control}
