@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MapPin, Trophy, Truck, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { FavoriteButton } from "@/features/favorites";
+import { FavouriteButton } from "@/features/favourites";
 import { cn } from "@/lib/utils";
 import type { CarSummary } from "../models/CarSummary";
 import { CarPhoto } from "./CarPhoto";
@@ -70,7 +70,7 @@ export function CarCard({
               </Badge>
             )}
           </div>
-          <FavoriteButton label={name} className="pointer-events-auto" />
+          <FavouriteButton listingId={car.id} label={name} className="pointer-events-auto" />
         </div>
       </div>
 
