@@ -1,0 +1,133 @@
+import { Fuel, Gauge, Pencil, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
+import { dashboardSpot, exteriorSpots, fuelLabel, interiorSpots } from "../models/inspectionGuide";
+import type { TripInspection } from "../models/TripInspection";
+import type { WizardStepId } from "../models/WizardStep";
+
+type InspectionDetailsProps = {
+  inspection: TripInspection;
+  /** Best URL of a photo (processed, or the local preview). Defaults to the processed one. */
+  urlOf?: (imageId: string) => string | null;
+  /** In the wizard's review: a link to change each step. */
+  onEdit?: (step: WizardStepId) => void;
+};
+
+const spotTitles: Record<string, string> = Object.fromEntries(
+  [...exteriorSpots, ...interiorSpots, dashboardSpot].map((spot) => [spot.slot, spot.title]),
+);
+
+function Section({
+  title,
+  step,
+  onEdit,
+  children,
+}: {
+  title: string;
+  step: WizardStepId;
+  onEdit?: (step: WizardStepId) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-label">{title}</h3>
+        {onEdit && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => onEdit(step)}>
+            <Pencil /> Change
+          </Button>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** The photos, the readings and the damage report of an inspection (wizard review, trip page). */
+export function InspectionDetails({ inspection, urlOf, onEdit }: InspectionDetailsProps) {
+  const url = (imageId: string, fallback: string | null) => urlOf?.(imageId) ?? fallback;
+  const photosOf = (slots: string[]) =>
+    inspection.photos
+      .filter((photo) => slots.includes(photo.slot))
+      .sort((a, b) => slots.indexOf(a.slot) - slots.indexOf(b.slot));
+  const grid = (slots: string[]) => {
+    const photos = photosOf(slots);
+    if (photos.length === 0) return <p className="text-body-sm text-muted-foreground">No photos yet.</p>;
+    return (
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {photos.map((photo) => {
+          const src = url(photo.imageId, photo.mediumUrl);
+          const label = spotTitles[photo.slot] ?? "Damage";
+          return (
+            <li key={photo.imageId} className="flex flex-col gap-1">
+              <a
+                href={photo.largeUrl ?? src ?? undefined}
+                target="_blank"
+                rel="noreferrer"
+                className="overflow-hidden rounded-md border"
+              >
+                <AspectRatio ratio={4 / 3} className="bg-muted">
+                  {src ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- Media URLs and local previews
+                    <img src={src} alt={label} className="size-full object-cover" />
+                  ) : (
+                    <div className="flex size-full items-center justify-center">
+                      <Spinner />
+                    </div>
+                  )}
+                </AspectRatio>
+              </a>
+              <span className="text-caption text-muted-foreground">{label}</span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Section title="Outside" step="exterior" onEdit={onEdit}>
+        {grid(exteriorSpots.map((spot) => spot.slot))}
+      </Section>
+      <Separator />
+      <Section title="Inside" step="interior" onEdit={onEdit}>
+        {grid(interiorSpots.map((spot) => spot.slot))}
+      </Section>
+      <Separator />
+      <Section title="Dashboard" step="dashboard" onEdit={onEdit}>
+        <div className="grid grid-cols-2 gap-3 text-body-sm">
+          <div className="flex items-center gap-2">
+            <Gauge className="size-4 text-muted-foreground" />
+            {inspection.odometerKm !== null ? `${inspection.odometerKm.toLocaleString()} km` : "Not read yet"}
+          </div>
+          <div className="flex items-center gap-2">
+            <Fuel className="size-4 text-muted-foreground" />
+            {inspection.fuelLevelEighths !== null ? fuelLabel(inspection.fuelLevelEighths) : "Not read yet"}
+          </div>
+        </div>
+        {grid(["DASHBOARD"])}
+      </Section>
+      <Separator />
+      <Section title="Damage" step="damage" onEdit={onEdit}>
+        {inspection.damageFound === null ? (
+          <p className="text-body-sm text-muted-foreground">Not answered yet.</p>
+        ) : inspection.damageFound ? (
+          <>
+            <p className="flex items-start gap-2 text-body-sm">
+              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" />
+              {inspection.damageDescription ?? "Damage reported, see the photos."}
+            </p>
+            {grid(["DAMAGE"])}
+          </>
+        ) : (
+          <p className="flex items-center gap-2 text-body-sm">
+            <ShieldCheck className="size-4 text-success" /> No damage found.
+          </p>
+        )}
+      </Section>
+    </div>
+  );
+}

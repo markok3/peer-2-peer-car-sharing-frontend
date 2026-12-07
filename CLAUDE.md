@@ -43,7 +43,7 @@ src/
 │   │   │   ├── search/            # Results list + map with price pins, filters, sort
 │   │   │   ├── cars/[carId]/      # Car page: photos, dates, location, price, host, features, reviews, policies
 │   │   │   ├── checkout/[carId]/  # Trip summary, protection plan, extras, payment, driver verification (renter login)
-│   │   │   ├── trips/  trips/[tripId]/   # Upcoming and past trips (renter login)
+│   │   │   ├── trips/  trips/[tripId]/   # Upcoming and past trips (renter login); trips/[tripId]/check-in, check-out
 │   │   │   └── favorites/
 │   │   ├── (account)/             # inbox/, account/ profile/ verification/ payment-methods/ ... (renter login)
 │   │   └── profiles/[userId]/     # Public profile of a host or guest, with reviews
@@ -62,7 +62,8 @@ src/
 │   ├── hosts/                     # Host portal: sidebar, account menu, HostAccount, host promo (backend: hosts)
 │   ├── listing/                   # Cars, photos, pricing, availability    (backend: listing)
 │   ├── search/                    # Search bar, filters, results, map
-│   ├── booking/                   # Checkout, trips, check-in/out          (backend: booking)
+│   ├── booking/                   # Checkout, trips                        (backend: booking)
+│   ├── inspections/               # Check-in/out wizard: photos, dashboard, damage (backend: inspections)
 │   ├── messaging/                 # Inbox and trip conversations
 │   ├── reviews/                   # Ratings and reviews of cars, hosts, guests
 │   ├── favorites/                 # Saved cars
