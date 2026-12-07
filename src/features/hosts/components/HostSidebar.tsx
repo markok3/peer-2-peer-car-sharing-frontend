@@ -1,7 +1,16 @@
 import { Suspense } from "react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Badge } from "@/components/ui/badge";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarRail,
+} from "@/components/ui/sidebar";
 import { HostAccountMenu, HostAccountMenuButton } from "./HostAccountMenu";
 import { HostSidebarNav } from "./HostSidebarNav";
 
@@ -16,7 +25,10 @@ export function HostSidebar() {
         </Badge>
       </SidebarHeader>
       <SidebarContent>
-        <HostSidebarNav />
+        {/* The current path is only known at request time on dynamic pages (/host/vehicles/[carId]/...). */}
+        <Suspense fallback={<HostSidebarNavSkeleton />}>
+          <HostSidebarNav />
+        </Suspense>
       </SidebarContent>
       <SidebarFooter>
         <Suspense fallback={<HostAccountMenuButton />}>
@@ -25,5 +37,17 @@ export function HostSidebar() {
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
+  );
+}
+
+function HostSidebarNavSkeleton() {
+  return (
+    <SidebarMenu className="gap-2 p-2">
+      {Array.from({ length: 7 }, (_, index) => (
+        <SidebarMenuItem key={index}>
+          <Skeleton className="h-8 w-full" />
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
   );
 }
