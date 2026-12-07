@@ -26,7 +26,7 @@ export function ConversationListItem({ conversation, side, selected }: Conversat
         selected && "bg-primary-soft hover:bg-primary-soft",
       )}
     >
-      <ParticipantAvatar name={counterpart.name} online={counterpart.online} />
+      <ParticipantAvatar name={counterpart.name} photoUrl={counterpart.photoUrl} online={counterpart.online} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-baseline gap-2">
           <span className={cn("truncate text-body-sm", unread ? "font-semibold" : "font-medium")}>

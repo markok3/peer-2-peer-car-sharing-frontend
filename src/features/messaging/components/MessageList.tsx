@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
 import { useChatScroll } from "../hooks/useChatScroll";
 import type { Message, PendingMessage } from "../models/Message";
+import type { Participant } from "../models/Participant";
 import type { ParticipantRole } from "../models/ParticipantRole";
 import { formatChatDay } from "../models/messageTime";
 import type { MessagingSide } from "../models/messagingSide";
@@ -19,6 +20,8 @@ type MessageListProps = {
   conversationId: string;
   side: MessagingSide;
   myRole: ParticipantRole;
+  /** The other side: their photo or initials next to their messages. */
+  counterpart: Participant;
   items: ChatItem[];
   hasMore: boolean;
   loadingOlder: boolean;
@@ -88,6 +91,7 @@ export function MessageList(props: MessageListProps) {
                     continued={item.continued}
                     showMeta={item.showMeta}
                     myRole={myRole}
+                    sender={item.mine ? undefined : props.counterpart}
                     onReact={(emoji) => props.onReact(item.message, emoji)}
                   />
                 )}

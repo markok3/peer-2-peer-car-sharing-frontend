@@ -30,7 +30,7 @@ export function ChatHeader({ conversation, side, connection }: ChatHeaderProps) 
           <ArrowLeft />
         </Link>
       </Button>
-      <ParticipantAvatar name={counterpart.name} online={counterpart.online} />
+      <ParticipantAvatar name={counterpart.name} photoUrl={counterpart.photoUrl} online={counterpart.online} />
       <div className="flex min-w-0 flex-col">
         <h2 className="truncate text-body font-semibold">{counterpart.name}</h2>
         <p className={cn("truncate text-caption", counterpart.online ? "text-success" : "text-muted-foreground")}>
