@@ -2,22 +2,15 @@
 
 import { useCallback, useContext, useMemo, useState, createContext } from "react";
 import { useTheme } from "next-themes";
-import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { env } from "@/config/env";
 import { CardFieldsContext } from "../cardFieldsContext";
 import type { CardFieldsHandle, CardSetupOutcome } from "../cardFieldsContract";
 import { stripeAppearance, stripeFonts } from "./stripeAppearance";
+import { getStripe } from "./stripeClient";
 
 // The only place in the app that imports Stripe's SDK for cards. Card number, expiry and CVC are Stripe's iframes
 // (PCI SAQ A): they never reach our pages' code or our servers.
 
-let stripePromise: Promise<Stripe | null> | null = null;
-
-function getStripe() {
-  stripePromise ??= loadStripe(env.stripePublishableKey);
-  return stripePromise;
-}
 
 /**
  * Stripe's Payment Element, cards only (no Link, no wallets), in Stripe's deferred mode: the fields show before our

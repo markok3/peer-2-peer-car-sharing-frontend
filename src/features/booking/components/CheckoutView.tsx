@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
+import { CheckoutPaymentCard } from "@/features/payments";
 import { LicenseCheckCard } from "@/features/renters";
 import { formatPrice } from "@/lib/format";
 import { useCheckout } from "../hooks/useCheckout";
@@ -25,13 +26,14 @@ type CheckoutViewProps = {
 const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
 /**
- * Checkout (Turo's and Airbnb's "Confirm and pay" without payment yet): the trip and the driver's license on the
- * left, the price summary with the one primary action on the right. Instant cars are booked at once; request cars
- * send a request the host answers within 24 hours.
+ * Checkout (Turo's and Airbnb's "Confirm and pay"): the trip, the driver's license and the card to pay with on the
+ * left, the price summary with the one primary action on the right. Instant cars are booked and charged at once;
+ * request cars hold the price on the card and send a request the host answers within 24 hours.
  */
 export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
   const checkout = useCheckout(car, startDate, endDate);
   const { currency } = car.dailyPrice;
+  const total = formatPrice(checkout.total, currency);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
@@ -74,6 +76,16 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
         </Card>
 
         <LicenseCheckCard returnPath={checkoutHref(car.listingId, startDate, endDate)} />
+
+        <CheckoutPaymentCard
+          cards={checkout.cards}
+          disabled={checkout.saving}
+          note={
+            checkout.instant
+              ? `You're charged ${total} when you book.`
+              : `We hold ${total} on your card. You're only charged if the host accepts.`
+          }
+        />
       </div>
 
       <Card className="gap-0 py-0 shadow-md lg:sticky lg:top-24">
@@ -103,12 +115,12 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
                 <span className="text-muted-foreground">
                   {formatPrice(car.dailyPrice.amount, currency)} × {daysLabel(checkout.days)}
                 </span>
-                <span>{formatPrice(checkout.total, currency)}</span>
+                <span>{total}</span>
               </div>
               <Separator />
               <div className="flex items-baseline justify-between gap-4">
                 <span className="font-semibold">Total</span>
-                <span className="text-price tabular-nums">{formatPrice(checkout.total, currency)}</span>
+                <span className="text-price tabular-nums">{total}</span>
               </div>
             </>
           )}
@@ -128,14 +140,17 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
         <CardFooter className="flex flex-col items-stretch gap-2 px-6 pb-6">
           <Button size="lg" className="h-12 w-full" disabled={!checkout.canBook} onClick={checkout.book}>
             {checkout.saving && <Spinner />}
-            {checkout.instant ? "Book instantly" : "Send request"}
+            {checkout.progress ?? (checkout.instant ? `Pay ${total} and book` : "Send request")}
           </Button>
           {!checkout.licenseReady && checkout.licenseStatus !== null && (
             <p className="text-center text-caption text-muted-foreground">Verify your driver&apos;s license to book.</p>
           )}
+          {checkout.licenseReady && !checkout.cards.chosen && checkout.cards.state === "ready" && (
+            <p className="text-center text-caption text-muted-foreground">Add a card to book.</p>
+          )}
           {!checkout.instant && (
             <p className="text-center text-caption text-muted-foreground">
-              You won&apos;t be charged unless the host accepts.
+              You won&apos;t be charged unless the host accepts. The hold is released otherwise.
             </p>
           )}
         </CardFooter>
