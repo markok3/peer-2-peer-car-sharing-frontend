@@ -10,14 +10,14 @@ import { refreshSessionInProxy } from "@/lib/auth/sessionCookie";
  *    lib/auth/sessionCookie.ts). A failed refresh logs the person out.
  * 2. Pick the right login. The app has two sides with separate logins:
  *    - the host portal, /host/** (except its login and sign-up pages), needs a host login;
- *    - the renter's own pages (trips, checkout, account, inbox, favourites) need a renter login.
+ *    - the renter's own pages (trips, checkout, account, inbox, favourites, support) need a renter login.
  *    Anyone else goes to that side's login page and comes back afterwards. Public pages need nothing.
  *
  * This is not the security boundary: the backend checks the token and the role on every API call, and the
  * aggregates check the business rules.
  */
 const HOST_PUBLIC = [authRoutes.host.login, authRoutes.host.signup];
-const RENTER_PATHS = ["/trips", "/checkout", "/account", "/inbox", "/favourites"];
+const RENTER_PATHS = ["/trips", "/checkout", "/account", "/inbox", "/favourites", "/support"];
 
 function isUnder(pathname: string, path: string): boolean {
   return pathname === path || pathname.startsWith(`${path}/`);
