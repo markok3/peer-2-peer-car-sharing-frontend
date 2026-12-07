@@ -3,6 +3,13 @@ export const env = {
   /** Base URL of the Spring Boot API, e.g. http://localhost:8080/api */
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api",
   /**
+   * The API's WebSocket (STOMP) for real-time messaging, e.g. ws://localhost:8080/ws. Defaults to the API's origin with
+   * ws:// or wss:// and the path /ws.
+   */
+  realtimeUrl:
+    process.env.NEXT_PUBLIC_REALTIME_URL ??
+    (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api").replace(/^http/, "ws").replace(/\/api\/?$/, "/ws"),
+  /**
    * Google Maps JavaScript API key for the search map (browser key, restricted by HTTP referrer). Without it the
    * map shows a note and search still works around the searched place.
    */
