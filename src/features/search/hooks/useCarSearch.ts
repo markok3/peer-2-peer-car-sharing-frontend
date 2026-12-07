@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { searchListings, toCarSummary, type CarSummary } from "@/features/listing";
 import { unwrap } from "@/lib/api/apiResult";
 import { isInBounds } from "@/lib/geo";
@@ -43,6 +44,7 @@ export const resultCardId = (carId: string) => `car-result-${carId}`;
  * toggle.
  */
 export function useCarSearch() {
+  const router = useRouter();
   const place = useSearchPlace();
   const [filters, setFilters] = useState<SearchFilters>(defaultSearchFilters);
   const [hoveredCarId, setHoveredCarId] = useState<string | null>(null);
@@ -108,6 +110,17 @@ export function useCarSearch() {
     }
   };
 
+  const openCar = (carId: string) => router.push(`/cars/${carId}`);
+
+  /** A pin was clicked: the first click opens its popup, a click on the open car's pin opens the car page. */
+  const onPinClick = (carId: string) => {
+    if (carId === selectedCar?.id) {
+      openCar(carId);
+    } else {
+      selectCar(carId);
+    }
+  };
+
   return {
     place,
     filters,
@@ -123,6 +136,8 @@ export function useCarSearch() {
     setHoveredCarId,
     selectedCar,
     selectCar,
+    onPinClick,
+    openCar,
     /** The map settled after loading, a pan or a zoom: search the area in view. */
     onMapAreaChange: setArea,
     mobileView,

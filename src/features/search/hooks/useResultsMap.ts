@@ -91,7 +91,7 @@ export function useResultsMap(place: SearchPlace, onAreaChange: (area: SearchAre
     const y = (northEast.lat() - point.latitude) / (northEast.lat() - southWest.lat());
     return {
       anchorLeft: x < 0.3 ? "-2rem" : x > 0.7 ? "calc(-100% + 2rem)" : "-50%",
-      anchorTop: y < 0.55 ? "1.5rem" : "calc(-100% - 1.5rem)",
+      anchorTop: y < 0.5 ? "1.5rem" : "calc(-100% - 1.5rem)",
     };
   };
 
