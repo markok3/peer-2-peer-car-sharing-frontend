@@ -10,6 +10,27 @@ export type BookingStatus =
   | "EXPIRED"
   | "CANCELLED";
 
+/** Backend `EarlyReturnStatus`: only `REQUESTED` is open. */
+export type EarlyReturnStatus = "REQUESTED" | "ACCEPTED" | "DECLINED" | "WITHDRAWN" | "LAPSED";
+
+/** Backend `EarlyReturnResponse`: the renter's latest request to return the car early, and the host's answer. */
+export type EarlyReturn = {
+  status: EarlyReturnStatus;
+  /** The day the renter asked to return (the trip's return day once accepted), yyyy-MM-dd. */
+  returnDate: string;
+  /** The return day the renter booked, yyyy-MM-dd. */
+  bookedReturnDate: string;
+  daysGivenBack: number;
+  requestedAt: string;
+  renterMessage: string | null;
+  answeredAt: string | null;
+  hostMessage: string | null;
+  /** Accepted only: what the host gave back (0 for nothing). */
+  refundAmount: number | null;
+  /** Open only: the most the host may give back (the price of the days returned). */
+  maxRefundAmount: number | null;
+};
+
 /**
  * Backend `BookingResponse`: a booking as its renter and host see it. The car fields are the car as it was when the
  * renter booked; they are null on bookings made before trips had them.
@@ -21,9 +42,9 @@ export type Booking = {
   hostId: string;
   /** Pick-up day, yyyy-MM-dd. */
   startDate: string;
-  /** Return day, yyyy-MM-dd. */
+  /** Return day, yyyy-MM-dd (earlier than booked once the host accepted an early return). */
   endDate: string;
-  /** Days charged: from the pick-up day to the return day. */
+  /** Days from the pick-up day to the return day (fewer than were paid for after an early return). */
   days: number;
   totalPriceAmount: number;
   totalPriceCurrency: string;
@@ -51,4 +72,6 @@ export type Booking = {
   /** The host's first name and profile photo thumbnail; null until the backend knows the host's profile. */
   hostFirstName: string | null;
   hostPhotoUrl: string | null;
+  /** The renter's latest request to return early; null if they never asked. */
+  earlyReturn: EarlyReturn | null;
 };

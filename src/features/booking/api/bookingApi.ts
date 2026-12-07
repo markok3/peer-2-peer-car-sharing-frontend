@@ -5,6 +5,7 @@ import { queryString } from "@/lib/api/queryString";
 import type { Booking, BookingStatus } from "../models/Booking";
 import type { CancelBookingRequest } from "../models/CancelBookingRequest";
 import type { CreateBookingRequest } from "../models/CreateBookingRequest";
+import type { AcceptEarlyReturnRequest, RequestEarlyReturnRequest } from "../models/EarlyReturnRequests";
 
 // Bookings and trips (`/v1/bookings`), backend module `booking`.
 
@@ -46,5 +47,34 @@ export async function cancelBooking(bookingId: string, request: CancelBookingReq
   return callApi<Booking>(`/v1/bookings/${encodeURIComponent(bookingId)}/cancellation`, {
     method: "POST",
     body: request,
+  });
+}
+
+/** The renter of a trip under way asks to return the car on an earlier day. */
+export async function requestEarlyReturn(bookingId: string, request: RequestEarlyReturnRequest) {
+  return callApi<Booking>(`/v1/bookings/${encodeURIComponent(bookingId)}/early-return`, {
+    method: "POST",
+    body: request,
+  });
+}
+
+/** The renter withdraws their open request to return early. */
+export async function withdrawEarlyReturn(bookingId: string) {
+  return callApi<Booking>(`/v1/bookings/${encodeURIComponent(bookingId)}/early-return/withdrawal`, { method: "POST" });
+}
+
+/** The host accepts the early return, optionally giving back part of the unused days. */
+export async function acceptEarlyReturn(bookingId: string, request: AcceptEarlyReturnRequest) {
+  return callApi<Booking>(`/v1/bookings/${encodeURIComponent(bookingId)}/early-return/acceptance`, {
+    method: "POST",
+    body: request,
+  });
+}
+
+/** The host keeps the booked return day. */
+export async function declineEarlyReturn(bookingId: string, message: string | null) {
+  return callApi<Booking>(`/v1/bookings/${encodeURIComponent(bookingId)}/early-return/decline`, {
+    method: "POST",
+    body: { message },
   });
 }
