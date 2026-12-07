@@ -3,11 +3,17 @@ import { formatMoney, formatShortDate } from "@/lib/format";
 import type { RootState } from "@/store/store";
 import type { Money } from "../models/HostBalance";
 import type { HostBalanceTile, HostEarning, HostEarningView } from "../models/HostEarning";
+import type { Payout, PayoutView } from "../models/Payout";
 
 export const selectBalancesState = (state: RootState) => state.balances.state;
 export const selectBalancesError = (state: RootState) => state.balances.error;
 const selectBalance = (state: RootState) => state.balances.balance;
 const selectEarnings = (state: RootState) => state.balances.earnings;
+const selectPayoutList = (state: RootState) => state.balances.payouts;
+export const selectPayoutAccount = (state: RootState) => state.balances.payoutAccount;
+export const selectPayoutAccountState = (state: RootState) => state.balances.payoutAccountState;
+export const selectPayoutAccountBusy = (state: RootState) => state.balances.payoutAccountBusy;
+export const selectPayoutAccountError = (state: RootState) => state.balances.payoutAccountError;
 
 const money = (value: Money) => formatMoney(value.amount, value.currency);
 const day = (iso: string) => formatShortDate(new Date(iso));
@@ -58,5 +64,26 @@ export const selectEarningViews = createSelector([selectEarnings], (earnings): H
       earned: money(earning.net),
       refundedLabel: earning.refunded.amount > 0 ? `${money(earning.refunded)} refunded to the renter` : null,
       statusLabel: statusLabel(earning),
+    })),
+);
+
+const PAYOUT_STATUS: Record<Payout["status"], string> = {
+  REQUESTED: "On its way",
+  SENT: "Sent",
+  FAILED: "Delayed",
+  OFFSET: "Paid what you owed",
+};
+
+/** The host's payouts, newest first, ready to show. */
+export const selectPayoutViews = createSelector([selectPayoutList], (payouts): PayoutView[] =>
+  [...payouts]
+    .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))
+    .map((payout) => ({
+      ...payout,
+      car: payout.carName ?? "Your car",
+      dates: payout.tripStart && payout.tripEnd ? `${day(payout.tripStart)} – ${day(payout.tripEnd)}` : "",
+      total: money(payout.amount),
+      date: day(payout.sentAt ?? payout.requestedAt),
+      statusLabel: PAYOUT_STATUS[payout.status],
     })),
 );
