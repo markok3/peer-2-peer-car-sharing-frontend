@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Car, CircleAlert, Pause, Play, Plus } from "lucide-react";
+import { CalendarDays, Car, CircleAlert, Pause, Play, Plus, ShieldAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,6 +111,14 @@ export function MyListings() {
                       <Link href={`/host/calendar?car=${listing.id}`}>
                         <CalendarDays />
                         Calendar
+                      </Link>
+                    </Button>
+                  )}
+                  {listing.status !== "IN_PROGRESS" && (
+                    <Button asChild variant="outline">
+                      <Link href={`/host/vehicles/${listing.id}/damage`}>
+                        <ShieldAlert />
+                        Damage
                       </Link>
                     </Button>
                   )}

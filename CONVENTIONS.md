@@ -62,7 +62,7 @@ src/
 │   ├── listing/                   # Cars, photos, pricing, availability    (backend: listing)
 │   ├── search/                    # Search bar, filters, results, map
 │   ├── booking/                   # Checkout, trips                        (backend: booking)
-│   ├── inspections/               # Check-in/out wizard: photos, dashboard, damage (backend: inspections)
+│   ├── inspections/               # Check-in/out wizard (photos, dashboard, damage) and the car damage register (backend: inspections)
 │   ├── messaging/                 # Inbox and trip conversations
 │   ├── reviews/                   # Ratings and reviews of cars, hosts, guests
 │   ├── favourites/                # Saved cars: the heart, the Favourites page (backend: favourites)
@@ -205,3 +205,4 @@ Renters save cars with the heart, like Turo and Airbnb. Backend module `favourit
 - **Page** `/favourites` (renter login, `proxy.ts`): `FavouritesView` with `FavouritesSkeleton`, empty state and retry. `FavouriteCard` shows the backend's copy of the car (name, cover thumbnail, city, price per day); paused cars say "Not available right now", delisted ones "No longer listed", both dimmed and without a link. Removing shows a toast with Undo; removed cars stay in `favourites.list` and are hidden through `saved`, so Undo brings them back in place. "Favourites" in the renter menu and the header heart link here.
 - Screenshots: `docs/screenshots/favourites-v1/`.
 
+- **Car damage register** (`damage-register-v1-plan.md` in the backend's `docs/inspections/`). Renters tick the car's known damage that is still there and add new damage (each with its own photos and note) in the inspection's damage step; new damage enters the car's register when the inspection is completed. The car page shows the known damage (`KnownDamageSection`), the host sees the register at `/host/vehicles/[carId]/damage` (`CarDamageRegister`) and marks damage as repaired, which keeps it in the history (never deleted). Photos are downscaled in the browser before upload (`lib/images/downscaleImage.ts`, longest edge 2560px); Media still makes the thumbnail and the larger sizes.
