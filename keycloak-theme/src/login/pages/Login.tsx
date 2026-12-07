@@ -15,7 +15,7 @@ type LoginContext = Extract<KcContext, { pageId: "login.ftl" }>;
 const COPY = {
   renter: { title: "Welcome back", description: "Log in to book cars and manage your trips." },
   host: { title: "Welcome back, host", description: "Log in to manage your cars, trips and payouts." },
-  staff: { title: "Staff login", description: "Verify licenses and manage accounts." },
+  staff: { title: "Staff login", description: "Answer support cases and help renters and hosts." },
 };
 
 /** Keycloak's login.ftl: email and password, posted to Keycloak (the app never sees the password). */

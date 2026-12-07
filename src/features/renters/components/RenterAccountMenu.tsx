@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Menu, UserRound } from "lucide-react";
 import { PersonAvatar } from "@/components/avatar/PersonAvatar";
@@ -48,9 +49,10 @@ export function RenterAccountMenuButton({
  * A guest gets log in and sign up; a renter gets trips and the account; someone logged in to the host portal is
  * sent back there, because a host login is not a renter account. Login links are plain <a>, not <Link>, so they are
  * never prefetched: they start the Keycloak login. For a renter it also mounts `MessagingLive` (the chat connection on
- * every page of the site) and shows unread messages on the button and the Inbox item.
+ * every page of the site) and shows unread messages on the button and the Inbox item. `supportBadge` is a slot on the
+ * Support item, filled by the header with the support feature's unread badge; it is shown to renters only.
  */
-export async function RenterAccountMenu() {
+export async function RenterAccountMenu({ supportBadge }: { supportBadge?: ReactNode }) {
   const account = await getCurrentAccount();
 
   const renter = account?.kind === "renter";
@@ -89,7 +91,10 @@ export async function RenterAccountMenu() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link href="/help">Contact support</Link>
+              <Link href="/support">
+                Support
+                {supportBadge}
+              </Link>
             </DropdownMenuItem>
             <LogOutMenuItem />
           </>
@@ -130,7 +135,10 @@ export async function RenterAccountMenu() {
               <Link href="/how-it-works">How it works</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href="/help">Contact support</Link>
+              <Link href="/support">
+                Support
+                {supportBadge}
+              </Link>
             </DropdownMenuItem>
           </>
         )}

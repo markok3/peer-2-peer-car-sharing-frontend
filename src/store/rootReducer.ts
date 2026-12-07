@@ -11,6 +11,7 @@ import { paymentsReducer } from "@/features/payments";
 import { rentersReducer } from "@/features/renters";
 import { reviewsReducer } from "@/features/reviews";
 import { searchReducer } from "@/features/search";
+import { supportReducer } from "@/features/support";
 
 /** One slice per feature, registered under the feature's name. */
 export const rootReducer = combineReducers({
@@ -26,4 +27,5 @@ export const rootReducer = combineReducers({
   favourites: favouritesReducer,
   reviews: reviewsReducer,
   dashboard: dashboardReducer,
+  support: supportReducer,
 });

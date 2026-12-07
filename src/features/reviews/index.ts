@@ -6,6 +6,7 @@ export { CategoryAverages } from "./components/CategoryAverages";
 export { HostReviewsSkeleton, HostReviewsView } from "./components/HostReviewsView";
 export { RenterReviewsCard } from "./components/RenterReviewsCard";
 export { StarRating } from "./components/StarRating";
+export { StarRatingInput } from "./components/StarRatingInput";
 export { TripReviewCard } from "./components/TripReviewCard";
 export type { RatingSummary } from "./models/RatingSummary";
 export type { TripReview } from "./models/TripReview";
