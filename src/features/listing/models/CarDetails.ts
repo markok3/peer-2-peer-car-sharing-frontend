@@ -1,4 +1,5 @@
 import type { BookableCar } from "@/features/booking";
+import type { PublicDelivery } from "./Delivery";
 import type { PublicHost } from "./PublicListing";
 
 export type CarSpecKind = "seats" | "doors" | "fuel" | "transmission" | "body";
@@ -30,6 +31,8 @@ export type CarDetails = {
   rules: { kind: CarRuleKind; allowed: boolean; title: string; description: string }[];
   /** "Hosted by": first name and photo; null until the backend knows the host's profile. */
   host: PublicHost | null;
+  /** How the host delivers the car: to addresses within a radius, and at airports. */
+  delivery: PublicDelivery;
   /** Null when the listing has no price or availability (not bookable). */
   booking: BookableCar | null;
 };
