@@ -61,9 +61,9 @@ export function DatePicker({
           variant="outline"
           disabled={disabled}
           aria-invalid={invalid || undefined}
-          className={cn("w-full justify-between font-normal", !selected && "text-muted-foreground")}
+          className={cn("w-full min-w-0 justify-between font-normal", !selected && "text-muted-foreground")}
         >
-          {selected ? format(selected, "d MMMM yyyy") : placeholder}
+          <span className="truncate">{selected ? format(selected, "d MMM yyyy") : placeholder}</span>
           <CalendarIcon className="opacity-50" />
         </Button>
       </PopoverTrigger>

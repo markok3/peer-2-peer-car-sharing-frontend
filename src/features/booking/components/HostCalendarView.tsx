@@ -13,7 +13,14 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useHostCalendar } from "../hooks/useHostCalendar";
-import { calendarModifierClassNames, calendarModifiers, hostCanCancel, lastDayOf } from "../models/hostCalendarDays";
+import {
+  calendarModifierClassNames,
+  calendarModifiers,
+  hostCanCancel,
+  isoDay,
+  isPastFreeOrBlocked,
+  lastDayOf,
+} from "../models/hostCalendarDays";
 import { formatTripDate } from "../models/tripDates";
 import { BlockDatesForm } from "./BlockDatesForm";
 import { BookedDaysDialog } from "./BookedDaysDialog";
@@ -128,6 +135,7 @@ export function HostCalendarView() {
                 onMonthChange={view.setMonth}
                 selected={view.selected}
                 onSelect={view.setSelected}
+                disabled={(day) => calendar !== null && isPastFreeOrBlocked(calendar, isoDay(day), view.today)}
                 modifiers={calendarModifiers(calendar)}
                 modifiersClassNames={calendarModifierClassNames}
                 className="w-full p-0 [--cell-size:--spacing(11)]"
@@ -163,7 +171,9 @@ export function HostCalendarView() {
                 : "Select days"}
             </CardTitle>
             {!selection && (
-              <CardDescription>Pick one day or a range to block it, or to see its trip or requests.</CardDescription>
+              <CardDescription>
+                Pick one day or a range from today on to block it, or a trip&apos;s day to see it.
+              </CardDescription>
             )}
           </CardHeader>
           {selection && calendar && (
