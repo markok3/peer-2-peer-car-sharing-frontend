@@ -5,7 +5,7 @@ import { z } from "zod";
 /** "+389 70 123 456" → "+38970123456". */
 export const normalizePhone = (value: string) => value.replace(/[\s()-]/g, "");
 
-/** Step "Mobile number"; `code` is checked only once a code was sent (verification by SMS turned on). */
+/** Step "Mobile number"; `code` is checked only once a code was sent. */
 export const mobileNumberSchema = z
   .object({
     phoneNumber: z
@@ -54,3 +54,9 @@ export const emailPreferencesSchema = z.object({
   tipsAndOffers: z.boolean(),
 });
 export type EmailPreferencesValues = z.infer<typeof emailPreferencesSchema>;
+
+/** Settings → Notifications → Text messages. */
+export const smsPreferencesSchema = z.object({
+  tripUpdates: z.boolean(),
+});
+export type SmsPreferencesValues = z.infer<typeof smsPreferencesSchema>;
