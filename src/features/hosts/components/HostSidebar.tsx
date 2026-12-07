@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,8 +16,13 @@ import {
 import { HostAccountMenu, HostAccountMenuSkeleton } from "./HostAccountMenu";
 import { HostSidebarNav } from "./HostSidebarNav";
 
+type HostSidebarProps = {
+  /** Slot on the navigation's Support item (the support feature's unread badge, filled by the portal layout). */
+  supportBadge?: ReactNode;
+};
+
 /** Sidebar of the host portal: logo with a "Host" badge, the portal navigation and the host's account menu. */
-export function HostSidebar() {
+export function HostSidebar({ supportBadge }: HostSidebarProps) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="flex-row items-center gap-2 p-3">
@@ -29,7 +34,7 @@ export function HostSidebar() {
       <SidebarContent>
         {/* The current path is only known at request time on dynamic pages (/host/vehicles/[carId]/...). */}
         <Suspense fallback={<HostSidebarNavSkeleton />}>
-          <HostSidebarNav />
+          <HostSidebarNav supportBadge={supportBadge} />
         </Suspense>
       </SidebarContent>
       <SidebarFooter>

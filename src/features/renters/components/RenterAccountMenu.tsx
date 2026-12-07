@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Menu, UserRound } from "lucide-react";
 import { PersonAvatar } from "@/components/avatar/PersonAvatar";
@@ -14,7 +15,6 @@ import {
 import { authRoutes } from "@/config/authRoutes";
 import { getCurrentAccount, LogOutMenuItem } from "@/features/auth";
 import { MessagingLive, UnreadMessagesBadge, UnreadMessagesDot } from "@/features/messaging";
-import { SupportUnreadBadge } from "@/features/support";
 
 /**
  * The round menu button of the renter site's header. Also the placeholder while the session is read. A logged-in
@@ -49,9 +49,10 @@ export function RenterAccountMenuButton({
  * A guest gets log in and sign up; a renter gets trips and the account; someone logged in to the host portal is
  * sent back there, because a host login is not a renter account. Login links are plain <a>, not <Link>, so they are
  * never prefetched: they start the Keycloak login. For a renter it also mounts `MessagingLive` (the chat connection on
- * every page of the site) and shows unread messages on the button and the Inbox item.
+ * every page of the site) and shows unread messages on the button and the Inbox item. `supportBadge` is a slot on the
+ * Support item, filled by the header with the support feature's unread badge; it is shown to renters only.
  */
-export async function RenterAccountMenu() {
+export async function RenterAccountMenu({ supportBadge }: { supportBadge?: ReactNode }) {
   const account = await getCurrentAccount();
 
   const renter = account?.kind === "renter";
@@ -92,7 +93,7 @@ export async function RenterAccountMenu() {
             <DropdownMenuItem asChild>
               <Link href="/support">
                 Support
-                <SupportUnreadBadge className="ml-auto" />
+                {supportBadge}
               </Link>
             </DropdownMenuItem>
             <LogOutMenuItem />
@@ -136,7 +137,7 @@ export async function RenterAccountMenu() {
             <DropdownMenuItem asChild>
               <Link href="/support">
                 Support
-                <SupportUnreadBadge className="ml-auto" />
+                {supportBadge}
               </Link>
             </DropdownMenuItem>
           </>

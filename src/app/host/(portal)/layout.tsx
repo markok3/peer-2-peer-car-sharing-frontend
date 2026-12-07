@@ -3,6 +3,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { HostSidebar } from "@/features/hosts/server";
 import { MessagingLive } from "@/features/messaging";
+import { SupportUnreadSidebarBadge } from "@/features/support";
 
 /**
  * The host portal: its own layout with a sidebar, separate from the renter site. Every page under it needs a host
@@ -13,7 +14,7 @@ export default function HostPortalLayout({ children }: LayoutProps<"/host">) {
   return (
     <SidebarProvider className="mode-host">
       <MessagingLive side="host" />
-      <HostSidebar />
+      <HostSidebar supportBadge={<SupportUnreadSidebarBadge />} />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" />

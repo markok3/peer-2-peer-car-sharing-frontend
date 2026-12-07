@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -23,7 +24,6 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useUnreadMessages } from "@/features/messaging";
-import { SupportUnreadSidebarBadge } from "@/features/support";
 
 const NAV = [
   { href: "/host", label: "Dashboard", icon: LayoutDashboard },
@@ -38,8 +38,13 @@ const NAV = [
   { href: "/host/settings", label: "Settings", icon: Settings },
 ] as const;
 
-/** Main navigation of the host portal. Client component to highlight the current page and count unread messages and support replies. */
-export function HostSidebarNav() {
+type HostSidebarNavProps = {
+  /** Slot on the Support item: the page puts the support feature's unread badge here. */
+  supportBadge?: ReactNode;
+};
+
+/** Main navigation of the host portal. Client component to highlight the current page and count unread messages. */
+export function HostSidebarNav({ supportBadge }: HostSidebarNavProps) {
   const pathname = usePathname();
   const unreadMessages = useUnreadMessages();
   return (
@@ -63,7 +68,7 @@ export function HostSidebarNav() {
                   {unreadMessages > 99 ? "99+" : unreadMessages}
                 </SidebarMenuBadge>
               )}
-              {href === "/host/support" && <SupportUnreadSidebarBadge />}
+              {href === "/host/support" && supportBadge}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
