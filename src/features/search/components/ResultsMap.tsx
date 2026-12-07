@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CarSearch } from "../hooks/useCarSearch";
 import { useAreaWithoutMap, useResultsMap } from "../hooks/useResultsMap";
+import { SaveCarButton } from "./SaveCarButton";
 
 type ResultsMapProps = {
   search: CarSearch;
@@ -94,7 +95,12 @@ function ResultsGoogleMap({ search }: { search: CarSearch }) {
             clickable
           >
             <div className="relative w-64">
-              <CarCard car={selectedCar} variant="compact" className="shadow-lg" />
+              <CarCard
+                car={selectedCar}
+                variant="compact"
+                action={<SaveCarButton car={selectedCar} />}
+                className="shadow-lg"
+              />
               <Button
                 variant="overlay"
                 size="icon"
