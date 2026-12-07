@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getCurrentAccount } from "@/features/auth";
-import { CarDetails, CarDetailsSkeleton } from "@/features/listing";
+import { CarDetailsSkeleton } from "@/features/listing";
 import { SearchBar } from "@/features/search";
+import { CarPageContent } from "./_components/CarPageContent";
 
 export const metadata: Metadata = {
   title: "Car details",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 /** Reads the car id and the session (both per request), so it renders inside the page's <Suspense>. */
 async function CarDetailsForViewer({ params }: { params: PageProps<"/cars/[carId]">["params"] }) {
   const [{ carId }, account] = await Promise.all([params, getCurrentAccount()]);
-  return <CarDetails carId={carId} viewer={account?.kind ?? null} />;
+  return <CarPageContent carId={carId} viewer={account?.kind ?? null} />;
 }
 
 /** The car page: photos, specs, features, rules and the booking box (Turo's vehicle page). */
