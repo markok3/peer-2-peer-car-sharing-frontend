@@ -9,10 +9,18 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import type { CarCollection } from "../models/CarCollection";
+import type { CarSummary } from "../models/CarSummary";
 import { CarCard } from "./CarCard";
 
 /** One home page row: title, "View all", arrows and a horizontally scrolling set of car cards. */
-export function CarCollectionCarousel({ collection }: { collection: CarCollection }) {
+export function CarCollectionCarousel({
+  collection,
+  carAction,
+}: {
+  collection: CarCollection;
+  /** What each card shows over its photo (the page puts the save button there). */
+  carAction?: (car: CarSummary) => React.ReactNode;
+}) {
   return (
     <section aria-labelledby={`collection-${collection.id}`}>
       <Carousel opts={{ align: "start", slidesToScroll: "auto" }}>
@@ -33,7 +41,13 @@ export function CarCollectionCarousel({ collection }: { collection: CarCollectio
         <CarouselContent className="py-1">
           {collection.cars.map((car) => (
             <CarouselItem key={car.id} className="basis-[80%] sm:basis-1/2 lg:basis-1/3 xl:basis-1/4">
-              <CarCard car={car} variant="compact" priceUnit={collection.priceUnit} className="h-full" />
+              <CarCard
+                car={car}
+                variant="compact"
+                priceUnit={collection.priceUnit}
+                action={carAction?.(car)}
+                className="h-full"
+              />
             </CarouselItem>
           ))}
         </CarouselContent>
