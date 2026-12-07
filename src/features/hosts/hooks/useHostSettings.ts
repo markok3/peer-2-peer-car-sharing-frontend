@@ -6,7 +6,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { applyServerErrors } from "@/lib/forms/applyServerErrors";
 import { useAppSelector } from "@/store/hooks";
-import { emailPreferencesSchema, type EmailPreferencesValues } from "../schemas/hostStepSchemas";
+import {
+  emailPreferencesSchema,
+  smsPreferencesSchema,
+  type EmailPreferencesValues,
+  type SmsPreferencesValues,
+} from "../schemas/hostStepSchemas";
 import { selectHostInitials } from "../store/hostsSelectors";
 import { useHostAccount } from "./useHostAccount";
 
@@ -53,6 +58,37 @@ export function useHostEmailPreferences() {
       try {
         await settings.host.saveEmailPreferences(values);
         toast.success("Email preferences saved");
+      } catch (error) {
+        applyServerErrors(form, error);
+      }
+    }),
+    saving: settings.host.busy || form.formState.isSubmitting,
+    dirty: form.formState.isDirty,
+    saveError: settings.account ? (settings.host.error?.message ?? null) : null,
+  };
+}
+
+/** Settings → Notifications for hosts: the text message switch, saved with its own button. */
+export function useHostSmsPreferences() {
+  const settings = useHostSettingsAccount();
+  const saved = settings.account?.smsPreferences;
+  const form = useForm<SmsPreferencesValues>({
+    resolver: zodResolver(smsPreferencesSchema),
+    defaultValues: { tripUpdates: true },
+  });
+
+  const { reset } = form;
+  useEffect(() => {
+    if (saved) reset(saved);
+  }, [saved, reset]);
+
+  return {
+    ...settings,
+    form,
+    onSubmit: form.handleSubmit(async (values) => {
+      try {
+        await settings.host.saveSmsPreferences(values);
+        toast.success("Text message preferences saved");
       } catch (error) {
         applyServerErrors(form, error);
       }

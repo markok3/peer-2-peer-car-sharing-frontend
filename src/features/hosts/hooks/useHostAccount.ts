@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { ChangePayoutAccountRequest } from "../models/HostRequests";
+import type { SmsPreferences } from "../models/SmsPreferences";
 import { selectHostAccount, selectHostsBusy, selectHostsError, selectHostStepsDone } from "../store/hostsSelectors";
 import { clearHostError } from "../store/hostsSlice";
 import {
@@ -12,6 +13,7 @@ import {
   closeHostAccount,
   fetchHostAccount,
   saveHostEmailPreferences,
+  saveHostSmsPreferences,
   savePayoutAccount,
   saveProfilePhoto,
   sendPhoneCode,
@@ -38,7 +40,7 @@ export function useHostAccount() {
     saveProfilePhoto: useCallback((imageId: string) => dispatch(saveProfilePhoto(imageId)).unwrap(), [dispatch]),
     sendPhoneCode: useCallback((phoneNumber: string) => dispatch(sendPhoneCode(phoneNumber)).unwrap(), [dispatch]),
     verifyPhone: useCallback(
-      (phoneNumber: string, code: string | null) => dispatch(verifyPhone({ phoneNumber, code })).unwrap(),
+      (phoneNumber: string, code: string) => dispatch(verifyPhone({ phoneNumber, code })).unwrap(),
       [dispatch],
     ),
     savePayoutAccount: useCallback(
@@ -49,6 +51,10 @@ export function useHostAccount() {
     activate: useCallback(() => dispatch(activateHost()).unwrap(), [dispatch]),
     saveEmailPreferences: useCallback(
       (preferences: EmailPreferences) => dispatch(saveHostEmailPreferences(preferences)).unwrap(),
+      [dispatch],
+    ),
+    saveSmsPreferences: useCallback(
+      (preferences: SmsPreferences) => dispatch(saveHostSmsPreferences(preferences)).unwrap(),
       [dispatch],
     ),
     close: useCallback(() => dispatch(closeHostAccount()).unwrap(), [dispatch]),

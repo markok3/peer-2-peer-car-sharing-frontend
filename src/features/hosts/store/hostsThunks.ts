@@ -5,6 +5,7 @@ import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { EmailChangeValues, NameValues } from "@/lib/forms/accountSchemas";
 import * as hostsApi from "../api/hostsApi";
 import type { ChangePayoutAccountRequest } from "../models/HostRequests";
+import type { SmsPreferences } from "../models/SmsPreferences";
 
 /** Wraps a server action that returns the updated account into a thunk that rejects with the API error. */
 function accountThunk<Arg>(type: string, call: (arg: Arg) => ReturnType<typeof hostsApi.getMyHostAccount>) {
@@ -23,7 +24,7 @@ export const saveProfilePhoto = accountThunk<string>("hosts/saveProfilePhoto", (
   hostsApi.changeProfilePhoto(imageId),
 );
 
-export const verifyPhone = accountThunk<{ phoneNumber: string; code: string | null }>("hosts/verifyPhone", (arg) =>
+export const verifyPhone = accountThunk<{ phoneNumber: string; code: string }>("hosts/verifyPhone", (arg) =>
   hostsApi.verifyPhoneNumber(arg.phoneNumber, arg.code),
 );
 
@@ -39,6 +40,10 @@ export const activateHost = accountThunk<void>("hosts/activate", () => hostsApi.
 
 export const saveHostEmailPreferences = accountThunk<EmailPreferences>("hosts/saveEmailPreferences", (preferences) =>
   hostsApi.changeEmailPreferences(preferences),
+);
+
+export const saveHostSmsPreferences = accountThunk<SmsPreferences>("hosts/saveSmsPreferences", (preferences) =>
+  hostsApi.changeSmsPreferences(preferences),
 );
 
 export const closeHostAccount = accountThunk<void>("hosts/closeAccount", () => hostsApi.closeMyHostAccount());
