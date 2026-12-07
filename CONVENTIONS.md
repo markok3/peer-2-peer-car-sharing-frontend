@@ -2,7 +2,8 @@
 
 Next.js (App Router) + TypeScript + Tailwind CSS v4 + shadcn/ui + Redux Toolkit.
 The backend is the Spring Modulith app in `../peer-2-peer-car-sharing` (modules `renters`, `hosts`, `listing`, `booking`).
-Login is Keycloak (realms `renters`, `hosts`, `staff`) through Auth.js / NextAuth v5; see "Auth" below.
+Login is Keycloak (realms `renters` and `hosts`) through Auth.js / NextAuth v5; see "Auth" below. Staff (realm `staff`)
+work in the separate staff console `../peer-2-peer-car-sharing-staff` (port 3001), not in this app.
 Next.js-specific agent notes are in `AGENTS.md`.
 
 > Scope: do not build features (pages, slices, API calls) until Marko asks for them.
@@ -288,3 +289,22 @@ Backend plans: `../peer-2-peer-car-sharing/docs/booking/delivery-v1-research-and
 - **Check-out:** delivered trips get the wizard step "Where you left it" (`ParkingSpotStep`, `useParkingSpotStep`): pin
   from the phone's position or starting at the delivery place, note, `PARKING` photo (required at airports). The review
   and the host's trip page show it (`InspectionDetails`).
+
+## Support (renters and hosts ask for help)
+
+Plans: `../peer-2-peer-car-sharing/docs/support/support-system-v2-plan-in-app-messaging.md`, then
+`support-system-v3-separate-staff-app.md` (staff answer in the separate staff console, not here).
+- **Routes:** renters `/support`, `/support/new?bookingId=`, `/support/[caseId]` (renter login, in `RENTER_PATHS` of
+  `proxy.ts`); hosts `/host/support`, `/host/support/new`, `/host/support/[caseId]` in the portal. Both sides share
+  feature `support`; `SupportSide` picks paths and topics (`topicsFor`).
+- **Entry points:** "Support" in `RenterAccountMenu` and the host sidebar (with `SupportUnreadBadge` /
+  `SupportUnreadSidebarBadge`: requests with an unread reply), and `GetHelpButton` on both sides' trip page (opens a
+  request about that trip).
+- **New request** (`NewCaseView`, `useNewCaseForm`, RHF + zod `newCaseSchema`): `SafetyNotice` first ("In danger? Call
+  112", and the roadside number from `NEXT_PUBLIC_ROADSIDE_PHONE` when set), then topic, subject, optional trip,
+  message.
+- **Conversation** (`CaseView`, `useCaseThread`): the public thread (oldest to newest, older pages by cursor), replies
+  (`CaseReplyBox`), "My problem is solved", and `RateCaseCard` (1–5 stars and a comment) once solved. Read markers move
+  forward when the thread is shown.
+- **No WebSocket:** `usePolling` reloads an open thread every 5 s (not once closed) and the list and badges every
+  60 s, only while the tab is visible.
