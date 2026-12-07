@@ -2,7 +2,6 @@
 export type OnboardingItem =
   | "PROFILE_PHOTO"
   | "PHONE_NUMBER"
-  | "DRIVER_LICENSE"
   | "PAYOUT_ACCOUNT"
   | "CONTRACTOR_AGREEMENT";
 
@@ -23,14 +22,6 @@ export type HostAccount = {
   } | null;
   /** The verified mobile number; null until verified. */
   phoneNumber: string | null;
-  driverLicense: {
-    country: string;
-    numberLastDigits: string;
-    firstName: string;
-    lastName: string;
-    dateOfBirth: string;
-    expiresOn: string;
-  } | null;
   payoutAccount: { iban: string; accountHolder: string } | null;
   agreement: { version: string; acceptedOn: string } | null;
   missingForActivation: OnboardingItem[];

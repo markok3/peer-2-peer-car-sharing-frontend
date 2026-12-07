@@ -20,3 +20,12 @@ export function defaultTripDates(car: BookableCar, now: Date) {
 
 /** "12 Dec" */
 export const formatTripDate = (date: string) => format(parseISO(date), "d MMM");
+
+/** "12 Dec 2026" */
+export const formatLongTripDate = (date: string) => format(parseISO(date), "d MMM yyyy");
+
+/** "Tue 2 Mar, 10:00" in the browser's time zone, for a request's deadline (an ISO instant). */
+export const formatDeadline = (instant: string) => format(parseISO(instant), "EEE d MMM, HH:mm");
+
+/** Today as yyyy-MM-dd in the browser's time zone. */
+export const todayIso = () => toIsoDate(new Date());

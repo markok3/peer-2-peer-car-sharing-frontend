@@ -15,6 +15,8 @@ const alertVariants = cva(
           "border-success/30 bg-success-soft text-success-soft-foreground *:data-[slot=alert-description]:text-success-soft-foreground/90",
         warning:
           "border-warning/40 bg-warning-soft text-warning-soft-foreground *:data-[slot=alert-description]:text-warning-soft-foreground/90",
+        primary:
+          "border-primary/30 bg-primary-soft text-primary-soft-foreground *:data-[slot=alert-description]:text-primary-soft-foreground/90",
         info: "border-info/30 bg-info-soft text-info-soft-foreground *:data-[slot=alert-description]:text-info-soft-foreground/90",
         error:
           "border-destructive/30 bg-destructive-soft text-destructive-soft-foreground *:data-[slot=alert-description]:text-destructive-soft-foreground/90",

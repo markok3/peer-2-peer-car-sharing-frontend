@@ -1,4 +1,13 @@
-/** Backend `RenterAccountResponse`. */
+/** Backend `LicenseCheckResponse`: the renter's latest automatic driver's license check. */
+export type LicenseCheck = {
+  status: "STARTED" | "IN_REVIEW" | "APPROVED" | "RETRY_NEEDED";
+  /** Why the renter should check again; only for RETRY_NEEDED. */
+  retryHint: string | null;
+  startedAt: string;
+  decidedAt: string | null;
+};
+
+/** Backend `RenterAccountResponse`. The license is only ever filled in by the ID verification provider. */
 export type RenterAccount = {
   id: string;
   firstName: string;
@@ -6,9 +15,16 @@ export type RenterAccount = {
   email: string;
   driverLicense: {
     number: string;
-    issuedOn: string;
+    issuedOn: string | null;
     expiresOn: string;
     verified: boolean;
   } | null;
+  licenseCheck: LicenseCheck | null;
   status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+};
+
+/** Backend `LicenseCheckStartResponse`: where to send the renter to take the photos. */
+export type LicenseCheckStart = {
+  checkId: string;
+  url: string;
 };

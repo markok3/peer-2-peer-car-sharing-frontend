@@ -61,7 +61,7 @@ export function useMonthlyTripsStep(onSaved: () => void) {
   };
 }
 
-/** Step "Car availability": notice, shortest and longest trip, and the daily price. */
+/** Step "Car availability": how renters book, notice, shortest and longest trip, and the daily price. */
 export function useAvailabilityStep(onSaved: () => void) {
   const actions = useListingActions();
   const saved = actions.listing;
@@ -69,6 +69,7 @@ export function useAvailabilityStep(onSaved: () => void) {
     resolver: zodResolver(availabilityStepSchema),
     defaultValues: {
       advanceNotice: saved?.availability?.advanceNotice ?? "ONE_DAY",
+      bookingMode: saved?.availability?.bookingMode ?? "INSTANT",
       minTripDays: saved?.availability?.minTripDays ?? 1,
       maxTripDays: saved?.availability?.maxTripDays ?? 30,
       price: saved?.dailyPrice ? String(saved.dailyPrice.amount) : "",
@@ -84,6 +85,7 @@ export function useAvailabilityStep(onSaved: () => void) {
           minTripDays: values.minTripDays,
           maxTripDays: values.maxTripDays,
           dailyPrice: { amount: Number(values.price), currency: values.currency },
+          bookingMode: values.bookingMode,
         });
         onSaved();
       } catch (error) {

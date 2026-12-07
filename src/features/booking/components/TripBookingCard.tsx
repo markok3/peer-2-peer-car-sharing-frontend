@@ -1,9 +1,8 @@
 "use client";
 
-import { CalendarCheck, Gauge, LogIn, MapPin } from "lucide-react";
+import { ArrowRight, Gauge, Hourglass, LogIn, MapPin, Zap } from "lucide-react";
 import { Controller } from "react-hook-form";
 import { DatePicker } from "@/components/forms/DatePicker";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -12,7 +11,6 @@ import { Spinner } from "@/components/ui/spinner";
 import type { AccountKind } from "@/features/auth";
 import { formatPrice } from "@/lib/format";
 import type { BookableCar } from "../models/BookableCar";
-import { formatTripDate } from "../models/tripDates";
 import { useTripBooking } from "../hooks/useTripBooking";
 
 type TripBookingCardProps = {
@@ -23,7 +21,10 @@ type TripBookingCardProps = {
 
 const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
-/** The booking box of a car page (Turo's "Your trip" card): price, trip dates, total, pick-up and distance, Book. */
+/**
+ * The booking box of a car page (Turo's "Your trip" card): price, instant or request, trip dates (days already
+ * taken are greyed out), total, pick-up and distance, and Continue to checkout.
+ */
 export function TripBookingCard({ car, viewer }: TripBookingCardProps) {
   const booking = useTripBooking(car, viewer);
   const { control } = booking.form;
@@ -42,104 +43,90 @@ export function TripBookingCard({ car, viewer }: TripBookingCardProps) {
             for {days(booking.trip.days)}
           </p>
         )}
+        {booking.instant ? (
+          <p className="flex items-center gap-1.5 text-body-sm font-medium">
+            <Zap className="size-4 fill-current text-highlight" /> Book instantly
+          </p>
+        ) : (
+          <p className="flex items-center gap-1.5 text-body-sm text-muted-foreground">
+            <Hourglass className="size-4" /> The host answers requests within 24 hours
+          </p>
+        )}
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5 px-6 pb-6">
-        {booking.booked ? (
-          <Alert variant="success">
-            <CalendarCheck />
-            <AlertTitle>You booked this car</AlertTitle>
-            <AlertDescription className="flex flex-col items-start gap-3">
-              <span>
-                {formatTripDate(booking.booked.startDate)} to {formatTripDate(booking.booked.endDate)},{" "}
-                {days(booking.booked.days)}:{" "}
-                {formatPrice(booking.booked.totalPriceAmount, booking.booked.totalPriceCurrency)} in total. The
-                booking is confirmed.
-              </span>
-              <Button variant="outline" size="sm" onClick={booking.bookOtherDates}>
-                Book other dates
-              </Button>
-            </AlertDescription>
-          </Alert>
-        ) : (
-          <form className="flex flex-col gap-5" noValidate onSubmit={booking.onSubmit}>
-            <FieldSet>
-              <FieldLegend>Your trip</FieldLegend>
-              <FieldGroup className="gap-4">
-                <Controller
-                  name="startDate"
-                  control={control}
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="trip-start">Trip start</FieldLabel>
-                      <DatePicker
-                        id="trip-start"
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        startMonth={booking.calendar.startMonth}
-                        endMonth={booking.calendar.endMonth}
-                        disabledDays={{ before: booking.calendar.earliestStart }}
-                        invalid={fieldState.invalid}
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  )}
-                />
-                <Controller
-                  name="endDate"
-                  control={control}
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="trip-end">Trip end</FieldLabel>
-                      <DatePicker
-                        id="trip-end"
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        startMonth={booking.calendar.startMonth}
-                        endMonth={booking.calendar.endMonth}
-                        disabledDays={{ before: booking.calendar.earliestStart }}
-                        invalid={fieldState.invalid}
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  )}
-                />
-              </FieldGroup>
-              <FieldDescription>
-                Trips of {car.minTripDays === car.maxTripDays ? days(car.minTripDays) : `${car.minTripDays} to ${days(car.maxTripDays)}`}.
-                Book at least {car.advanceNoticeLabel} ahead.
-              </FieldDescription>
-            </FieldSet>
-
-            {booking.errorMessage && (
-              <Alert variant="error">
-                <AlertDescription>{booking.errorMessage}</AlertDescription>
-              </Alert>
-            )}
-
-            {booking.canBook ? (
-              <Button type="submit" size="lg" className="w-full" disabled={booking.busy}>
-                {booking.busy && <Spinner />} Book this car
-              </Button>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {/* A plain link, not <Link>: the login route starts the Keycloak login and must not be prefetched. */}
-                <Button asChild size="lg" className="w-full">
-                  <a href={booking.loginHref}>
-                    <LogIn /> Log in to book
-                  </a>
-                </Button>
-                {booking.loggedInAsHost && (
-                  <p className="text-caption text-muted-foreground">
-                    You are logged in as a host. Cars are booked with a renter account.
-                  </p>
+        <form className="flex flex-col gap-5" noValidate onSubmit={booking.onSubmit}>
+          <FieldSet>
+            <FieldLegend>Your trip</FieldLegend>
+            <FieldGroup className="gap-4">
+              <Controller
+                name="startDate"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="trip-start">Trip start</FieldLabel>
+                    <DatePicker
+                      id="trip-start"
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      startMonth={booking.calendar.startMonth}
+                      endMonth={booking.calendar.endMonth}
+                      disabledDays={booking.calendar.startDisabled}
+                      invalid={fieldState.invalid}
+                    />
+                    <FieldError errors={[fieldState.error]} />
+                  </Field>
                 )}
-              </div>
-            )}
-          </form>
-        )}
+              />
+              <Controller
+                name="endDate"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="trip-end">Trip end</FieldLabel>
+                    <DatePicker
+                      id="trip-end"
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      startMonth={booking.calendar.startMonth}
+                      endMonth={booking.calendar.endMonth}
+                      disabledDays={booking.calendar.endDisabled}
+                      invalid={fieldState.invalid}
+                    />
+                    <FieldError errors={[fieldState.error]} />
+                  </Field>
+                )}
+              />
+            </FieldGroup>
+            <FieldDescription>
+              Trips of {car.minTripDays === car.maxTripDays ? days(car.minTripDays) : `${car.minTripDays} to ${days(car.maxTripDays)}`}.
+              Book at least {car.advanceNoticeLabel} ahead.
+            </FieldDescription>
+          </FieldSet>
+
+          {booking.canBook ? (
+            <Button type="submit" size="lg" className="w-full" disabled={booking.busy}>
+              {booking.busy && <Spinner />} Continue <ArrowRight />
+            </Button>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {/* A plain link, not <Link>: the login route starts the Keycloak login and must not be prefetched.
+                  It comes back to checkout with the chosen dates. */}
+              <Button asChild size="lg" className="w-full">
+                <a href={booking.loginHref}>
+                  <LogIn /> Log in to book
+                </a>
+              </Button>
+              {booking.loggedInAsHost && (
+                <p className="text-caption text-muted-foreground">
+                  You are logged in as a host. Cars are booked with a renter account.
+                </p>
+              )}
+            </div>
+          )}
+        </form>
 
         <Separator />
 

@@ -57,7 +57,7 @@ export async function RenterAccountMenu() {
               <Link href="/inbox">Inbox</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href="/account/profile">Account</Link>
+              <Link href="/account/verification">Driver&apos;s license</Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>

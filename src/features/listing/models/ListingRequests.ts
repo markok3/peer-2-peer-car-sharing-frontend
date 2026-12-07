@@ -1,5 +1,6 @@
 import type {
   AdvanceNotice,
+  BookingMode,
   BodyTypeCode,
   CarUsage,
   FeatureCode,
@@ -35,6 +36,7 @@ export type SetAvailabilityRequest = {
   minTripDays: number;
   maxTripDays: number;
   dailyPrice: Money;
+  bookingMode: BookingMode;
 };
 
 /** Backend `DescribeVehicleRequest`. */

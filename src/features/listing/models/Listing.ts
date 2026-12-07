@@ -1,5 +1,6 @@
 import type {
   AdvanceNotice,
+  BookingMode,
   BodyTypeCode,
   CarUsage,
   FeatureCode,
@@ -36,7 +37,12 @@ export type Listing = {
   sharingGoals: SharingGoal[];
   carUsage: CarUsage | null;
   monthlySharingTarget: MonthlySharingTarget | null;
-  availability: { advanceNotice: AdvanceNotice; minTripDays: number; maxTripDays: number } | null;
+  availability: {
+    advanceNotice: AdvanceNotice;
+    minTripDays: number;
+    maxTripDays: number;
+    bookingMode: BookingMode;
+  } | null;
   dailyPrice: Money | null;
   rentalTerms: {
     minAge: number;

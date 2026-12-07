@@ -2,14 +2,13 @@
 
 import { useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import type { ChangePayoutAccountRequest, SubmitDriverLicenseRequest } from "../models/HostRequests";
+import type { ChangePayoutAccountRequest } from "../models/HostRequests";
 import { selectHostAccount, selectHostsBusy, selectHostsError, selectHostStepsDone } from "../store/hostsSelectors";
 import { clearHostError } from "../store/hostsSlice";
 import {
   acceptHostAgreement,
   activateHost,
   fetchHostAccount,
-  saveDriverLicense,
   savePayoutAccount,
   saveProfilePhoto,
   sendPhoneCode,
@@ -37,10 +36,6 @@ export function useHostAccount() {
     sendPhoneCode: useCallback((phoneNumber: string) => dispatch(sendPhoneCode(phoneNumber)).unwrap(), [dispatch]),
     verifyPhone: useCallback(
       (phoneNumber: string, code: string | null) => dispatch(verifyPhone({ phoneNumber, code })).unwrap(),
-      [dispatch],
-    ),
-    saveDriverLicense: useCallback(
-      (request: SubmitDriverLicenseRequest) => dispatch(saveDriverLicense(request)).unwrap(),
       [dispatch],
     ),
     savePayoutAccount: useCallback(

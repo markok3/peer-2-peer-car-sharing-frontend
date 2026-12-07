@@ -4,7 +4,6 @@ export type WizardStepId =
   | "car"
   | "profile-photo"
   | "mobile-number"
-  | "drivers-license"
   | "goals"
   | "monthly-trips"
   | "availability"
@@ -33,7 +32,6 @@ export const wizardSteps: WizardStep[] = [
   { id: "car", title: "Your car", owner: "listing", listingStep: "CAR" },
   { id: "profile-photo", title: "Profile photo", owner: "host" },
   { id: "mobile-number", title: "Mobile number", owner: "host" },
-  { id: "drivers-license", title: "Driver's license", owner: "host" },
   { id: "goals", title: "Your goals", owner: "listing", listingStep: "GOALS", optional: true },
   { id: "monthly-trips", title: "Monthly trips", owner: "listing", listingStep: "MONTHLY_TRIPS", optional: true },
   { id: "availability", title: "Car availability", owner: "listing", listingStep: "AVAILABILITY" },
