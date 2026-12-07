@@ -1,7 +1,7 @@
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { HostSidebar } from "@/features/hosts";
+import { HostSidebar } from "@/features/hosts/server";
 
 /**
  * The host portal: its own layout with a sidebar, separate from the renter site. Every page under it needs a host
