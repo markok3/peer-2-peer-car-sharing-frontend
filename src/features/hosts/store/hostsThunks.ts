@@ -2,7 +2,7 @@ import { unwrap } from "@/lib/api/apiResult";
 import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import * as hostsApi from "../api/hostsApi";
-import type { ChangePayoutAccountRequest, SubmitDriverLicenseRequest } from "../models/HostRequests";
+import type { ChangePayoutAccountRequest } from "../models/HostRequests";
 
 /** Wraps a server action that returns the updated account into a thunk that rejects with the API error. */
 function accountThunk<Arg>(type: string, call: (arg: Arg) => ReturnType<typeof hostsApi.getMyHostAccount>) {
@@ -23,10 +23,6 @@ export const saveProfilePhoto = accountThunk<string>("hosts/saveProfilePhoto", (
 
 export const verifyPhone = accountThunk<{ phoneNumber: string; code: string | null }>("hosts/verifyPhone", (arg) =>
   hostsApi.verifyPhoneNumber(arg.phoneNumber, arg.code),
-);
-
-export const saveDriverLicense = accountThunk<SubmitDriverLicenseRequest>("hosts/saveDriverLicense", (request) =>
-  hostsApi.submitDriverLicense(request),
 );
 
 export const savePayoutAccount = accountThunk<ChangePayoutAccountRequest>("hosts/savePayoutAccount", (request) =>

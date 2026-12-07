@@ -133,7 +133,7 @@ keycloak-theme/                    # Separate Vite project: the Keycloak login t
 
 ## List your car (host portal)
 
-Turo-style, resumable wizard: `/host/vehicles` (My cars: status, continue setup, pause, resume), `/host/vehicles/new` (continue or start), `/host/vehicles/[carId]/setup?step=<id>` (the wizard). Feature `listing` owns the wizard (`ListingWizard`, `useListingWizard`, `models/WizardStep.ts`) and the car steps; feature `hosts` owns the host steps (profile photo, mobile number, driver's license, payout), which hosts who were already active do not see; feature `media` owns uploads (`useImageUpload`). Each step is a `<form>` with `WizardStepHeader`, shadcn fields, `StepError` and `WizardActions` (`src/components/wizard`). Backend design: `../peer-2-peer-car-sharing/docs/listing/listing-wizard-v1-step-by-step.md`.
+Turo-style, resumable wizard: `/host/vehicles` (My cars: status, continue setup, pause, resume), `/host/vehicles/new` (continue or start), `/host/vehicles/[carId]/setup?step=<id>` (the wizard). Feature `listing` owns the wizard (`ListingWizard`, `useListingWizard`, `models/WizardStep.ts`) and the car steps; feature `hosts` owns the host steps (profile photo, mobile number, payout; hosts have no driver's license), which hosts who were already active do not see; feature `media` owns uploads (`useImageUpload`). Each step is a `<form>` with `WizardStepHeader`, shadcn fields, `StepError` and `WizardActions` (`src/components/wizard`). Backend design: `../peer-2-peer-car-sharing/docs/listing/listing-wizard-v1-step-by-step.md`.
 
 ## Home page cars
 

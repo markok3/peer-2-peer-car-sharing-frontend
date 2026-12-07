@@ -2,7 +2,7 @@
 
 import { callApi } from "@/lib/api/serverApi";
 import type { HostAccount } from "../models/HostAccount";
-import type { ChangePayoutAccountRequest, SubmitDriverLicenseRequest } from "../models/HostRequests";
+import type { ChangePayoutAccountRequest } from "../models/HostRequests";
 
 /** The logged-in host's own account (`/v1/hosts/me`), backend module `hosts`. */
 export async function getMyHostAccount() {
@@ -21,10 +21,6 @@ export async function requestPhoneCode(phoneNumber: string) {
 /** Saves the mobile number; `code` only while verification by SMS is turned on. */
 export async function verifyPhoneNumber(phoneNumber: string, code: string | null) {
   return callApi<HostAccount>("/v1/hosts/me/phone-number", { method: "PUT", body: { phoneNumber, code } });
-}
-
-export async function submitDriverLicense(request: SubmitDriverLicenseRequest) {
-  return callApi<HostAccount>("/v1/hosts/me/driver-license", { method: "PUT", body: request });
 }
 
 export async function changePayoutAccount(request: ChangePayoutAccountRequest) {
