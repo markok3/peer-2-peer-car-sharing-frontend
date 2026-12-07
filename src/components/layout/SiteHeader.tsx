@@ -32,7 +32,7 @@ export function SiteHeader({ children, fluid = false }: SiteHeaderProps) {
           </Button>
           <ThemeToggle />
           <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex">
-            <Link href="/favorites" aria-label="Favourites">
+            <Link href="/favourites" aria-label="Favourites">
               <Heart />
             </Link>
           </Button>
