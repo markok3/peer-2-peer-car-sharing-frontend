@@ -152,6 +152,18 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
                 <span className="font-semibold">Total</span>
                 <span className="text-price tabular-nums">{total}</span>
               </div>
+              {car.securityDeposit && (
+                <div className="flex flex-col gap-1 rounded-lg bg-muted p-3">
+                  <div className="flex justify-between gap-4 font-medium tabular-nums">
+                    <span>Security deposit</span>
+                    <span>{formatPrice(car.securityDeposit.amount, car.securityDeposit.currency)}</span>
+                  </div>
+                  <p className="text-caption text-muted-foreground">
+                    Not part of the total: you hold it on your card before the trip starts. We release it 24 hours
+                    after you return the car, unless the host reports damage by then.
+                  </p>
+                </div>
+              )}
             </>
           )}
           {checkout.errorMessage && (
@@ -188,8 +200,9 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
                 />
                 <FieldContent>
                   <FieldLabel htmlFor="checkout-claim-terms" className="text-caption font-normal text-muted-foreground">
-                    If I damage the car and accept the host&apos;s claim, or your team approves it, and I don&apos;t pay
-                    it within 7 days, you may charge this card for it.
+                    {car.securityDeposit
+                      ? "You may renew the security deposit hold on this card while my trip needs it, and use it for a damage claim I accept or your team approves. If the deposit doesn't cover the claim and I don't pay the rest within 7 days, you may charge this card for it."
+                      : "If I damage the car and accept the host's claim, or your team approves it, and I don't pay it within 7 days, you may charge this card for it."}
                   </FieldLabel>
                   <FieldError errors={[fieldState.error]} />
                 </FieldContent>

@@ -115,6 +115,7 @@ export function toCarDetails(listing: PublicListing): CarDetails {
             advanceNoticeLabel: advanceNoticeLabels[availability.advanceNotice],
             city,
             dailyMileageLimit: terms?.dailyMileageLimit ?? null,
+            securityDeposit: listing.securityDeposit ?? null,
             delivery: {
               near: location ? { latitude: location.latitude, longitude: location.longitude } : null,
               address: listing.delivery?.address ?? null,

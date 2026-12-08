@@ -32,6 +32,8 @@ export type PublicListing = {
   } | null;
   /** How the host delivers the car: radius and fees to addresses, airport handovers. */
   delivery: PublicDelivery;
+  /** Security deposit v1: what renters hold on their card for this car; null for none. */
+  securityDeposit: Money | null;
   features: FeatureCode[];
   description: string | null;
   /** In display order, cover photo first. */
