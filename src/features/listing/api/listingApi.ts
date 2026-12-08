@@ -5,7 +5,7 @@ import { queryString } from "@/lib/api/queryString";
 import { callApi, callPublicApi } from "@/lib/api/serverApi";
 import type { Airport, ChangeDeliveryRequest, DeliverySettingsData } from "../models/Delivery";
 import type { HomeCollections } from "../models/HomeCollections";
-import type { Listing } from "../models/Listing";
+import type { Listing, Money } from "../models/Listing";
 import type { ListingBrowseRequest, ListingCitiesRequest, ListingFilter } from "../models/ListingBrowseRequest";
 import type { ListingCity } from "../models/ListingCity";
 import type { ListingSearchRequest } from "../models/ListingSearchRequest";
@@ -76,6 +76,11 @@ export async function pauseListing(listingId: string) {
 /** Delivery v1: to the renter's address within a radius, and airport handovers, with the host's fees. */
 export async function changeDelivery(listingId: string, request: ChangeDeliveryRequest) {
   return callApi<Listing>(`/v1/listings/${listingId}/delivery`, { method: "PUT", body: request });
+}
+
+/** Security deposit v1: what renters hold on their card for this car (a whole amount); null asks for none. */
+export async function changeSecurityDeposit(listingId: string, amount: Money | null) {
+  return callApi<Listing>(`/v1/listings/${listingId}/security-deposit`, { method: "PUT", body: { amount } });
 }
 
 /** The host's delivery settings page: the car and the airports to choose from, in one call from the browser. */
