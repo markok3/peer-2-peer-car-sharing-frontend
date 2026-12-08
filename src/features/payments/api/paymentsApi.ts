@@ -6,6 +6,7 @@ import type { CardSetup } from "../models/CardSetup";
 import type { ClaimCharge } from "../models/ClaimCharge";
 import type { PaymentMethod } from "../models/PaymentMethod";
 import type { PaymentsConfig } from "../models/PaymentsConfig";
+import type { SecurityDeposit } from "../models/SecurityDeposit";
 import type { TripAuthorization, TripAuthorizationRequest } from "../models/TripAuthorization";
 import type { TripPayment } from "../models/TripPayment";
 
@@ -86,4 +87,21 @@ export async function payClaimCharge(claimId: string, paymentMethodId: string) {
 /** After 3-D Secure: the backend reads the payment from the provider. */
 export async function confirmClaimCharge(claimId: string) {
   return callApi<ClaimCharge>(`${claimChargePath(claimId)}/confirmation`, { method: "POST" });
+}
+
+/** A trip's security deposit, for its renter or host (security deposit v1); no content when the car asks for none. */
+export async function getTripDeposit(bookingId: string) {
+  return callApi<SecurityDeposit | null>(`/v1/payments/trip-deposits/${encodeURIComponent(bookingId)}`);
+}
+
+const myTripDepositPath = (bookingId: string) => `/v1/payments/me/trip-deposits/${encodeURIComponent(bookingId)}`;
+
+/** Puts the deposit on hold on one of my saved cards, or renews the hold; the amount comes from the booking. */
+export async function holdTripDeposit(bookingId: string, paymentMethodId: string) {
+  return callApi<SecurityDeposit>(`${myTripDepositPath(bookingId)}/hold`, { method: "POST", body: { paymentMethodId } });
+}
+
+/** After my bank's confirmation (3-D Secure): reads the hold again from the payment provider. */
+export async function confirmTripDeposit(bookingId: string) {
+  return callApi<SecurityDeposit>(`${myTripDepositPath(bookingId)}/confirmation`, { method: "POST" });
 }

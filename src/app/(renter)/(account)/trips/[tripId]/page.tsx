@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { TripView, TripViewSkeleton } from "@/features/booking";
 import { TripClaimCard } from "@/features/claims";
+import { TripDepositCard } from "@/features/payments";
 import { GetHelpButton } from "@/features/support";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ async function TripForId({ params }: { params: PageProps<"/trips/[tripId]">["par
       side="renter"
       getHelp={<GetHelpButton side="renter" bookingId={tripId} />}
       damageClaim={<TripClaimCard bookingId={tripId} side="renter" />}
+      securityDeposit={<TripDepositCard bookingId={tripId} side="renter" />}
     />
   );
 }
