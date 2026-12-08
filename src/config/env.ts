@@ -22,6 +22,12 @@ export const env = {
    */
   sameDayBooking: process.env.NEXT_PUBLIC_SAME_DAY_BOOKING !== "false",
   /**
+   * Testing only: the car may come back on its pick-up day, so one trip can be booked, started, checked out and ended
+   * today (and an early return can be asked for the pick-up day). Mirrors the backend's SAME_DAY_RETURN (both on unless
+   * set to "false"); set both to false in production.
+   */
+  sameDayReturn: process.env.NEXT_PUBLIC_SAME_DAY_RETURN !== "false",
+  /**
    * Stripe's publishable key (pk_test_... in development). Public by design; the secret key lives only in the
    * backend. Without it the fake card fields are used.
    */
