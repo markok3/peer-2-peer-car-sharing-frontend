@@ -223,6 +223,16 @@ export const selectAttentionItems = createSelector(
           action: "Continue",
           urgent: false,
         });
+      } else if (listing.status === "REMOVED") {
+        items.push({
+          id: `removed-${listing.id}`,
+          kind: "removed",
+          title: `We removed your ${listingTitle(listing)}`,
+          description: "Renters can't find or book it. We emailed you why; ask us to look again if we got it wrong.",
+          href: `/host/support/new?listingId=${listing.id}`,
+          action: "Ask us",
+          urgent: true,
+        });
       } else if (listing.status === "PAUSED") {
         items.push({
           id: `paused-${listing.id}`,

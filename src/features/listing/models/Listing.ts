@@ -5,6 +5,7 @@ import type {
   CarUsage,
   FeatureCode,
   FuelTypeCode,
+  ListingRemovalReason,
   ListingStatus,
   ListingStepCode,
   MonthlySharingTarget,
@@ -72,4 +73,6 @@ export type Listing = {
   requiredSafetyStandardsVersion: string;
   /** How the host delivers the car (delivery v1). */
   delivery: ListingDelivery;
+  /** Why our team removed the car, while it is `REMOVED` (support v6). */
+  removal: { reason: ListingRemovalReason; statement: string; removedAt: string } | null;
 };
