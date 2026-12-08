@@ -9,12 +9,6 @@ export const selectSupportList = createSelector([selectSupport], (support) => ({
   error: support.list.error,
 }));
 
-/** My requests split into the ones still going and the ones done. */
-export const selectGroupedCases = createSelector([selectSupportList], ({ cases }) => ({
-  active: cases.filter((supportCase) => supportCase.status !== "SOLVED" && supportCase.status !== "CLOSED"),
-  done: cases.filter((supportCase) => supportCase.status === "SOLVED" || supportCase.status === "CLOSED"),
-}));
-
 export const selectSupportCase = (state: RootState, caseId: string) => state.support.cases[caseId];
 
 export const selectCaseThread = (state: RootState, caseId: string) => state.support.threads[caseId];
