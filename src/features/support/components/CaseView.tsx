@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, CheckCircle2, RotateCw, TriangleAlert } from "lucide-react";
+import { ArrowLeft, CalendarDays, Car, CheckCircle2, RotateCw, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -87,6 +87,12 @@ export function CaseView({ side, caseId }: { side: SupportSide; caseId: string }
               <CalendarDays className="size-4" aria-hidden="true" />
               {supportCase.trip.carName ?? "Trip"}, {tripDate(supportCase.trip.startDate)} to{" "}
               {tripDate(supportCase.trip.endDate)}
+            </span>
+          )}
+          {supportCase.listing && (
+            <span className="inline-flex items-center gap-1">
+              <Car className="size-4" aria-hidden="true" />
+              {supportCase.listing.carName ?? "Your car"}
             </span>
           )}
           {supportCase.agentFirstName && <span>· {supportCase.agentFirstName} from support is on it</span>}

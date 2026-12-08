@@ -11,6 +11,8 @@ export type SupportCase = {
   subject: string;
   status: CaseStatus;
   trip: CaseTrip | null;
+  /** The car the case is about (hosts, support v6). */
+  listing: { listingId: string; carName: string | null } | null;
   /** The first name of the agent on it, once one is. */
   agentFirstName: string | null;
   lastPreview: string | null;

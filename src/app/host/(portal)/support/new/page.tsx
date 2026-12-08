@@ -7,11 +7,20 @@ export const metadata: Metadata = {
 };
 
 async function NewCaseForTrip({ searchParams }: Pick<PageProps<"/host/support/new">, "searchParams">) {
-  const { bookingId } = await searchParams;
-  return <NewCaseView side="host" bookingId={typeof bookingId === "string" ? bookingId : null} />;
+  const { bookingId, listingId } = await searchParams;
+  return (
+    <NewCaseView
+      side="host"
+      bookingId={typeof bookingId === "string" ? bookingId : null}
+      listingId={typeof listingId === "string" ? listingId : null}
+    />
+  );
 }
 
-/** A new support request; `?bookingId=` attaches a trip of the host's cars (from the trip page). */
+/**
+ * A new support request; `?bookingId=` attaches a trip of the host's cars (from the trip page), `?listingId=` one of
+ * the host's cars (from a car we removed, or the email about it).
+ */
 export default function HostNewSupportCasePage({ searchParams }: PageProps<"/host/support/new">) {
   return (
     <div className="mx-auto w-full max-w-2xl">
