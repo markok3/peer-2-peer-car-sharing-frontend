@@ -12,8 +12,8 @@ import { supportCasePath, type CaseAbout, type SupportSide } from "../models/Sup
 import { newCaseSchema, type NewCaseInput } from "../schemas/newCaseSchema";
 import { openCase } from "../store/supportThunks";
 
-/** The "Contact support" form: opens the request and goes to its page. */
-export function useNewCaseForm(side: SupportSide, about: CaseAbout) {
+/** The "Contact support" form: opens the request and goes to it in Messages (`onOpened` closes a dialog). */
+export function useNewCaseForm(side: SupportSide, about: CaseAbout, onOpened?: () => void) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -28,6 +28,8 @@ export function useNewCaseForm(side: SupportSide, about: CaseAbout) {
     try {
       const supportCase = await dispatch(openCase({ input, about })).unwrap();
       toast.success("Your request is with our support team.");
+      form.reset();
+      onOpened?.();
       router.push(supportCasePath(side, supportCase.id));
     } catch (error) {
       applyServerErrors(form, error);

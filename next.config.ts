@@ -17,6 +17,19 @@ const nextConfig: NextConfig = {
   // Keycloak's login pages, assets and endpoints under the app's own origin: the login looks and behaves like part
   // of the app (same URL, same cookies), and the login page can switch realms without a reload. In production a
   // reverse proxy in front of both does the same.
+  // Support requests live in Messages (support v6 slice 4). The old support pages, which emails still link to, send
+  // there: the list to the inbox's Support filter, a request (its id is a UUID, unlike /support/new) to its panel.
+  async redirects() {
+    const caseId = ":caseId([0-9a-fA-F-]{36})";
+    return [
+      { source: "/support", destination: "/inbox?filter=support", permanent: false },
+      { source: `/support/${caseId}`, destination: "/inbox/support/:caseId", permanent: false },
+      { source: "/inbox/support", destination: "/inbox?filter=support", permanent: false },
+      { source: "/host/support", destination: "/host/messages?filter=support", permanent: false },
+      { source: `/host/support/${caseId}`, destination: "/host/messages/support/:caseId", permanent: false },
+      { source: "/host/messages/support", destination: "/host/messages?filter=support", permanent: false },
+    ];
+  },
   async rewrites() {
     return [{ source: "/auth/:path*", destination: `${keycloakInternalUrl}/:path*` }];
   },

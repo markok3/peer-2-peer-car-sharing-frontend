@@ -64,7 +64,7 @@ src/
 │   ├── search/                    # Search bar, filters, results, map
 │   ├── booking/                   # Checkout, trips                        (backend: booking)
 │   ├── inspections/               # Check-in/out wizard (photos, dashboard, damage) and the car damage register (backend: inspections)
-│   ├── messaging/                 # Inbox and trip conversations
+│   ├── messaging/                 # Inbox and trip conversations (support requests join through its slots)
 │   ├── reviews/                   # Trip reviews (renter ⇄ host), car page reviews, host's /host/reviews (backend: reviews)
 │   ├── favourites/                # Saved cars: the heart, the Favourites page (backend: favourites)
 │   ├── payments/                  # Payment methods, paying for trips, refunds
@@ -73,6 +73,7 @@ src/
 ├── components/
 │   ├── ui/                        # shadcn/ui components, restyled for Midnight Pink
 │   ├── layout/                    # SiteHeader (renter side), SiteFooter, BrandLogo, ThemeToggle
+│   ├── inbox/                     # MessagesInbox: messaging's inbox with support's requests (both inbox layouts)
 │   └── providers/                 # AppProviders, StoreProvider, ThemeProvider
 ├── config/                        # env.ts, serverEnv.ts (server-only Keycloak settings), authRoutes.ts, site.ts
 ├── lib/
@@ -216,7 +217,7 @@ Renters save cars with the heart, like Turo and Airbnb. Backend module `favourit
 
 ## Messaging (renter and host chat)
 
-Plans: `../peer-2-peer-car-sharing/docs/messaging/messaging-v1-plan.md`, then `messaging-v2-photos-and-live-new-chats.md` (photos, live everywhere). One chat per renter and host pair, opened by the backend when a booking is requested or confirmed; the platform's notices about that pair's trips show inside it. Renters: `/inbox` (and `/inbox?with={hostId}` from a trip); hosts: `/host/messages`. Both use `MessagingLayout` (list left, open chat right, one at a time on phones).
+Plans: `../peer-2-peer-car-sharing/docs/messaging/messaging-v1-plan.md`, then `messaging-v2-photos-and-live-new-chats.md` (photos, live everywhere). One chat per renter and host pair, opened by the backend when a booking is requested or confirmed; the platform's notices about that pair's trips show inside it. Renters: `/inbox` (and `/inbox?with={hostId}` from a trip); hosts: `/host/messages`. Both use `MessagingLayout` (list left, open chat right, one at a time on phones), through `components/inbox/MessagesInbox.tsx`, which adds support requests to the list (`section` slot, filters All / Trips / Support) and "Contact support" to its header (see Support).
 - **Live on every page (v2):** `MessagingLive` (mounted by the host portal layout and, for renter logins, by `RenterAccountMenu`) keeps the connection open and the inbox loaded on every page, so a booking's new conversation and new messages arrive wherever the user is: sonner toasts ("New conversation with …", or the counterpart's message when that chat is not open, with an "Open" action), unread badges (`useUnreadMessages`: host sidebar's Messages, renter menu's Inbox and a dot on the menu button). One connection per tab (`api/realtimeConnection.ts`: reference-counted, closed 5 s after the last listener, so page changes don't reconnect). Store-backed parts render as the server did until hydrated (`useHydrated`), because `MessagingLive` can fill the store before a streamed part of the page hydrates.
 - **Photos (v2):** the composer's photo button, paste or drop uploads JPEG/PNG/WebP at once through the media feature's `useImageUpload("PUBLIC")` (thumbnails with a spinner, remove button, refused ones marked and not sent); Send waits for uploads. A message is text, up to 10 photos, or both (`messageSchema`). `MessagePhotos` shows one photo at its shape or two columns, a skeleton while processing (pushed `MESSAGE_UPDATED` fills it in), and opens the large variant in a `Dialog`. Photo-only messages preview as "📷 Photo" (`messagePreview`).
 - **Real time:** STOMP over WebSocket at `env.realtimeUrl` (`NEXT_PUBLIC_REALTIME_URL`, else derived from the API URL: `/api` becomes `/ws`). The browser never holds the access token, so `useRealtimeMessaging` asks the `getRealtimeTicket` server action for a single-use 30-second ticket before each (re)connect and sends it in the CONNECT `ticket` header. It subscribes only to `/user/queue/messaging` and never sends over the socket: sends, reactions and read markers are REST calls. After a reconnect it refetches the inbox and open chats (`refreshAfterReconnect`), since pushes missed while offline are not replayed.
@@ -296,20 +297,34 @@ Backend plans: `../peer-2-peer-car-sharing/docs/booking/delivery-v1-research-and
 
 Plans: `../peer-2-peer-car-sharing/docs/support/support-system-v2-plan-in-app-messaging.md`, then
 `support-system-v3-separate-staff-app.md` (staff answer in the separate staff console, not here).
-- **Routes:** renters `/support`, `/support/new?bookingId=`, `/support/[caseId]` (renter login, in `RENTER_PATHS` of
-  `proxy.ts`); hosts `/host/support`, `/host/support/new`, `/host/support/[caseId]` in the portal. Both sides share
-  feature `support`; `SupportSide` picks paths and topics (`topicsFor`).
-- **Entry points:** "Support" in `RenterAccountMenu` and the host sidebar, and "Get help" on both sides' trip page
-  (opens a request about that trip). Support meets the other features on the page (`featureDependencies`: support
-  imports only `reviews`, for the stars): `SiteHeader` fills `RenterAccountMenu`'s `supportBadge` slot with
-  `SupportUnreadBadge`, the host portal layout fills `HostSidebar`'s with `SupportUnreadSidebarBadge` (requests with
-  an unread reply), and the trip pages fill `TripView`'s `getHelp` slot with `GetHelpButton`.
-- **New request** (`NewCaseView`, `useNewCaseForm`, RHF + zod `newCaseSchema`): `SafetyNotice` first ("In danger? Call
-  112", and the roadside number from `NEXT_PUBLIC_ROADSIDE_PHONE` when set), then topic, subject, optional trip,
-  message.
-- **Conversation** (`CaseView`, `useCaseThread`): the public thread (oldest to newest, older pages by cursor), replies
-  (`CaseReplyBox`), "My problem is solved", and `RateCaseCard` (1–5 stars and a comment) once solved. Read markers move
-  forward when the thread is shown.
+- **In Messages (support v6 slice 4, plan section 7):** requests live in the inbox with the trip chats. Renters open one
+  at `/inbox/support/[caseId]`, hosts at `/host/messages/support/[caseId]`; `/support`, `/host/support` and the old
+  `/support/[caseId]` / `/host/support/[caseId]` links (emails) redirect there (`redirects()` in `next.config.ts`; a
+  case id must be a UUID, so `/support/new` stays a page). Both sides share feature `support`; `SupportSide` picks
+  paths and topics (`topicsFor`).
+- **How the two features meet:** neither imports the other. `components/inbox/MessagesInbox.tsx` (used by both inbox
+  layouts) passes `useSupportInbox(side)` into `MessagingLayout`'s `section` slot (messaging's `InboxSection`: label,
+  rows with `lastActivityAt` and a ready `SupportInboxRow`, loading, unread, empty state) and `ContactSupportButton`
+  into its `headerAction` slot. `ConversationList` sorts chats and rows together by last activity and filters them
+  (All, Trips, Support; `?filter=support` opens on Support and a later link changing it is followed). `MessagingLayout`
+  treats any deeper path (`support/<id>`) as an open panel, so phones show one side at a time.
+- **Entry points:** "Support" in `RenterAccountMenu` and the host sidebar open Messages with the Support filter;
+  "Contact support" in the inbox header, and "Get help with this trip" on both sides' trip page, open the form in a
+  `Dialog` (`ContactSupportButton`, the trip attached). Support meets the other features on the page
+  (`featureDependencies`: support imports only `reviews`, for the stars): `SiteHeader` fills `RenterAccountMenu`'s
+  `supportBadge` slot with `SupportUnreadBadge`, the host portal layout fills `HostSidebar`'s with
+  `SupportUnreadSidebarBadge` (requests with an unread reply), and the trip pages fill `TripView`'s `getHelp` slot with
+  `GetHelpButton`. Links from other pages and emails (`/host/support/new?listingId=`, `?bookingId=`) use the full-page
+  form (`NewCaseView`).
+- **New request** (`NewCaseForm` in the dialog and in `NewCaseView`, `useNewCaseForm`, RHF + zod `newCaseSchema`):
+  topic, subject and message, with `SafetyNotice` ("In danger? Call 112", and the roadside number from
+  `NEXT_PUBLIC_ROADSIDE_PHONE` when set) for urgent topics; the trip or car comes from where it was opened. Once sent
+  it opens in Messages.
+- **Conversation** (`CasePanel` in the Messages panel, `useCaseThread`): header like a chat's (subject, status, topic,
+  agent, "Problem solved" while open), the trip or car it is about, the public thread (oldest to newest, older pages by
+  cursor), `RateCaseCard` (1–5 stars and a comment) once solved, and the message box (`CaseReplyBox`). Solved: "Solved:
+  reply to reopen" above the box. Closed: "This case is closed", no box, and "Contact support again" (a new request
+  about the same trip or car). Read markers move forward when the thread is shown.
 - **No WebSocket:** `usePolling` reloads an open thread every 5 s (not once closed) and the list and badges every
   60 s, only while the tab is visible.
 - **Suspended and terminated accounts (support v6):** `RenterAccount` / `HostAccount` carry `restriction`
