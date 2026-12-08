@@ -17,6 +17,8 @@ export type BookableCar = {
   advanceNoticeHours: number;
   advanceNoticeLabel: string;
   city: string;
+  /** Security deposit v1: held on the renter's card from pick-up until 24 hours after the return; null for none. */
+  securityDeposit: { amount: number; currency: string } | null;
   /** Kilometres per day; null for unlimited. */
   dailyMileageLimit: number | null;
   /** Delivery v1: how the host delivers the car (radius and fees, airports). */
