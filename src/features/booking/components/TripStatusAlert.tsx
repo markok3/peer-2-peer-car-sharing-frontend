@@ -96,13 +96,20 @@ export function TripStatusAlert({ trip, side }: TripStatusAlertProps) {
             {trip.cancelReason && <span>Reason: {cancellationReasonLabel(trip.cancelReason)}.</span>}
             {trip.cancelMessage && (
               <span>
-                {(trip.cancelledBy === "HOST") === renter ? "The host wrote" : "You wrote"}: &ldquo;{trip.cancelMessage}
+                {trip.cancelledBy === "SUPPORT"
+                  ? "Our support team wrote"
+                  : (trip.cancelledBy === "HOST") === renter
+                    ? "The host wrote"
+                    : "You wrote"}
+                : &ldquo;{trip.cancelMessage}
                 &rdquo;
               </span>
             )}
             <span>
               {renter
-                ? "You weren't charged."
+                ? trip.cancelledBy === "SUPPORT"
+                  ? "You get back everything you paid."
+                  : "You weren't charged."
                 : "The days are free again on your calendar."}
             </span>
           </AlertDescription>
@@ -115,5 +122,6 @@ export function TripStatusAlert({ trip, side }: TripStatusAlertProps) {
 function cancelledTitle(trip: Booking, renter: boolean) {
   if (trip.cancelledBy === "HOST") return renter ? "The host cancelled this trip" : "You cancelled this trip";
   if (trip.cancelledBy === "RENTER") return renter ? "You cancelled this trip" : "The renter cancelled this trip";
+  if (trip.cancelledBy === "SUPPORT") return "Our support team cancelled this trip";
   return "Cancelled";
 }
