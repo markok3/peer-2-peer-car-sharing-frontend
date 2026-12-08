@@ -71,6 +71,8 @@ export type Booking = {
   tripPriceAmount: number;
   totalPriceCurrency: string;
   dailyPriceAmount: number | null;
+  /** Security deposit v1: what the car asked the renter to hold on their card when booked; null for none. */
+  securityDepositAmount: number | null;
   status: BookingStatus;
   bookingMode: "INSTANT" | "REQUEST" | null;
   placedAt: string | null;

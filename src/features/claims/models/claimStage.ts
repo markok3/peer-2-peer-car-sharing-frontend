@@ -69,15 +69,29 @@ export function claimStage(claim: StagedClaim, side: ClaimSide): ClaimStage {
   if (!owesAmount(claim.status)) {
     return { label: claim.status, variant: "neutral-soft", nextStep: "", action: null, open: false };
   }
-  const owed = formatClaimMoney(claim.payment?.amount ?? claim.owedAmount ?? claim.claimedAmount, claim.currency);
+  const owed = formatClaimMoney(claim.payment?.due ?? claim.owedAmount ?? claim.claimedAmount, claim.currency);
   const payment = claim.payment;
-  if (payment?.status === "PAID") {
+  // Security deposit v1: the renter's deposit paid the claim, all of it or the first part.
+  const fromDeposit = payment && payment.fromDeposit > 0 ? formatClaimMoney(payment.fromDeposit, claim.currency) : null;
+  if (payment?.status === "PAID" && payment.due <= 0 && fromDeposit) {
     return {
       label: "Paid",
       variant: "success-soft",
       nextStep: renter
-        ? `You paid ${owed}${payment.paidAt ? ` on ${formatClaimMoment(payment.paidAt)}` : ""}`
-        : `${claim.renterName} paid ${owed}. It's in your balance`,
+        ? `Your security deposit paid ${fromDeposit}`
+        : `${claim.renterName}'s security deposit paid ${fromDeposit}. It's in your balance`,
+      action: null,
+      open: false,
+    };
+  }
+  if (payment?.status === "PAID") {
+    const deposit = fromDeposit ? `, after the ${fromDeposit} deposit` : "";
+    return {
+      label: "Paid",
+      variant: "success-soft",
+      nextStep: renter
+        ? `You paid ${owed}${deposit}${payment.paidAt ? ` on ${formatClaimMoment(payment.paidAt)}` : ""}`
+        : `${claim.renterName} paid ${owed}${deposit}. It's in your balance`,
       action: null,
       open: false,
     };
