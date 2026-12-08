@@ -15,4 +15,15 @@ export type ClaimCharge = {
   paidAt: string | null;
   /** Only right after paying, when the bank asks for 3-D Secure. */
   clientToken: string | null;
+  /** Claims v3: when it becomes overdue (no new trips; the card is charged when the renter agreed at checkout). */
+  payBy: string;
+  overdue: boolean;
+  /** The renter agreed at checkout that their card may be charged for it. */
+  autoChargeAllowed: boolean;
+  /** When the card is charged automatically next; null when it won't be. */
+  nextAutomaticChargeAt: string | null;
+  autoAttempts: number;
+  escalatedAt: string | null;
+  /** When our protection fund paid the host; the renter still owes it until they pay. */
+  coveredAt: string | null;
 };
