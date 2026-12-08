@@ -6,5 +6,8 @@ export const supportHome = (side: SupportSide) => (side === "host" ? "/host/supp
 
 export const supportCasePath = (side: SupportSide, caseId: string) => `${supportHome(side)}/${caseId}`;
 
+/** Where a suspended or terminated account appeals. */
+export const appealPath = (side: SupportSide) => (side === "host" ? "/host/appeal" : "/appeal");
+
 export const newSupportCasePath = (side: SupportSide, bookingId?: string) =>
   `${supportHome(side)}/new${bookingId ? `?bookingId=${encodeURIComponent(bookingId)}` : ""}`;

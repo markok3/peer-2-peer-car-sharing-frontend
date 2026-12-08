@@ -1,3 +1,4 @@
+import type { AccountRestriction } from "@/models/AccountRestriction";
 import type { EmailPreferences } from "@/models/EmailPreferences";
 
 /** Backend `LicenseCheckResponse`: the renter's latest automatic driver's license check. */
@@ -22,7 +23,9 @@ export type RenterAccount = {
     verified: boolean;
   } | null;
   licenseCheck: LicenseCheck | null;
-  status: "ACTIVE" | "SUSPENDED" | "CLOSED";
+  status: "ACTIVE" | "SUSPENDED" | "CLOSED" | "TERMINATED";
+  /** Set while our team has suspended or terminated the account. */
+  restriction: AccountRestriction | null;
   /** Optional emails the renter wants (Settings → Notifications). */
   emailPreferences: EmailPreferences;
   /** A new email waiting for the renter to open its confirmation link; null when none is. */

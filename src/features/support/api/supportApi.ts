@@ -5,6 +5,7 @@ import type { ApiResult } from "@/lib/api/apiResult";
 import type { CaseMessage, CaseMessagePage } from "../models/CaseMessage";
 import type { CaseThread } from "../models/CaseThread";
 import type { SupportCase } from "../models/SupportCase";
+import type { AppealInput } from "../schemas/appealSchema";
 import type { NewCaseInput } from "../schemas/newCaseSchema";
 import type { RateCaseInput } from "../schemas/rateCaseSchema";
 
@@ -23,6 +24,17 @@ export async function openCase(input: NewCaseInput, bookingId: string | null) {
   return callApi<SupportCase>("/v1/support/cases", {
     method: "POST",
     body: { topic: input.topic, subject: input.subject.trim(), message: input.message.trim(), bookingId },
+  });
+}
+
+/**
+ * Appeals our team's suspension or termination of my account (support v6): a case with the topic APPEAL, handled by
+ * someone other than the person who decided.
+ */
+export async function openAppeal(input: AppealInput) {
+  return callApi<SupportCase>("/v1/support/cases", {
+    method: "POST",
+    body: { topic: "APPEAL", subject: input.subject, message: input.message.trim(), bookingId: null },
   });
 }
 
