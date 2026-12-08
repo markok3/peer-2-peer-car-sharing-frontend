@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, RotateCw, TriangleAlert, Undo2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -14,12 +15,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { useWithdrawClaim } from "../hooks/useClaimActions";
 import { useClaim } from "../hooks/useClaims";
 import { formatClaimDay, formatClaimMoment, formatClaimMoney } from "../models/claimFormat";
-import { tripPath, tripsPath, type ClaimSide } from "../models/ClaimSide";
+import { resolutionCentrePath, tripPath, type ClaimSide } from "../models/ClaimSide";
+import { claimStage } from "../models/claimStage";
 import { DECISION_REASON, type DamageClaim } from "../models/DamageClaim";
 import { ClaimAnswerCard } from "./ClaimAnswerCard";
 import { ClaimHistory } from "./ClaimHistory";
@@ -27,20 +30,28 @@ import { ClaimItemsCard } from "./ClaimItemsCard";
 import { ClaimViewSkeleton } from "./ClaimSkeletons";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 
-type ClaimViewProps = { claimId: string; side: ClaimSide };
+type ClaimViewProps = {
+  claimId: string;
+  side: ClaimSide;
+  /**
+   * The renter's way to pay what they owe (claims v2), put in by the page from the payments feature; `reload`
+   * shows the claim again once it is paid.
+   */
+  renderPayment?: (claim: DamageClaim, reload: () => void) => ReactNode;
+};
 
 /**
  * One damage claim: where it stands, what is claimed with the photos and the damage reported at return, the renter's
- * answer (the renter gives it here), our team's decision, and the history with comments. The host may withdraw it
- * while it is open.
+ * answer (the renter gives it here), our team's decision, paying what is owed, and the history with comments. The
+ * host may withdraw it while it is open.
  */
-export function ClaimView({ claimId, side }: ClaimViewProps) {
+export function ClaimView({ claimId, side, renderPayment }: ClaimViewProps) {
   const view = useClaim(claimId);
-  // A claim belongs to its trip: the way back is the trip (or all trips when the claim didn't load).
+  // The way back is the resolution centre, where every claim is; the trip is linked in the header.
   const back = (
     <Button asChild variant="ghost" size="sm" className="w-fit">
-      <Link href={view.claim ? tripPath(side, view.claim.bookingId) : tripsPath(side)}>
-        <ArrowLeft /> {view.claim ? "Back to the trip" : "Your trips"}
+      <Link href={resolutionCentrePath(side)}>
+        <ArrowLeft /> Resolution centre
       </Link>
     </Button>
   );
@@ -74,12 +85,16 @@ export function ClaimView({ claimId, side }: ClaimViewProps) {
 
   const claim = view.claim;
   const tripHref = tripPath(side, claim.bookingId);
+  const stage = claimStage(claim, side);
   return (
     <div className="flex flex-col gap-6">
       {back}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
-          <ClaimStatusBadge status={claim.status} side={side} />
+          <div className="flex flex-wrap items-center gap-2">
+            <ClaimStatusBadge status={claim.status} side={side} />
+            {claim.payment && <Badge variant={stage.variant}>{stage.label}</Badge>}
+          </div>
           <h1 className="text-h2 wrap-anywhere">Damage claim: {claim.carName ?? "car"}</h1>
           <p className="text-body-sm text-muted-foreground">
             {formatClaimMoney(claim.claimedAmount, claim.currency)}{" "}
@@ -93,6 +108,7 @@ export function ClaimView({ claimId, side }: ClaimViewProps) {
       </div>
 
       <StateAlert claim={claim} side={side} />
+      {side === "renter" && claim.payment && claim.payment.status !== "PAID" && renderPayment?.(claim, view.retry)}
       {side === "renter" && claim.canAnswer && <ClaimAnswerCard claim={claim} />}
       {claim.answer && (
         <Alert variant={claim.answer.answer === "ACCEPTED" ? "success" : "info"}>
@@ -158,13 +174,7 @@ function StateAlert({ claim, side }: { claim: DamageClaim; side: ClaimSide }) {
             {formatClaimMoment(claim.decision.decidedAt)}.
           </p>
           <p className="whitespace-pre-wrap">{claim.decision.note}</p>
-          {!denied && (
-            <p>
-              {side === "renter"
-                ? "Our support team contacts you about paying it."
-                : "Our support team arranges the payment with the renter."}
-            </p>
-          )}
+          {!denied && <p>{claimStage(claim, side).nextStep}.</p>}
         </AlertDescription>
       </Alert>
     );
@@ -202,9 +212,8 @@ function StateAlert({ claim, side }: { claim: DamageClaim; side: ClaimSide }) {
       return (
         <Alert variant="success">
           <AlertDescription>
-            {side === "renter"
-              ? `You accepted the claim of ${claimed}. Our support team contacts you about paying it.`
-              : `${claim.renterName} accepted the claim of ${claimed}. Our support team arranges the payment.`}
+            {side === "renter" ? "You" : claim.renterName} accepted the claim of {claimed}.{" "}
+            {claimStage(claim, side).nextStep}.
           </AlertDescription>
         </Alert>
       );
