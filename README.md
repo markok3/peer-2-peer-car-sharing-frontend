@@ -14,8 +14,8 @@ npx auth secret       # writes AUTH_SECRET into .env.local
 npm run dev           # http://localhost:3000
 ```
 
-Log in with the demo users of the backend's Keycloak realms: `bo.renter@example.com` / `renter` on the renter site,
-`ana.host@example.com` / `host` on the host portal (http://localhost:3000/host).
+Log in with the demo users of the backend's Keycloak realms: `bo.renter@example.com` / `renter-demo-pass` on the renter site,
+`ana.host@example.com` / `host-demo-pass` on the host portal (http://localhost:3000/host).
 
 | Script | What it does |
 |---|---|
