@@ -1,6 +1,7 @@
 import { combineReducers } from "@reduxjs/toolkit";
 import { balancesReducer } from "@/features/balances";
 import { bookingReducer } from "@/features/booking";
+import { claimsReducer } from "@/features/claims";
 import { dashboardReducer } from "@/features/dashboard";
 import { favouritesReducer } from "@/features/favourites";
 import { hostsReducer } from "@/features/hosts";
@@ -28,4 +29,5 @@ export const rootReducer = combineReducers({
   reviews: reviewsReducer,
   dashboard: dashboardReducer,
   support: supportReducer,
+  claims: claimsReducer,
 });
