@@ -106,29 +106,31 @@ export function CasePanel({ side, caseId, fallback }: CasePanelProps) {
           </Link>
         </Button>
         <SupportAvatar />
-        <div className="flex min-w-0 flex-col">
-          <h2 className="truncate text-body font-semibold">{supportCase.subject}</h2>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h2 className="truncate text-body font-semibold" title={supportCase.subject}>
+            {supportCase.subject}
+          </h2>
           <p className="truncate text-caption text-muted-foreground">
             {caseStatusView(supportCase.status).label} · {topicLabel(supportCase.topic)}
           </p>
         </div>
-        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 sm:max-w-[45%]">
+        <div className="ml-auto flex min-w-0 shrink items-center justify-end gap-2 sm:max-w-[45%]">
           {context &&
             (context.href ? (
-              <Button asChild variant="outline" size="sm" className="hidden min-w-0 sm:inline-flex">
+              <Button asChild variant="outline" size="sm" className="hidden min-w-0 shrink sm:inline-flex">
                 <Link href={context.href}>
                   <CarFront />
                   <span className="truncate">{context.label}</span>
                 </Link>
               </Button>
             ) : (
-              <Badge variant="neutral-soft" className="hidden min-w-0 sm:inline-flex">
+              <Badge variant="neutral-soft" className="hidden min-w-0 shrink sm:inline-flex">
                 <CarFront />
                 <span className="truncate">{context.label}</span>
               </Badge>
             ))}
           {active && (
-            <Button variant="outline" size="sm" onClick={view.solve} disabled={view.solving}>
+            <Button variant="outline" size="sm" className="shrink-0" onClick={view.solve} disabled={view.solving}>
               {view.solving ? <Spinner /> : <CheckCircle2 />}
               <span className="hidden sm:inline">Solved</span>
               <span className="sr-only sm:hidden">My problem is solved</span>
