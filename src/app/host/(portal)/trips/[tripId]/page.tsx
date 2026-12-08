@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { TripView, TripViewSkeleton } from "@/features/booking";
+import { TripClaimCard } from "@/features/claims";
 import { GetHelpButton } from "@/features/support";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ async function HostTripForId({ params, searchParams }: Pick<HostTripPageProps, "
       side="host"
       openCancel={cancel === "1"}
       getHelp={<GetHelpButton side="host" bookingId={tripId} />}
+      damageClaim={<TripClaimCard bookingId={tripId} side="host" />}
     />
   );
 }
