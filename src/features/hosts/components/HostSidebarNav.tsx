@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Car,
   ChartLine,
-  FileWarning,
   LayoutDashboard,
   LifeBuoy,
   MapPinned,
@@ -35,7 +34,6 @@ const NAV = [
   { href: "/host/earnings", label: "Earnings", icon: Wallet },
   { href: "/host/performance", label: "Performance", icon: ChartLine },
   { href: "/host/reviews", label: "Reviews", icon: Star },
-  { href: "/host/claims", label: "Damage claims", icon: FileWarning },
   { href: "/host/messages?filter=support", label: "Support", icon: LifeBuoy },
   { href: "/host/settings", label: "Settings", icon: Settings },
 ] as const;
