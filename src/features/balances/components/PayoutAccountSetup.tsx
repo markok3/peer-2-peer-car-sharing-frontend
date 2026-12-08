@@ -41,6 +41,14 @@ const STATUS: Record<
   },
 };
 
+/** Right after the host closes the provider's form, while the provider checks what they sent. */
+const CHECKING = {
+  badge: "Checking",
+  variant: "info-soft",
+  text: "Our payment provider is checking the details you sent. This usually takes under a minute.",
+  action: "Continue setup",
+} satisfies (typeof STATUS)[PayoutAccountStatus];
+
 type PayoutAccountSetupProps = {
   /** Runs once the account can receive money (after the provider's form closes). */
   onReady?: () => void;
@@ -70,7 +78,7 @@ export function PayoutAccountSetup({ onReady, showDeposits = false }: PayoutAcco
     return <SettingsCardSkeleton rows={2} />;
   }
 
-  const status = STATUS[payout.account.status];
+  const status = payout.checking ? CHECKING : STATUS[payout.account.status];
   return (
     <div className="flex flex-col gap-6">
       <Card>
@@ -112,10 +120,17 @@ export function PayoutAccountSetup({ onReady, showDeposits = false }: PayoutAcco
                 {payout.busy && <Spinner />}
                 {status.action}
               </Button>
-              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <ShieldCheck className="size-4" />
-                Bank and identity details go straight to our payment provider.
-              </p>
+              {payout.checking ? (
+                <p role="status" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Spinner />
+                  Checking with our payment provider…
+                </p>
+              ) : (
+                <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <ShieldCheck className="size-4" />
+                  Bank and identity details go straight to our payment provider.
+                </p>
+              )}
             </div>
           )}
         </CardContent>
