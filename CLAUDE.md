@@ -311,3 +311,9 @@ Plans: `../peer-2-peer-car-sharing/docs/support/support-system-v2-plan-in-app-me
   forward when the thread is shown.
 - **No WebSocket:** `usePolling` reloads an open thread every 5 s (not once closed) and the list and badges every
   60 s, only while the tab is visible.
+- **Suspended and terminated accounts (support v6):** `RenterAccount` / `HostAccount` carry `restriction`
+  (`models/AccountRestriction.ts`: kind, reason, statement, deadline). `SiteHeader` (`RenterRestrictionStrip`, off with
+  `restrictionNotice={false}`) and the host portal layout (`HostRestrictionStrip`) show `RestrictedAccountNotice` from
+  the server (`getMyRenterRestriction` / `getMyHostRestriction`, renters' and hosts' `server.ts`). The appeal pages
+  `/appeal` (in `RENTER_PATHS`) and `/host/appeal` (`AppealView`, `useAppealForm`, zod `appealSchema`) open a case with
+  topic `APPEAL`; the "Contact support" form never offers that topic.
