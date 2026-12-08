@@ -33,17 +33,6 @@ export async function fileClaim(bookingId: string, input: FileClaimInput) {
   });
 }
 
-/** Host: the claims I filed, newest first; only one car's with `listingId`. */
-export async function getMyClaims(listingId?: string) {
-  const query = listingId ? `?listingId=${encodeURIComponent(listingId)}` : "";
-  return callApi<ClaimSummary[]>(`/v1/claims/mine${query}`);
-}
-
-/** Renter: the claims hosts filed about my trips, newest first. */
-export async function getClaimsAboutMe() {
-  return callApi<ClaimSummary[]>("/v1/claims/about-me");
-}
-
 /** Host or renter: the claim about one of my trips (an empty list when there is none). */
 export async function getTripClaims(bookingId: string) {
   return callApi<ClaimSummary[]>(`/v1/claims?bookingId=${encodeURIComponent(bookingId)}`);

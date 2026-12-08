@@ -89,9 +89,6 @@ export async function RenterAccountMenu({ supportBadge }: { supportBadge?: React
             <DropdownMenuItem asChild>
               <Link href="/account/profile">Account settings</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/claims">Damage claims</Link>
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/inbox?filter=support">

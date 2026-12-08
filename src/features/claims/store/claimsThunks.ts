@@ -9,9 +9,6 @@ import type { FileClaimInput } from "../schemas/fileClaimSchema";
 const reject = (error: unknown) => error as ApiError;
 
 const listFor = (key: ClaimListKey) => {
-  if (key === "about-me") return claimsApi.getClaimsAboutMe();
-  if (key === "mine") return claimsApi.getMyClaims();
-  if (key.startsWith("mine:")) return claimsApi.getMyClaims(key.slice("mine:".length));
   return claimsApi.getTripClaims(key.slice("trip:".length));
 };
 
