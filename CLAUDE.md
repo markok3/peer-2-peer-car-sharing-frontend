@@ -373,3 +373,22 @@ Resolution Center: every damage claim of the account in one place, with what to 
   `claimStage` shows "Payment due by …", "Overdue" (renter: pay to book again; host: we're collecting it) and, for a
   host paid by the protection fund, "Paid by us"; `ClaimPaymentCard` adds a notice with the due day, the next
   automatic charge and the last failure. Restriction reason `UNPAID_CLAIM` ("a damage claim left unpaid").
+
+## Security deposits (security deposit v1)
+
+Plan: `../peer-2-peer-car-sharing/docs/payments/security-deposit-v1-plan.md`. A hold on the renter's card during the
+trip, let go 24 hours after the return unless the host filed a damage claim by then.
+- **Host:** "Deposit" on each car in `MyListings` opens `/host/vehicles/{carId}/deposit` (`SecurityDepositSettings`,
+  feature `listing`: on/off and an amount, `securityDepositSchema` 50 to 3000 whole euros,
+  `PUT /v1/listings/{id}/security-deposit`). Trips already booked keep theirs.
+- **Renter before booking:** `PublicListing.securityDeposit` / `CarBookingTerms.securityDeposit` show it in
+  `TripBookingCard` and under the total in `CheckoutView` (held, not charged); the consent sentence then also covers
+  renewing the hold.
+- **Trip page:** `TripView` has a `securityDeposit` slot (rendered when `Booking.securityDepositAmount` is set); the
+  app's trip pages put payments' `TripDepositCard` (`side="renter"|"host"`) there. The renter holds it with a saved card
+  from the day before pick-up (`useTripDeposit`: `POST /payments/me/trip-deposits/{bookingId}/hold`, 3-D Secure with
+  `authenticatePayment`, then `/confirmation`); the backend refuses to start the trip until it is held. Both sides see
+  where it stands (held until, kept for a claim, what paid the claim, released).
+- **Claims:** `ClaimPayment` / `ClaimCharge` carry `fromDeposit` and `due`; `claimStage` and `ClaimPaymentCard` ask only
+  for `due` ("Your security deposit paid X"). A host's earning of kind `DEPOSIT` shows as "Damage claim, from the
+  deposit".
