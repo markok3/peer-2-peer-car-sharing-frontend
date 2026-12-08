@@ -32,6 +32,7 @@ export type { PublicListing } from "./models/PublicListing";
 export type { ListingStatus } from "./models/ListingEnums";
 export { listingReducer } from "./store/listingSlice";
 export { DeliverySettings, DeliverySettingsSkeleton } from "./components/DeliverySettings";
+export { SecurityDepositSettings, SecurityDepositSettingsSkeleton } from "./components/SecurityDepositSettings";
 export type {
   AirportDelivery,
   AirportHandover,
