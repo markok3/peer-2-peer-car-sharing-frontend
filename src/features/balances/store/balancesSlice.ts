@@ -4,7 +4,13 @@ import type { BalancesLoadState, HostBalance } from "../models/HostBalance";
 import type { HostEarning } from "../models/HostEarning";
 import type { Payout } from "../models/Payout";
 import type { PayoutAccount } from "../models/PayoutAccount";
-import { loadHostBalance, loadPayoutAccount, openPayoutAccount, refreshPayoutAccount } from "./balancesThunks";
+import {
+  checkPayoutAccount,
+  loadHostBalance,
+  loadPayoutAccount,
+  openPayoutAccount,
+  refreshPayoutAccount,
+} from "./balancesThunks";
 
 export type BalancesState = {
   balance: HostBalance | null;
@@ -63,6 +69,9 @@ const balancesSlice = createSlice({
       .addCase(loadPayoutAccount.rejected, (state, { payload }) => {
         state.payoutAccountState = failedState(payload);
         state.payoutAccountError = payload ?? null;
+      })
+      .addCase(checkPayoutAccount.fulfilled, (state, { payload }) => {
+        state.payoutAccount = payload;
       })
       .addMatcher(isPending(...accountChanges), (state) => {
         state.payoutAccountBusy = true;

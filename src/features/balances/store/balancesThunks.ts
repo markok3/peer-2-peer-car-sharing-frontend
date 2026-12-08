@@ -32,3 +32,11 @@ export const openPayoutAccount = balancesThunk<void, PayoutAccount>("balances/op
 export const refreshPayoutAccount = balancesThunk<void, PayoutAccount>("balances/refreshPayoutAccount", () =>
   payoutAccountApi.refreshPayoutAccount(),
 );
+
+/**
+ * Reads the account back from the provider again while it checks what the host just submitted. Unlike
+ * `refreshPayoutAccount` it leaves the buttons alone and a failure shows nothing: the next check tries again.
+ */
+export const checkPayoutAccount = balancesThunk<void, PayoutAccount>("balances/checkPayoutAccount", () =>
+  payoutAccountApi.refreshPayoutAccount(),
+);
