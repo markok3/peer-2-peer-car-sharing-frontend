@@ -1,7 +1,18 @@
 import type { BookingDelivery } from "./Delivery";
 
-/** Backend `CancellationReason`: why a confirmed booking was cancelled (the host always says why). */
-export type CancellationReason = "CAR_UNAVAILABLE" | "CAR_NEEDS_REPAIR" | "PERSONAL_REASONS" | "PLANS_CHANGED" | "OTHER";
+/**
+ * Backend `CancellationReason`: why a confirmed booking was cancelled (the host always says why). `SAFETY_CONCERN`,
+ * `LISTING_REMOVED` and `ACCOUNT_RESTRICTED` are given only by our support team (support v6).
+ */
+export type CancellationReason =
+  | "CAR_UNAVAILABLE"
+  | "CAR_NEEDS_REPAIR"
+  | "PERSONAL_REASONS"
+  | "PLANS_CHANGED"
+  | "OTHER"
+  | "SAFETY_CONCERN"
+  | "LISTING_REMOVED"
+  | "ACCOUNT_RESTRICTED";
 
 export type BookingStatus =
   | "REQUESTED"
@@ -81,7 +92,7 @@ export type Booking = {
   delivery: BookingDelivery | null;
   renterFirstName: string | null;
   /** Cancelled bookings only: who cancelled, when (ISO instant), why and their message to the other side. */
-  cancelledBy: "RENTER" | "HOST" | null;
+  cancelledBy: "RENTER" | "HOST" | "SUPPORT" | null;
   cancelledAt: string | null;
   cancelReason: CancellationReason | null;
   cancelMessage: string | null;
