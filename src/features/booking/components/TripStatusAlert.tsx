@@ -65,11 +65,13 @@ export function TripStatusAlert({ trip, side }: TripStatusAlertProps) {
       return (
         <Alert variant="error">
           <CircleX />
-          <AlertTitle>Request declined</AlertTitle>
+          <AlertTitle>{trip.declineReason === "ACCOUNT_RESTRICTED" ? "Request ended" : "Request declined"}</AlertTitle>
           <AlertDescription>
             {trip.declineReason === "DATES_TAKEN"
               ? "These dates are no longer available. You weren't charged."
-              : trip.declineMessage
+              : trip.declineReason === "ACCOUNT_RESTRICTED"
+                ? `Our support team ended this request because an account involved in the trip was restricted.${renter ? " You weren't charged." : ""}`
+                : trip.declineMessage
                 ? `${renter ? "The host wrote" : "You wrote"}: "${trip.declineMessage}"`
                 : renter
                   ? "The host can't take this request. You weren't charged."
