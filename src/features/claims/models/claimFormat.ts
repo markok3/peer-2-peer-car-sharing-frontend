@@ -10,4 +10,4 @@ export const formatClaimMoment = (iso: string) =>
   );
 
 /** Lists of claims: the host's (all, or one car's), the renter's, or one trip's. */
-export type ClaimListKey = `mine` | `mine:${string}` | `about-me` | `trip:${string}`;
+export type ClaimListKey = `trip:${string}`;

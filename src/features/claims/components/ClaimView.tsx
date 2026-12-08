@@ -19,7 +19,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { useWithdrawClaim } from "../hooks/useClaimActions";
 import { useClaim } from "../hooks/useClaims";
 import { formatClaimDay, formatClaimMoment, formatClaimMoney } from "../models/claimFormat";
-import { claimsPath, type ClaimSide } from "../models/ClaimSide";
+import { tripPath, tripsPath, type ClaimSide } from "../models/ClaimSide";
 import { DECISION_REASON, type DamageClaim } from "../models/DamageClaim";
 import { ClaimAnswerCard } from "./ClaimAnswerCard";
 import { ClaimHistory } from "./ClaimHistory";
@@ -36,10 +36,11 @@ type ClaimViewProps = { claimId: string; side: ClaimSide };
  */
 export function ClaimView({ claimId, side }: ClaimViewProps) {
   const view = useClaim(claimId);
+  // A claim belongs to its trip: the way back is the trip (or all trips when the claim didn't load).
   const back = (
     <Button asChild variant="ghost" size="sm" className="w-fit">
-      <Link href={claimsPath(side)}>
-        <ArrowLeft /> All claims
+      <Link href={view.claim ? tripPath(side, view.claim.bookingId) : tripsPath(side)}>
+        <ArrowLeft /> {view.claim ? "Back to the trip" : "Your trips"}
       </Link>
     </Button>
   );
@@ -72,7 +73,7 @@ export function ClaimView({ claimId, side }: ClaimViewProps) {
   }
 
   const claim = view.claim;
-  const tripHref = side === "host" ? `/host/trips/${claim.bookingId}` : `/trips/${claim.bookingId}`;
+  const tripHref = tripPath(side, claim.bookingId);
   return (
     <div className="flex flex-col gap-6">
       {back}
