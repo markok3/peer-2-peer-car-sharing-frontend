@@ -51,7 +51,8 @@ export function ClaimAnswerCard({ claim }: { claim: DamageClaim }) {
                       <FieldContent>
                         <FieldTitle>Accept the claim</FieldTitle>
                         <FieldDescription>
-                          You agree to pay {amount}. Our support team contacts you about paying it.
+                          You agree to pay {amount}. A security deposit held for this trip pays it first; you pay
+                          anything left by card here in the Resolution centre.
                         </FieldDescription>
                       </FieldContent>
                       <RadioGroupItem id="claim-accept" value="ACCEPT" />

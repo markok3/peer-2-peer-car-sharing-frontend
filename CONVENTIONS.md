@@ -389,6 +389,8 @@ trip, let go 24 hours after the return unless the host filed a damage claim by t
   from the day before pick-up (`useTripDeposit`: `POST /payments/me/trip-deposits/{bookingId}/hold`, 3-D Secure with
   `authenticatePayment`, then `/confirmation`); the backend refuses to start the trip until it is held. Both sides see
   where it stands (held until, kept for a claim, what paid the claim, released).
+  The check-in page gets the same card (`TripInspectionView`'s `securityDeposit` slot, only while the trip waits to
+  start), so a renter who opens the check-in first holds it there instead of meeting the backend's 422 at the end.
 - **Claims:** `ClaimPayment` / `ClaimCharge` carry `fromDeposit` and `due`; `claimStage` and `ClaimPaymentCard` ask only
   for `due` ("Your security deposit paid X"). A host's earning of kind `DEPOSIT` shows as "Damage claim, from the
   deposit".

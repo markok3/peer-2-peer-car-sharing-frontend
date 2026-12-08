@@ -184,8 +184,8 @@ function StateAlert({ claim, side }: { claim: DamageClaim; side: ClaimSide }) {
       return side === "host" ? (
         <Alert variant="info">
           <AlertDescription>
-            We emailed {claim.renterName}. They have until {formatClaimMoment(claim.answerDueAt)} to accept or dispute
-            it; without an answer our team decides.
+            We emailed {claim.renterName} about it: they have until {formatClaimMoment(claim.answerDueAt)} to accept or
+            dispute it; without an answer our team decides.
           </AlertDescription>
         </Alert>
       ) : (
