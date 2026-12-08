@@ -29,7 +29,8 @@ export type ClaimStage = {
   open: boolean;
 };
 
-const owesAmount = (status: ClaimStatus) => status === "ACCEPTED" || status === "APPROVED" || status === "PARTLY_APPROVED";
+const owesAmount = (status: ClaimStatus) =>
+  status === "ACCEPTED" || status === "APPROVED" || status === "PARTLY_APPROVED";
 
 export function claimStage(claim: StagedClaim, side: ClaimSide): ClaimStage {
   const renter = side === "renter";
@@ -81,6 +82,16 @@ export function claimStage(claim: StagedClaim, side: ClaimSide): ClaimStage {
       open: false,
     };
   }
+  // Claims v3: the renter left it unpaid, so our protection fund paid the host. The renter still owes it.
+  if (payment?.coveredAt && !renter) {
+    return {
+      label: "Paid by us",
+      variant: "success-soft",
+      nextStep: `Our protection fund paid you ${owed}. It's in your balance`,
+      action: null,
+      open: false,
+    };
+  }
   if (payment?.status === "PAYING" || payment?.status === "PROCESSING") {
     return {
       label: "Payment processing",
@@ -99,8 +110,26 @@ export function claimStage(claim: StagedClaim, side: ClaimSide): ClaimStage {
       open: true,
     };
   }
+  if (payment.overdue) {
+    return renter
+      ? {
+          label: "Overdue",
+          variant: "warning-soft",
+          nextStep: `Pay ${owed} to book trips again`,
+          action: "pay",
+          open: true,
+        }
+      : {
+          label: "Overdue",
+          variant: "warning-soft",
+          nextStep: `${claim.renterName} owes ${owed}. We're collecting it`,
+          action: null,
+          open: true,
+        };
+  }
+  const payBy = payment.payBy ? ` by ${formatClaimMoment(payment.payBy)}` : "";
   return renter
-    ? { label: "Payment due", variant: "primary-soft", nextStep: `Pay ${owed}`, action: "pay", open: true }
+    ? { label: "Payment due", variant: "primary-soft", nextStep: `Pay ${owed}${payBy}`, action: "pay", open: true }
     : {
         label: "Waiting for payment",
         variant: "primary-soft",
