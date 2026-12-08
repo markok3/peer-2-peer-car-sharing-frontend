@@ -8,6 +8,7 @@ import {
   loadOlderMessages,
   loadUnreadCases,
   markCaseRead,
+  openAppeal,
   openCase,
   rateCase,
   sendCaseMessage,
@@ -81,6 +82,7 @@ const supportSlice = createSlice({
         state.list.error = toError(payload, error.message);
       })
       .addCase(openCase.fulfilled, (state, { payload }) => storeCase(state, payload))
+      .addCase(openAppeal.fulfilled, (state, { payload }) => storeCase(state, payload))
       .addCase(loadCaseThread.pending, (state, { meta }) => {
         const entry = threadEntry(state, meta.arg.caseId);
         if (!meta.arg.silent) {

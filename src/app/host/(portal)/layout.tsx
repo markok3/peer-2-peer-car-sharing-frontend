@@ -3,6 +3,8 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { HostSidebar } from "@/features/hosts/server";
 import { MessagingLive } from "@/features/messaging";
+import { Suspense } from "react";
+import { HostRestrictionStrip } from "@/components/layout/HostRestrictionStrip";
 import { SupportUnreadSidebarBadge } from "@/features/support";
 
 /**
@@ -24,7 +26,12 @@ export default function HostPortalLayout({ children }: LayoutProps<"/host">) {
             <ThemeToggle />
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">{children}</div>
+        <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
+          <Suspense fallback={null}>
+            <HostRestrictionStrip />
+          </Suspense>
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
