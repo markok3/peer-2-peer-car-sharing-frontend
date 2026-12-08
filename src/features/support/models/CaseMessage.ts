@@ -1,6 +1,17 @@
 /** Who wrote a message: me (the requester), a support agent, or the system ("Solved", "Reopened"). */
 export type CaseAuthor = "REQUESTER" | "AGENT" | "SYSTEM";
 
+/**
+ * A photo in a case's thread (backend `CasePhotoResponse`): PROCESSING until Support has Media's answer (the thread is
+ * read again every few seconds), READY with its URLs, or REJECTED (never shown).
+ */
+export type CasePhoto = {
+  imageId: string;
+  status: "PROCESSING" | "READY" | "REJECTED";
+  thumbnailUrl: string | null;
+  largeUrl: string | null;
+};
+
 /** A message in a case's thread (backend `CaseMessageResponse`); internal notes never reach the requester. */
 export type CaseMessage = {
   id: string;
@@ -8,8 +19,10 @@ export type CaseMessage = {
   author: CaseAuthor;
   /** An agent's first name, my own name, or null for system lines. */
   authorName: string | null;
-  text: string;
+  /** Null for a message of photos only. */
+  text: string | null;
   writtenAt: string;
+  photos: CasePhoto[];
 };
 
 /** A page of the thread, oldest to newest (backend `CaseMessagePageResponse`). */

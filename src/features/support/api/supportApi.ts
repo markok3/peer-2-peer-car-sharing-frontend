@@ -65,8 +65,11 @@ export async function getOlderMessages(caseId: string, before: number) {
   return callApi<CaseMessagePage>(`${casePath(caseId)}/messages?before=${before}`);
 }
 
-export async function writeMessage(caseId: string, text: string) {
-  return callApi<CaseMessage>(`${casePath(caseId)}/messages`, { method: "POST", body: { text: text.trim() } });
+export async function writeMessage(caseId: string, text: string, photoIds: string[]) {
+  return callApi<CaseMessage>(`${casePath(caseId)}/messages`, {
+    method: "POST",
+    body: { text: text.trim() || null, photoIds },
+  });
 }
 
 export async function markCaseRead(caseId: string, upToSequence: number) {
