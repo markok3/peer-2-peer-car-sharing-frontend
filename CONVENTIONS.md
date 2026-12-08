@@ -317,3 +317,8 @@ Plans: `../peer-2-peer-car-sharing/docs/support/support-system-v2-plan-in-app-me
   the server (`getMyRenterRestriction` / `getMyHostRestriction`, renters' and hosts' `server.ts`). The appeal pages
   `/appeal` (in `RENTER_PATHS`) and `/host/appeal` (`AppealView`, `useAppealForm`, zod `appealSchema`) open a case with
   topic `APPEAL`; the "Contact support" form never offers that topic.
+- **Cars our team removed (support v6 slice 2):** `ListingStatus` has `REMOVED` and `Listing.removal` (reason,
+  statement, when). My cars shows the reason and statement and "Ask us to look again", which opens
+  `/host/support/new?listingId=` (a request about that car, `CaseAbout`; the backend accepts only the host's own car);
+  the host dashboard lists it as an urgent to-do. A trip our team cancelled (`cancelledBy: "SUPPORT"`, staff-only
+  reasons in `cancellationReasons.ts`) says so on both sides' trip page.
