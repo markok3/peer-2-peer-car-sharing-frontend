@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, Clock } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useCheckoutCards } from "../hooks/useCheckoutCards";
 import { useClaimCharge } from "../hooks/useClaimCharge";
+import type { ClaimCharge } from "../models/ClaimCharge";
 import { CheckoutPaymentCard } from "./CheckoutPaymentCard";
 
 type ClaimPaymentCardProps = {
@@ -18,6 +19,48 @@ type ClaimPaymentCardProps = {
 
 const money = (amount: number, currency: string) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amount);
+
+const moment = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+
+/**
+ * Claims v3: when it must be paid and what happens otherwise (like Turo's and Airbnb's collection of an unpaid
+ * claim): overdue blocks new trips, the card the renter booked with is charged when they agreed at checkout, and the
+ * last automatic charge's failure, if any.
+ */
+function CollectionNotice({ charge }: { charge: ClaimCharge }) {
+  const automatic = charge.nextAutomaticChargeAt
+    ? `We'll charge the card you booked with on ${moment(charge.nextAutomaticChargeAt)}, as you agreed at checkout.`
+    : null;
+  if (charge.overdue) {
+    return (
+      <Alert variant="warning">
+        <CircleAlert />
+        <AlertTitle>Overdue: you can&apos;t book new trips until it&apos;s paid</AlertTitle>
+        <AlertDescription className="flex flex-col gap-1">
+          <span>It was due on {moment(charge.payBy)}.</span>
+          {automatic && <span>{automatic}</span>}
+          {charge.autoAttempts > 0 && charge.lastFailure && (
+            <span>The last automatic charge didn&apos;t go through: {charge.lastFailure}</span>
+          )}
+        </AlertDescription>
+      </Alert>
+    );
+  }
+  return (
+    <Alert variant="info">
+      <Clock />
+      <AlertTitle>Pay by {moment(charge.payBy)}</AlertTitle>
+      <AlertDescription>{automatic ?? "After that you can't book new trips until it's paid."}</AlertDescription>
+    </Alert>
+  );
+}
 
 /**
  * Paying what the renter owes for a damage claim (claims v2), like Airbnb's Resolution Center: the renter picks a
@@ -65,6 +108,7 @@ export function ClaimPaymentCard({ claimId, onPaid }: ClaimPaymentCardProps) {
 
   return (
     <div className="flex flex-col gap-4">
+      <CollectionNotice charge={charge} />
       <CheckoutPaymentCard
         cards={cards}
         disabled={busy}

@@ -12,6 +12,11 @@ export type TripAuthorizationRequest = {
    * backend adds the host's delivery fee to the price. Null for pick-up at the car.
    */
   delivery?: { airport?: string; address?: string; latitude?: number; longitude?: number } | null;
+  /**
+   * Claims v3: the renter agrees that this card may be charged for a damage claim they accept or our team decides,
+   * if they leave it unpaid. Required by the backend: booking is agreeing (the sentence under the Book button).
+   */
+  claimChargesConsent: true;
 };
 
 export type TripAuthorizationStatus = "PENDING" | "ACTION_REQUIRED" | "AUTHORIZED" | "CAPTURED" | "VOIDED" | "FAILED";

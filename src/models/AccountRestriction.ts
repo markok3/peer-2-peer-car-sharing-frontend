@@ -4,7 +4,7 @@
  */
 export type AccountRestriction = {
   kind: "SUSPENSION" | "TERMINATION";
-  reason: "FRAUD" | "SAFETY" | "POLICY_BREACH" | "PAYMENT_ABUSE" | "FALSE_IDENTITY" | "OTHER";
+  reason: "FRAUD" | "SAFETY" | "POLICY_BREACH" | "PAYMENT_ABUSE" | "FALSE_IDENTITY" | "UNPAID_CLAIM" | "OTHER";
   /** The statement of reasons written to the account holder. */
   statement: string;
   decidedBy: string;
@@ -18,6 +18,7 @@ export const RESTRICTION_REASON: Record<AccountRestriction["reason"], string> = 
   POLICY_BREACH: "a breach of our rules",
   PAYMENT_ABUSE: "misuse of payments",
   FALSE_IDENTITY: "a false identity",
+  UNPAID_CLAIM: "a damage claim left unpaid",
   OTHER: "another reason",
 };
 

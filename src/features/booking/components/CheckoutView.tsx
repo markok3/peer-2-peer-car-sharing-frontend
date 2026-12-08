@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { Controller } from "react-hook-form";
 import { CalendarDays, Hourglass, MapPin, Zap } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { CheckoutPaymentCard } from "@/features/payments";
@@ -160,11 +163,39 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
                     <Link href={checkout.carHref}>Choose other dates</Link>
                   </Button>
                 )}
+                {checkout.unpaidClaim && (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/resolution-centre">Pay in the Resolution centre</Link>
+                  </Button>
+                )}
               </AlertDescription>
             </Alert>
           )}
         </CardContent>
         <CardFooter className="flex flex-col items-stretch gap-2 px-6 pb-6">
+          <Controller
+            name="agreed"
+            control={checkout.terms.control}
+            render={({ field, fieldState }) => (
+              <Field orientation="horizontal" data-invalid={fieldState.invalid} className="items-start pb-2">
+                <Checkbox
+                  id="checkout-claim-terms"
+                  name={field.name}
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                  aria-invalid={fieldState.invalid}
+                  className="mt-0.5"
+                />
+                <FieldContent>
+                  <FieldLabel htmlFor="checkout-claim-terms" className="text-caption font-normal text-muted-foreground">
+                    If I damage the car and accept the host&apos;s claim, or your team approves it, and I don&apos;t pay
+                    it within 7 days, you may charge this card for it.
+                  </FieldLabel>
+                  <FieldError errors={[fieldState.error]} />
+                </FieldContent>
+              </Field>
+            )}
+          />
           <Button size="lg" className="h-12 w-full" disabled={!checkout.canBook} onClick={checkout.book}>
             {checkout.saving && <Spinner />}
             {checkout.progress ?? (checkout.instant ? `Pay ${total} and book` : "Send request")}
@@ -180,6 +211,7 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
               You won&apos;t be charged unless the host accepts. The hold is released otherwise.
             </p>
           )}
+
         </CardFooter>
       </Card>
     </div>
