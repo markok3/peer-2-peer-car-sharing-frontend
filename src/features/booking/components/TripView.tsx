@@ -36,6 +36,8 @@ type TripViewProps = {
   openCancel?: boolean;
   /** Slot next to "Message": the page puts the support feature's "Get help" for this trip here. */
   getHelp?: ReactNode;
+  /** Slot under the trip's details: the page puts the claims feature's damage claim card here. */
+  damageClaim?: ReactNode;
 };
 
 const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
@@ -48,7 +50,7 @@ const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
  * trip the renter may ask to return early and the host answers (`EarlyReturnCard`). On phones
  * the action sits in a bar at the bottom of the screen.
  */
-export function TripView({ bookingId, side, openCancel = false, getHelp }: TripViewProps) {
+export function TripView({ bookingId, side, openCancel = false, getHelp, damageClaim }: TripViewProps) {
   const view = useTrip(bookingId);
   const { trip } = view;
   const inspections = useTripInspections(bookingId, trip?.status);
@@ -315,6 +317,8 @@ export function TripView({ bookingId, side, openCancel = false, getHelp }: TripV
           </div>
         </CardContent>
       </Card>
+
+      {damageClaim}
 
       <TripReviewCard bookingId={bookingId} side={side} tripStatus={trip.status} />
 
