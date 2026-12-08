@@ -3,3 +3,4 @@
 import "server-only";
 
 export { RenterAccountMenu, RenterAccountMenuButton } from "./components/RenterAccountMenu";
+export { getMyRenterRestriction } from "./api/myRestriction";

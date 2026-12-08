@@ -2,6 +2,7 @@ import { unwrap } from "@/lib/api/apiResult";
 import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import * as supportApi from "../api/supportApi";
+import type { AppealInput } from "../schemas/appealSchema";
 import type { NewCaseInput } from "../schemas/newCaseSchema";
 import type { RateCaseInput } from "../schemas/rateCaseSchema";
 
@@ -20,6 +21,17 @@ export const openCase = createAppAsyncThunk(
   async ({ input, bookingId }: { input: NewCaseInput; bookingId: string | null }, { rejectWithValue }) => {
     try {
       return await unwrap(supportApi.openCase(input, bookingId));
+    } catch (error) {
+      return rejectWithValue(reject(error));
+    }
+  },
+);
+
+export const openAppeal = createAppAsyncThunk(
+  "support/openAppeal",
+  async (input: AppealInput, { rejectWithValue }) => {
+    try {
+      return await unwrap(supportApi.openAppeal(input));
     } catch (error) {
       return rejectWithValue(reject(error));
     }
