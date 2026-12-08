@@ -10,7 +10,8 @@ type RequestOptions = {
 };
 
 /**
- * Calls the Spring Boot API. Resolves with the parsed JSON body; rejects with an {@link ApiError}.
+ * Calls the Spring Boot API. Resolves with the parsed JSON body (undefined when there is none); rejects with an
+ * {@link ApiError}.
  * The access token goes in the Authorization header; the API derives the account (and whether it is a renter or a
  * host) from it, so no account id is ever sent by the client.
  */
@@ -47,5 +48,7 @@ export async function httpClient<T>(path: string, options: RequestOptions = {}):
       timestamp: body?.timestamp,
     } satisfies ApiError;
   }
-  return (response.status === 204 ? undefined : await response.json()) as T;
+  // Some answers have no body (204 No Content, 202 Accepted when a code is texted): parse only what is there.
+  const text = await response.text();
+  return (text.length === 0 ? undefined : JSON.parse(text)) as T;
 }
