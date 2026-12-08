@@ -68,6 +68,7 @@ src/
 │   ├── reviews/                   # Trip reviews (renter ⇄ host), car page reviews, host's /host/reviews (backend: reviews)
 │   ├── favourites/                # Saved cars: the heart, the Favourites page (backend: favourites)
 │   ├── payments/                  # Payment methods, paying for trips, refunds
+│   ├── claims/                    # Damage claims: host files from a trip, renter accepts or disputes (backend: claims)
 │   └── balances/                  # Host balance, trip earnings, payout account (Stripe embedded onboarding), payouts
 ├── components/
 │   ├── ui/                        # shadcn/ui components, restyled for Midnight Pink
