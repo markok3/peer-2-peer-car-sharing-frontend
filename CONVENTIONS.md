@@ -329,7 +329,10 @@ Plans: `../peer-2-peer-car-sharing/docs/support/support-system-v2-plan-in-app-me
   `ScrollArea` with "This is the start of your request" and day `Badge`s (`caseThreadItems`), bubbles like
   `MessageBubble` (`CaseMessageBubble`: support's first reply of a burst with the small `SupportAvatar` and the
   agent's name, time only under a burst's last message) and system lines, the "waiting for your answer" note as
-  `NoticeMessage`-style cards (`CaseNotice`). Older pages by cursor ("Show earlier messages"), `RateCaseCard` (1–5 stars and a comment) once solved, and the message box (`CaseReplyBox`). Solved: "Solved:
+  `NoticeMessage`-style cards (`CaseNotice`). **Photos** both ways (support photos): bubbles show `photos` above the
+  text (`CasePhotos`: processing placeholder, large one in a `Dialog`); `CaseReplyBox` takes up to 10 (button or paste,
+  `useImageUpload("PUBLIC")` from `media`, so `featureDependencies` allows `support → media`; previews in
+  `CaseReplyPhotos`) and a message may be photos only. Older pages by cursor ("Show earlier messages"), `RateCaseCard` (1–5 stars and a comment) once solved, and the message box (`CaseReplyBox`). Solved: "Solved:
   reply to reopen" above the box. Closed: "This case is closed", no box, and "Contact support again" (a new request
   about the same trip or car). Read markers move forward when the thread is shown.
 - **No WebSocket:** `usePolling` reloads an open thread every 5 s (not once closed) and the list and badges every
