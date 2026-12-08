@@ -5,6 +5,7 @@ export { CancellationRefundNote } from "./components/CancellationRefundNote";
 export { CheckoutPaymentCard, type CheckoutCards } from "./components/CheckoutPaymentCard";
 export { ClaimPaymentCard } from "./components/ClaimPaymentCard";
 export { PaymentMethodsCard } from "./components/PaymentMethodsCard";
+export { TripDepositCard } from "./components/TripDepositCard";
 export { TripPaymentsCard } from "./components/TripPaymentsCard";
 export { useCheckoutCards } from "./hooks/useCheckoutCards";
 export { usePayForTrip, type TripPaymentOutcome, type TripPaymentStep } from "./hooks/usePayForTrip";

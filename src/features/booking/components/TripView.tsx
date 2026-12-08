@@ -38,6 +38,11 @@ type TripViewProps = {
   getHelp?: ReactNode;
   /** Slot under the trip's details: the page puts the claims feature's damage claim card here. */
   damageClaim?: ReactNode;
+  /**
+   * Slot above the trip's actions: the page puts the payments feature's security deposit here (security deposit v1),
+   * which the renter holds before starting the trip.
+   */
+  securityDeposit?: ReactNode;
 };
 
 const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
@@ -50,7 +55,14 @@ const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
  * trip the renter may ask to return early and the host answers (`EarlyReturnCard`). On phones
  * the action sits in a bar at the bottom of the screen.
  */
-export function TripView({ bookingId, side, openCancel = false, getHelp, damageClaim }: TripViewProps) {
+export function TripView({
+  bookingId,
+  side,
+  openCancel = false,
+  getHelp,
+  damageClaim,
+  securityDeposit,
+}: TripViewProps) {
   const view = useTrip(bookingId);
   const { trip } = view;
   const inspections = useTripInspections(bookingId, trip?.status);
@@ -224,6 +236,8 @@ export function TripView({ bookingId, side, openCancel = false, getHelp, damageC
         </Alert>
       )}
 
+      {trip.securityDepositAmount !== null && securityDeposit}
+
       {(renterActions || hostActions) && <div className="hidden sm:block">{actions}</div>}
 
       <EarlyReturnCard trip={trip} side={side} actions={view.earlyReturn} saving={view.saving} />
@@ -315,6 +329,12 @@ export function TripView({ bookingId, side, openCancel = false, getHelp, damageC
               {formatPrice(trip.totalPriceAmount - earlyRefund, trip.totalPriceCurrency)}
             </span>
           </div>
+          {trip.securityDepositAmount !== null && (
+            <div className="flex justify-between gap-4 text-muted-foreground tabular-nums">
+              <span>Security deposit, held on the card, not charged</span>
+              <span>{formatPrice(trip.securityDepositAmount, trip.totalPriceCurrency)}</span>
+            </div>
+          )}
         </CardContent>
       </Card>
 
