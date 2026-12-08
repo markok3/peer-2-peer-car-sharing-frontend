@@ -1,5 +1,5 @@
 import type { CarSummary } from "./CarSummary";
-import type { PublicAirportDelivery } from "./Delivery";
+import type { DeliveryEstimate, PublicAirportDelivery } from "./Delivery";
 import type { FuelType } from "./FuelType";
 import type { BodyTypeCode, FuelTypeCode } from "./ListingEnums";
 import type { PublicListing } from "./PublicListing";
@@ -37,13 +37,14 @@ function photoUrls(listing: PublicListing): string[] {
 
 /**
  * A listing from the API as a car card. The backend has no reviews, trips or instant booking yet, so those are
- * empty. `distanceKm` comes from a search result; 0 when the listing was not found by location. `airport` is the
- * search result's airport handover in the searched area, if any.
+ * empty. `distanceKm` comes from a search result; 0 when the listing was not found by location. `airport` and
+ * `delivery` are the search result's airport handover in the searched area and delivery to the searched point, if any.
  */
 export function toCarSummary(
   listing: PublicListing,
   distanceKm = 0,
   airport: PublicAirportDelivery | null = null,
+  delivery: DeliveryEstimate | null = null,
 ): CarSummary {
   const transmission = (listing.car?.transmission ?? "AUTOMATIC").toLowerCase() as Transmission;
   return {
@@ -72,6 +73,15 @@ export function toCarSummary(
         name: airport.name,
         fee: airport.fee.amount,
         currency: airport.fee.currency,
+        latitude: airport.latitude,
+        longitude: airport.longitude,
+      },
+    }),
+    ...(delivery && {
+      addressDelivery: {
+        fee: delivery.fee.amount,
+        currency: delivery.fee.currency,
+        freeFromDays: delivery.freeFromDays,
       },
     }),
     instantBook: false,
