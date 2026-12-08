@@ -20,7 +20,12 @@ export function useConnectInstance() {
   const [instance] = useState<StripeConnectInstance>(() =>
     loadConnectAndInitialize({
       publishableKey: env.stripePublishableKey,
-      fetchClientSecret: async () => (await unwrap(startPayoutOnboarding())).clientToken,
+      fetchClientSecret: async () => {
+        // Stripe asks for the first secret while this component renders; calling a server action then updates the
+        // router during render (React warns), so wait for the render to finish first.
+        await Promise.resolve();
+        return (await unwrap(startPayoutOnboarding())).clientToken;
+      },
       appearance: connectAppearance(dark),
       fonts: connectFonts,
     }),
