@@ -26,6 +26,9 @@ export type HostEarning = {
   releasedAt: string | null;
   /** The renter's bank is disputing the trip's payment right now. */
   underDispute: boolean;
+  /** A trip's share, or what a renter paid for a damage claim (claims v2: no fee). */
+  kind: "TRIP" | "CLAIM";
+  claimId: string | null;
 };
 
 /** An earning ready to show. */

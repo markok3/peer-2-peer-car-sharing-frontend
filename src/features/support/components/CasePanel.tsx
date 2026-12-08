@@ -2,22 +2,24 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Car, CheckCircle2, Lock } from "lucide-react";
+import { ArrowLeft, CarFront, CheckCircle2, Clock, LifeBuoy, Lock } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Spinner } from "@/components/ui/spinner";
 import { useCaseThread } from "../hooks/useCaseThread";
 import { caseStatusView } from "../models/CaseStatus";
+import { caseThreadItems } from "../models/caseThreadItems";
+import { formatCaseDay, formatCaseTripDays } from "../models/caseTime";
 import { topicLabel } from "../models/CaseTopic";
 import { supportHome, type SupportSide } from "../models/SupportSide";
 import { CaseMessageBubble } from "./CaseMessageBubble";
+import { CaseNotice } from "./CaseNotice";
 import { CaseReplyBox } from "./CaseReplyBox";
 import { ContactSupportButton } from "./ContactSupportButton";
 import { RateCaseCard } from "./RateCaseCard";
 import { SupportAvatar } from "./SupportAvatar";
-
-const tripDate = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(`${iso}T00:00:00`));
 
 type CasePanelProps = {
   side: SupportSide;
@@ -37,9 +39,9 @@ export function CasePanel({ side, caseId, fallback }: CasePanelProps) {
   const lastSequence = view.messages.at(-1)?.sequence ?? 0;
 
   useEffect(() => {
-    const element = scroller.current;
-    if (element) {
-      element.scrollTop = element.scrollHeight;
+    const viewport = scroller.current?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]');
+    if (viewport) {
+      viewport.scrollTop = viewport.scrollHeight;
     }
   }, [lastSequence]);
 
@@ -82,6 +84,19 @@ export function CasePanel({ side, caseId, fallback }: CasePanelProps) {
       : `/trips/${supportCase.trip.bookingId}`
     : null;
 
+  const context = supportCase.trip
+    ? {
+        href: tripHref,
+        label: `${supportCase.trip.carName ?? "Trip"} · ${formatCaseTripDays(supportCase.trip.startDate, supportCase.trip.endDate)}`,
+      }
+    : supportCase.listing
+      ? {
+          href: side === "host" ? `/host/vehicles/${supportCase.listing.listingId}` : null,
+          label: supportCase.listing.carName ?? "Your car",
+        }
+      : null;
+  const items = caseThreadItems(view.messages);
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex h-16 shrink-0 items-center gap-3 border-b px-3 sm:px-4">
@@ -95,63 +110,106 @@ export function CasePanel({ side, caseId, fallback }: CasePanelProps) {
           <h2 className="truncate text-body font-semibold">{supportCase.subject}</h2>
           <p className="truncate text-caption text-muted-foreground">
             {caseStatusView(supportCase.status).label} · {topicLabel(supportCase.topic)}
-            {supportCase.agentFirstName ? ` · ${supportCase.agentFirstName} from support` : ""}
           </p>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 sm:max-w-[45%]">
+          {context &&
+            (context.href ? (
+              <Button asChild variant="outline" size="sm" className="hidden min-w-0 sm:inline-flex">
+                <Link href={context.href}>
+                  <CarFront />
+                  <span className="truncate">{context.label}</span>
+                </Link>
+              </Button>
+            ) : (
+              <Badge variant="neutral-soft" className="hidden min-w-0 sm:inline-flex">
+                <CarFront />
+                <span className="truncate">{context.label}</span>
+              </Badge>
+            ))}
           {active && (
             <Button variant="outline" size="sm" onClick={view.solve} disabled={view.solving}>
               {view.solving ? <Spinner /> : <CheckCircle2 />}
-              <span className="hidden sm:inline">Problem solved</span>
+              <span className="hidden sm:inline">Solved</span>
               <span className="sr-only sm:hidden">My problem is solved</span>
             </Button>
           )}
         </div>
       </div>
 
-      <div ref={scroller} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-        {supportCase.status === "PENDING" && (
-          <Alert variant="warning">
-            <AlertDescription>
-              Support is waiting for your answer. If we don&apos;t hear from you in 10 days, we&apos;ll mark this as
-              solved.
-            </AlertDescription>
-          </Alert>
-        )}
-        {supportCase.trip && tripHref && (
-          <p className="flex flex-wrap items-center justify-center gap-x-2 self-center text-center text-caption text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <CalendarDays className="size-3.5" aria-hidden="true" />
-              About {supportCase.trip.carName ?? "your trip"}, {tripDate(supportCase.trip.startDate)} to{" "}
-              {tripDate(supportCase.trip.endDate)}
-            </span>
-            <Link href={tripHref} className="font-medium text-primary underline-offset-4 hover:underline">
-              Open the trip
-            </Link>
-          </p>
-        )}
-        {supportCase.listing && (
-          <p className="inline-flex items-center gap-1 self-center text-caption text-muted-foreground">
-            <Car className="size-3.5" aria-hidden="true" />
-            About {supportCase.listing.carName ?? "your car"}
-          </p>
-        )}
-        {view.hasMore && (
-          <Button variant="ghost" size="sm" className="self-center" onClick={view.loadOlder} disabled={view.loadingOlder}>
-            {view.loadingOlder && <Spinner />} Show earlier messages
-          </Button>
-        )}
-        {view.messages.map((message) => (
-          <CaseMessageBubble key={message.id} message={message} />
-        ))}
-        {active && supportCase.lastAuthor === "REQUESTER" && (
-          <p className="self-center text-caption text-muted-foreground">
-            Our team will reply here. We&apos;ll also email you.
-          </p>
-        )}
-        {(supportCase.canRate || supportCase.satisfaction) && (
-          <RateCaseCard caseId={supportCase.id} satisfaction={supportCase.satisfaction} />
-        )}
+      <div className="relative min-h-0 flex-1">
+        <ScrollArea ref={scroller} className="h-full [&_[data-slot=scroll-area-viewport]>div]:!block">
+          <div
+            className="flex min-h-full min-w-0 flex-col px-3 pb-4 sm:px-5"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+          >
+            <div className="flex justify-center py-3">
+              {view.hasMore ? (
+                <Button variant="ghost" size="sm" onClick={view.loadOlder} disabled={view.loadingOlder}>
+                  {view.loadingOlder && <Spinner />} Show earlier messages
+                </Button>
+              ) : (
+                <span className="text-caption text-muted-foreground">This is the start of your request</span>
+              )}
+            </div>
+            {context && (
+              <div className="flex justify-center sm:hidden">
+                {context.href ? (
+                  <Button asChild variant="outline" size="sm" className="max-w-full">
+                    <Link href={context.href}>
+                      <CarFront />
+                      <span className="truncate">{context.label}</span>
+                    </Link>
+                  </Button>
+                ) : (
+                  <Badge variant="neutral-soft">
+                    <CarFront />
+                    {context.label}
+                  </Badge>
+                )}
+              </div>
+            )}
+            <div className="mt-auto flex flex-col">
+              {items.map((item) =>
+                item.type === "day" ? (
+                  <div key={item.key} className="mt-6 mb-2 flex justify-center">
+                    <Badge variant="neutral-soft" className="font-normal">
+                      {formatCaseDay(item.day)}
+                    </Badge>
+                  </div>
+                ) : item.message.author === "SYSTEM" ? (
+                  <CaseNotice key={item.key} text={item.message.text} at={item.message.writtenAt} icon={LifeBuoy} />
+                ) : (
+                  <CaseMessageBubble
+                    key={item.key}
+                    message={item.message}
+                    continued={item.continued}
+                    showMeta={item.showMeta}
+                  />
+                ),
+              )}
+              {supportCase.status === "PENDING" && (
+                <CaseNotice
+                  icon={Clock}
+                  tone="warning"
+                  text="Support is waiting for your answer. If we don't hear from you in 10 days, we'll mark this as solved."
+                />
+              )}
+              {active && supportCase.lastAuthor === "REQUESTER" && (
+                <p className="mt-3 text-center text-caption text-muted-foreground">
+                  Our team will reply here. We&apos;ll also email you.
+                </p>
+              )}
+              {(supportCase.canRate || supportCase.satisfaction) && (
+                <div className="mx-auto mt-4 w-full max-w-md">
+                  <RateCaseCard caseId={supportCase.id} satisfaction={supportCase.satisfaction} />
+                </div>
+              )}
+            </div>
+          </div>
+        </ScrollArea>
       </div>
 
       {supportCase.canReply ? (

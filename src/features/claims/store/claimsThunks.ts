@@ -9,10 +9,12 @@ import type { FileClaimInput } from "../schemas/fileClaimSchema";
 const reject = (error: unknown) => error as ApiError;
 
 const listFor = (key: ClaimListKey) => {
+  if (key === "mine") return claimsApi.getMyClaims();
+  if (key === "about-me") return claimsApi.getClaimsAboutMe();
   return claimsApi.getTripClaims(key.slice("trip:".length));
 };
 
-/** A list of claims: the host's, one car's, the renter's or one trip's. */
+/** A list of claims: the host's, the renter's or one trip's. */
 export const loadClaimList = createAppAsyncThunk(
   "claims/loadClaimList",
   async (key: ClaimListKey, { rejectWithValue }) => {

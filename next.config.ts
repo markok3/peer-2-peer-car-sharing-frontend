@@ -28,9 +28,9 @@ const nextConfig: NextConfig = {
       { source: "/host/support", destination: "/host/messages?filter=support", permanent: false },
       { source: `/host/support/${caseId}`, destination: "/host/messages/support/:caseId", permanent: false },
       { source: "/host/messages/support", destination: "/host/messages?filter=support", permanent: false },
-      // Damage claims have no list of their own: they are shown from the trip they belong to.
-      { source: "/claims", destination: "/trips", permanent: false },
-      { source: "/host/claims", destination: "/host/trips", permanent: false },
+      // Every damage claim is listed in the resolution centre (claims v2).
+      { source: "/claims", destination: "/resolution-centre", permanent: false },
+      { source: "/host/claims", destination: "/host/resolution-centre", permanent: false },
     ];
   },
   async rewrites() {

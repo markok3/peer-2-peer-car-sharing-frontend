@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { ClaimView, ClaimViewSkeleton } from "@/features/claims";
+import { RenterClaimView } from "@/components/claims/RenterClaimView";
+import { ClaimViewSkeleton } from "@/features/claims";
 
 export const metadata: Metadata = {
   title: "Damage claim",
@@ -10,10 +11,10 @@ export const metadata: Metadata = {
 
 async function ClaimForId({ params }: { params: PageProps<"/claims/[claimId]">["params"] }) {
   const { claimId } = await params;
-  return <ClaimView claimId={claimId} side="renter" />;
+  return <RenterClaimView claimId={claimId} />;
 }
 
-/** A damage claim about one of the renter's trips: accept or dispute it, comment, see the decision. */
+/** A damage claim about one of the renter's trips: accept or dispute it, comment, see the decision, pay. */
 export default function ClaimPage({ params }: PageProps<"/claims/[claimId]">) {
   return (
     <>
