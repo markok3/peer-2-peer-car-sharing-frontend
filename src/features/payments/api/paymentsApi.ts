@@ -3,6 +3,7 @@
 import { callApi, callPublicApi } from "@/lib/api/serverApi";
 import type { CancellationRefund } from "../models/CancellationRefund";
 import type { CardSetup } from "../models/CardSetup";
+import type { ClaimCharge } from "../models/ClaimCharge";
 import type { PaymentMethod } from "../models/PaymentMethod";
 import type { PaymentsConfig } from "../models/PaymentsConfig";
 import type { TripAuthorization, TripAuthorizationRequest } from "../models/TripAuthorization";
@@ -70,3 +71,19 @@ export async function getTripPayments() {
   return callApi<TripPayment[]>("/v1/payments/me/trip-payments");
 }
 
+const claimChargePath = (claimId: string) => `/v1/payments/me/claim-charges/${encodeURIComponent(claimId)}`;
+
+/** What I owe for a damage claim and where paying it is (claims v2). */
+export async function getClaimCharge(claimId: string) {
+  return callApi<ClaimCharge>(claimChargePath(claimId));
+}
+
+/** Pays a damage claim with one of my saved cards; the amount always comes from the claim. */
+export async function payClaimCharge(claimId: string, paymentMethodId: string) {
+  return callApi<ClaimCharge>(`${claimChargePath(claimId)}/payment`, { method: "POST", body: { paymentMethodId } });
+}
+
+/** After 3-D Secure: the backend reads the payment from the provider. */
+export async function confirmClaimCharge(claimId: string) {
+  return callApi<ClaimCharge>(`${claimChargePath(claimId)}/confirmation`, { method: "POST" });
+}

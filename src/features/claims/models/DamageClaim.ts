@@ -1,5 +1,6 @@
 import type { ClaimEntry } from "./ClaimEntry";
 import type { ClaimItem } from "./ClaimItem";
+import type { ClaimPayment } from "./ClaimPayment";
 import type { ClaimStatus } from "./ClaimStatus";
 
 export type DecisionReason =
@@ -54,4 +55,6 @@ export type DamageClaim = {
   canAnswer: boolean;
   canComment: boolean;
   canWithdraw: boolean;
+  /** How paying what is owed stands; null until there is something to pay. */
+  payment: ClaimPayment | null;
 };
