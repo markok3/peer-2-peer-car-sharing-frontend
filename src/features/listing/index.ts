@@ -36,6 +36,7 @@ export type {
   AirportDelivery,
   AirportHandover,
   DeliveryOffer,
+  DeliveryEstimate,
   PublicAirportDelivery,
   PublicDelivery,
 } from "./models/Delivery";
