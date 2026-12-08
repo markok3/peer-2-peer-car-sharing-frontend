@@ -364,3 +364,12 @@ Resolution Center: every damage claim of the account in one place, with what to 
   reuses the checkout's saved cards (`useCheckoutCards`, `CheckoutPaymentCard`) and `useClaimCharge`
   (`POST /payments/me/claim-charges/{claimId}/payment`, then 3-D Secure with `authenticatePayment` and
   `/confirmation`). Hosts see the payment's stage; their share shows in Earnings as "Damage claim" (`HostEarning.kind`).
+- **Unpaid claims (claims v3, `docs/claims/damage-claims-v3-unpaid-claims-collection.md`):** checkout has a required
+  checkbox (`booking/schemas/claimTermsSchema.ts`, its own small form in `useCheckout`, submitted before the delivery
+  form): the card may be charged for a claim the renter accepts or staff approve if it isn't paid within 7 days; the
+  hold request sends `claimChargesConsent: true`. A renter with an overdue claim can't book: checkout shows the
+  backend's 422 with "Pay in the Resolution centre". `ClaimPayment` / `ClaimCharge` carry `payBy`, `overdue`,
+  `autoChargeAllowed`, `nextAutomaticChargeAt`, `autoAttempts`, `lastFailure`, `escalatedAt`, `coveredAt`:
+  `claimStage` shows "Payment due by …", "Overdue" (renter: pay to book again; host: we're collecting it) and, for a
+  host paid by the protection fund, "Paid by us"; `ClaimPaymentCard` adds a notice with the due day, the next
+  automatic charge and the last failure. Restriction reason `UNPAID_CLAIM` ("a damage claim left unpaid").
