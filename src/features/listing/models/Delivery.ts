@@ -23,6 +23,17 @@ export type DeliveryOffer = {
   freeFromDays: number | null;
 };
 
+/**
+ * Backend `PublicDeliveryEstimateResponse`: in a search hit, the host delivers to the searched point. A guide, not a
+ * quote: checkout quotes the exact address (and waives the fee from `freeFromDays`).
+ */
+export type DeliveryEstimate = {
+  /** Whole kilometres from the car's spot to the searched point, as the fee counts them. */
+  distanceKm: number;
+  fee: Money;
+  freeFromDays: number | null;
+};
+
 /** Backend `AirportDeliveryResponse`: an airport handover as the host set it. */
 export type AirportDelivery = {
   /** IATA code, for example SKP. */
