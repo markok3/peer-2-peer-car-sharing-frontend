@@ -1,6 +1,7 @@
 // Backend enums of the Listing module (`listing.domain.enums`), with the labels hosts see.
 
-export type ListingStatus = "IN_PROGRESS" | "SUBMITTED" | "ACTIVE" | "PAUSED" | "DELISTED";
+/** `REMOVED`: our team took the car off the platform (support v6); only our team can restore it. */
+export type ListingStatus = "IN_PROGRESS" | "SUBMITTED" | "ACTIVE" | "PAUSED" | "DELISTED" | "REMOVED";
 export type ListingStepCode =
   | "CAR"
   | "GOALS"
@@ -50,6 +51,18 @@ export const listingStatusLabels: Record<ListingStatus, string> = {
   ACTIVE: "Listed",
   PAUSED: "Paused",
   DELISTED: "Delisted",
+  REMOVED: "Removed by us",
+};
+
+/** Why our team removed a car (backend `ListingRemovalReason`). */
+export type ListingRemovalReason = "UNSAFE_CAR" | "MISLEADING_LISTING" | "FRAUD" | "POLICY_BREACH" | "OTHER";
+
+export const listingRemovalReasonLabels: Record<ListingRemovalReason, string> = {
+  UNSAFE_CAR: "The car may not be safe",
+  MISLEADING_LISTING: "The listing misleads renters",
+  FRAUD: "Suspected fraud",
+  POLICY_BREACH: "A breach of our rules",
+  OTHER: "Another reason",
 };
 
 export const bodyTypeLabels: Record<BodyTypeCode, string> = {

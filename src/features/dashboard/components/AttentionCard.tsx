@@ -25,6 +25,7 @@ const ICONS: Record<AttentionKind, React.ComponentType<{ className?: string }>> 
   "paused-payouts": ShieldAlert,
   listing: Car,
   paused: CirclePause,
+  removed: ShieldAlert,
   damage: Wrench,
 };
 
