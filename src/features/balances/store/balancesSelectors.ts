@@ -72,7 +72,9 @@ export const selectEarningViews = createSelector([selectEarnings], (earnings): H
       dates:
         earning.kind === "CLAIM"
           ? "Damage claim"
-          : earning.tripStart && earning.tripEnd
+          : earning.kind === "DEPOSIT"
+            ? "Damage claim, from the deposit"
+            : earning.tripStart && earning.tripEnd
             ? `${day(earning.tripStart)} – ${day(earning.tripEnd)}`
             : "",
       price: money(earning.gross),

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Gauge, Hourglass, LogIn, MapPin, Truck, Zap } from "lucide-react";
+import { ArrowRight, Gauge, Hourglass, LogIn, MapPin, ShieldCheck, Truck, Zap } from "lucide-react";
 import { Controller } from "react-hook-form";
 import { DatePicker } from "@/components/forms/DatePicker";
 import { env } from "@/config/env";
@@ -145,6 +145,19 @@ export function TripBookingCard({ car, viewer }: TripBookingCardProps) {
               <div>
                 <dt className="font-medium">Delivery available</dt>
                 <dd className="text-muted-foreground">{deliveryText(car)}. Choose it at checkout.</dd>
+              </div>
+            </div>
+          )}
+          {car.securityDeposit && (
+            <div className="flex gap-3">
+              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <div>
+                <dt className="font-medium">
+                  Security deposit: {formatPrice(car.securityDeposit.amount, car.securityDeposit.currency)}
+                </dt>
+                <dd className="text-muted-foreground">
+                  Held on your card, not charged. Released 24 hours after the trip unless the host reports damage.
+                </dd>
               </div>
             </div>
           )}

@@ -1,8 +1,13 @@
 /** How the renter's payment of what they owe stands (backend `ClaimPaymentResponse`, claims v2). */
 export type ClaimPayment = {
   status: "DUE" | "PAYING" | "ACTION_REQUIRED" | "PROCESSING" | "PAID";
+  /** The whole claim the renter owes, deposit included. */
   amount: number;
   currency: string;
+  /** Security deposit v1: what the renter's deposit paid of it. */
+  fromDeposit: number;
+  /** What is left to pay by card. */
+  due: number;
   paidAt: string | null;
   /** Claims v3: when it becomes overdue (no new trips; the card is charged when the renter agreed at checkout). */
   payBy: string | null;

@@ -73,6 +73,8 @@ export type Listing = {
   requiredSafetyStandardsVersion: string;
   /** How the host delivers the car (delivery v1). */
   delivery: ListingDelivery;
+  /** Security deposit v1: what renters hold on their card for this car; null for none. */
+  securityDeposit: Money | null;
   /** Why our team removed the car, while it is `REMOVED` (support v6). */
   removal: { reason: ListingRemovalReason; statement: string; removedAt: string } | null;
 };
