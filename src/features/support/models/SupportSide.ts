@@ -11,3 +11,6 @@ export const appealPath = (side: SupportSide) => (side === "host" ? "/host/appea
 
 export const newSupportCasePath = (side: SupportSide, bookingId?: string) =>
   `${supportHome(side)}/new${bookingId ? `?bookingId=${encodeURIComponent(bookingId)}` : ""}`;
+
+/** What a new request is about: one of my trips, or (hosts) one of my cars (support v6). */
+export type CaseAbout = { bookingId: string | null; listingId: string | null };

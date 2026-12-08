@@ -16,11 +16,11 @@ import { isUrgentTopic, topicsFor } from "../models/CaseTopic";
 import { supportHome, type SupportSide } from "../models/SupportSide";
 import { SafetyNotice } from "./SafetyNotice";
 
-type NewCaseViewProps = { side: SupportSide; bookingId: string | null };
+type NewCaseViewProps = { side: SupportSide; bookingId: string | null; listingId?: string | null };
 
 /** "Contact support": what it's about, a short title and the first message; a trip is attached from its page. */
-export function NewCaseView({ side, bookingId }: NewCaseViewProps) {
-  const view = useNewCaseForm(side, bookingId);
+export function NewCaseView({ side, bookingId, listingId = null }: NewCaseViewProps) {
+  const view = useNewCaseForm(side, { bookingId, listingId });
   const topics = topicsFor(side);
   const hint = topics.find((topic) => topic.value === view.topic)?.hint;
 
@@ -36,7 +36,9 @@ export function NewCaseView({ side, bookingId }: NewCaseViewProps) {
         <p className="text-body-sm text-muted-foreground">
           {bookingId
             ? "We'll see this trip with your request, so you don't need to explain which one."
-            : "Tell us what's going on. A person from our team answers here."}
+            : listingId
+              ? "We'll see this car with your request. Someone who didn't make the first decision looks at it again."
+              : "Tell us what's going on. A person from our team answers here."}
         </p>
       </div>
 

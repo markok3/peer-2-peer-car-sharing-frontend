@@ -8,6 +8,7 @@ import type { SupportCase } from "../models/SupportCase";
 import type { AppealInput } from "../schemas/appealSchema";
 import type { NewCaseInput } from "../schemas/newCaseSchema";
 import type { RateCaseInput } from "../schemas/rateCaseSchema";
+import type { CaseAbout } from "../models/SupportSide";
 
 // Support (backend module `support`): a renter's or host's own requests, `/v1/support/**`. The caller is always the
 // requester; staff work cases in the separate staff app.
@@ -19,11 +20,17 @@ export async function getMyCases() {
   return callApi<SupportCase[]>("/v1/support/cases");
 }
 
-/** Opens a request; `bookingId` ties it to one of my trips. */
-export async function openCase(input: NewCaseInput, bookingId: string | null) {
+/** Opens a request; `bookingId` ties it to one of my trips, `listingId` (hosts) to one of my cars. */
+export async function openCase(input: NewCaseInput, about: CaseAbout) {
   return callApi<SupportCase>("/v1/support/cases", {
     method: "POST",
-    body: { topic: input.topic, subject: input.subject.trim(), message: input.message.trim(), bookingId },
+    body: {
+      topic: input.topic,
+      subject: input.subject.trim(),
+      message: input.message.trim(),
+      bookingId: about.bookingId,
+      listingId: about.listingId,
+    },
   });
 }
 

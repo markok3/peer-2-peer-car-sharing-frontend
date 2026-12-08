@@ -2,6 +2,7 @@ import { unwrap } from "@/lib/api/apiResult";
 import type { ApiError } from "@/models/ApiError";
 import { createAppAsyncThunk } from "@/store/createAppAsyncThunk";
 import * as supportApi from "../api/supportApi";
+import type { CaseAbout } from "../models/SupportSide";
 import type { AppealInput } from "../schemas/appealSchema";
 import type { NewCaseInput } from "../schemas/newCaseSchema";
 import type { RateCaseInput } from "../schemas/rateCaseSchema";
@@ -18,9 +19,9 @@ export const loadMyCases = createAppAsyncThunk("support/loadMyCases", async (_: 
 
 export const openCase = createAppAsyncThunk(
   "support/openCase",
-  async ({ input, bookingId }: { input: NewCaseInput; bookingId: string | null }, { rejectWithValue }) => {
+  async ({ input, about }: { input: NewCaseInput; about: CaseAbout }, { rejectWithValue }) => {
     try {
-      return await unwrap(supportApi.openCase(input, bookingId));
+      return await unwrap(supportApi.openCase(input, about));
     } catch (error) {
       return rejectWithValue(reject(error));
     }
