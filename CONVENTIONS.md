@@ -273,16 +273,19 @@ development); without a key every piece falls back (plain inputs, OpenStreetMap 
 
 ## Delivery (address and airport)
 
-Backend plans: `../peer-2-peer-car-sharing/docs/booking/delivery-v1-research-and-plan.md` (address within a radius) and
-`delivery-v2-airport-handover.md` (airports). The page never computes a delivery fee: Booking quotes it.
+Backend plans: `../peer-2-peer-car-sharing/docs/booking/delivery-v1-research-and-plan.md` (address within a radius),
+`delivery-v2-airport-handover.md` (airports) and `delivery-v3-search-reach.md` (search lists cars that come to you). The page never computes a delivery fee: Booking quotes it.
 - **Host settings** (`/host/vehicles/[carId]/delivery`, "Delivery" on My cars; feature `listing`: `DeliverySettings`,
   `useDeliverySettings`, `schemas/deliverySettingsSchema.ts`): address delivery (switch, radius `Slider`, base fee, per
   km, free from N days, an example fee) and a switch per airport (fee, handover `RadioGroup`, instructions), saved
   together with `PUT /v1/listings/{id}/delivery`.
 - **Car page:** a "Delivery" section and "Delivery available" in the booking box (`BookableCar.delivery`).
-- **Search:** "Deliver to me" sends `delivery=true` to the backend. A result's `airport` becomes `CarSummary.airportDelivery`
-  ("Airport delivery · €25" on `CarCard`); a car whose home is outside the map is pinned at the airport
-  (`toResultCar` in `useCarSearch`).
+- **Search (v3):** the backend also returns cars that come to the searched area: a result's `delivery` (estimate to the
+  searched point) becomes `CarSummary.addressDelivery`, its `airport` `CarSummary.airportDelivery`. `CarCard` shows
+  photo badges "Delivers to you" / "At SKP" and the fees ("Delivery here · €46 (free from 2 days)", "Skopje
+  International Airport · €5"). The pin always stays at the car's own spot; `useCarSearch` keeps such cars listed
+  even when that spot is off the map (`isInView`) and sorts "Distance" by `reachKm` (0 when delivered). "Deliver to
+  me" sends `delivery=true`. Checkout's quote stays the price.
 - **Checkout** (`CheckoutDeliveryCard`, `useDeliveryChoice`, `schemas/deliveryChoiceSchema.ts`): pick-up, deliver to an
   address (`PlaceAutocomplete` kind address, then `LocationPinPicker`; without a Maps key "Check address" uses
   `lib/maps/geocodeAddress.ts`) or one option per airport. Each place is quoted (`getDeliveryQuote`, public); the
