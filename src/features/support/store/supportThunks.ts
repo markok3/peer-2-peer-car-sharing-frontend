@@ -68,9 +68,12 @@ export const loadOlderMessages = createAppAsyncThunk(
 /** Sends a message, then reloads the case (a reply reopens a solved case and changes its status). */
 export const sendCaseMessage = createAppAsyncThunk(
   "support/sendMessage",
-  async ({ caseId, text }: { caseId: string; text: string }, { dispatch, rejectWithValue }) => {
+  async (
+    { caseId, text, photoIds }: { caseId: string; text: string; photoIds: string[] },
+    { dispatch, rejectWithValue },
+  ) => {
     try {
-      const message = await unwrap(supportApi.writeMessage(caseId, text));
+      const message = await unwrap(supportApi.writeMessage(caseId, text, photoIds));
       void dispatch(loadCaseThread({ caseId, silent: true }));
       return message;
     } catch (error) {

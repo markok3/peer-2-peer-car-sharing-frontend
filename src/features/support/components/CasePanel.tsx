@@ -180,7 +180,12 @@ export function CasePanel({ side, caseId, fallback }: CasePanelProps) {
                     </Badge>
                   </div>
                 ) : item.message.author === "SYSTEM" ? (
-                  <CaseNotice key={item.key} text={item.message.text} at={item.message.writtenAt} icon={LifeBuoy} />
+                  <CaseNotice
+                    key={item.key}
+                    text={item.message.text ?? ""}
+                    at={item.message.writtenAt}
+                    icon={LifeBuoy}
+                  />
                 ) : (
                   <CaseMessageBubble
                     key={item.key}
