@@ -68,7 +68,7 @@ src/
 │   ├── reviews/                   # Trip reviews (renter ⇄ host), car page reviews, host's /host/reviews (backend: reviews)
 │   ├── favourites/                # Saved cars: the heart, the Favourites page (backend: favourites)
 │   ├── payments/                  # Payment methods, paying for trips, refunds
-│   ├── claims/                    # Damage claims: host files from a trip, renter accepts or disputes, shown only from the trip (backend: claims)
+│   ├── claims/                    # Damage claims: host files from a trip, renter accepts or disputes; the Resolution centre lists them (backend: claims)
 │   └── balances/                  # Host balance, trip earnings, payout account (Stripe embedded onboarding), payouts
 ├── components/
 │   ├── ui/                        # shadcn/ui components, restyled for Midnight Pink
@@ -323,9 +323,13 @@ Plans: `../peer-2-peer-car-sharing/docs/support/support-system-v2-plan-in-app-me
   topic, subject and message, with `SafetyNotice` ("In danger? Call 112", and the roadside number from
   `NEXT_PUBLIC_ROADSIDE_PHONE` when set) for urgent topics; the trip or car comes from where it was opened. Once sent
   it opens in Messages.
-- **Conversation** (`CasePanel` in the Messages panel, `useCaseThread`): header like a chat's (subject, status, topic,
-  agent, "Problem solved" while open), the trip or car it is about, the public thread (oldest to newest, older pages by
-  cursor), `RateCaseCard` (1–5 stars and a comment) once solved, and the message box (`CaseReplyBox`). Solved: "Solved:
+- **Conversation** (`CasePanel` in the Messages panel, `useCaseThread`), drawn like a trip chat (Marko, 2026-12-08:
+  the old look was "out of place"): messaging's `ChatHeader` layout (`SupportAvatar`, subject, status and topic, the
+  trip or car as an outline button on the right, on phones at the top of the thread; "Solved" while open), a
+  `ScrollArea` with "This is the start of your request" and day `Badge`s (`caseThreadItems`), bubbles like
+  `MessageBubble` (`CaseMessageBubble`: support's first reply of a burst with the small `SupportAvatar` and the
+  agent's name, time only under a burst's last message) and system lines, the "waiting for your answer" note as
+  `NoticeMessage`-style cards (`CaseNotice`). Older pages by cursor ("Show earlier messages"), `RateCaseCard` (1–5 stars and a comment) once solved, and the message box (`CaseReplyBox`). Solved: "Solved:
   reply to reopen" above the box. Closed: "This case is closed", no box, and "Contact support again" (a new request
   about the same trip or car). Read markers move forward when the thread is shown.
 - **No WebSocket:** `usePolling` reloads an open thread every 5 s (not once closed) and the list and badges every
@@ -341,3 +345,19 @@ Plans: `../peer-2-peer-car-sharing/docs/support/support-system-v2-plan-in-app-me
   `/host/support/new?listingId=` (a request about that car, `CaseAbout`; the backend accepts only the host's own car);
   the host dashboard lists it as an urgent to-do. A trip our team cancelled (`cancelledBy: "SUPPORT"`, staff-only
   reasons in `cancellationReasons.ts`) says so on both sides' trip page.
+
+## Resolution centre (damage claims v2)
+
+Plan: `../peer-2-peer-car-sharing/docs/claims/damage-claims-v2-resolution-centre-and-payment.md`. Like Airbnb's
+Resolution Center: every damage claim of the account in one place, with what to do next.
+- **Pages:** `/resolution-centre` (renter, in `RenterAccountMenu` after Favourites) and `/host/resolution-centre` (host
+  sidebar after Reviews, `Scale` icon); `/claims` and `/host/claims` redirect there. `ResolutionCentreView` (feature
+  `claims`): an "action needed" alert, Open / Closed `Tabs`, an `ItemGroup` of claims (`GET /claims/about-me` for
+  renters, `/claims/mine` for hosts) with the stage from `claimStage(claim, side)` (label, badge, next step, the
+  action: answer or pay). The claim's page still opens from the trip and leads back to the Resolution centre.
+- **Paying:** a claim's `payment` (`ClaimPayment`, from the backend's Payments) is `DUE` once the renter accepted or
+  staff approved an amount. The renter pays on the claim's page: the glue `components/claims/RenterClaimView.tsx`
+  passes payments' `ClaimPaymentCard` into `ClaimView`'s `renderPayment` slot (claims never imports payments). The card
+  reuses the checkout's saved cards (`useCheckoutCards`, `CheckoutPaymentCard`) and `useClaimCharge`
+  (`POST /payments/me/claim-charges/{claimId}/payment`, then 3-D Secure with `authenticatePayment` and
+  `/confirmation`). Hosts see the payment's stage; their share shows in Earnings as "Damage claim" (`HostEarning.kind`).
