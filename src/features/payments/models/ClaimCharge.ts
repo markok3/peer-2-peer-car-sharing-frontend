@@ -5,6 +5,7 @@ export type ClaimCharge = {
   claimId: string;
   bookingId: string;
   carName: string | null;
+  /** The whole claim, deposit included. */
   amount: Money;
   status: "DUE" | "PAYING" | "ACTION_REQUIRED" | "PROCESSING" | "PAID";
   cardBrand: string | null;
@@ -26,4 +27,8 @@ export type ClaimCharge = {
   escalatedAt: string | null;
   /** When our protection fund paid the host; the renter still owes it until they pay. */
   coveredAt: string | null;
+  /** Security deposit v1: what the renter's deposit paid of the claim. */
+  fromDeposit: Money;
+  /** What is left to pay by card (the claim minus the deposit). */
+  due: Money;
 };

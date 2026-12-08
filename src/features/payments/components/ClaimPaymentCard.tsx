@@ -77,15 +77,23 @@ export function ClaimPaymentCard({ claimId, onPaid }: ClaimPaymentCardProps) {
   }
   const charge = payment.charge;
   if (!charge) return null;
-  const owed = money(charge.amount.amount, charge.amount.currency);
+  const owed = money(charge.due.amount, charge.due.currency);
+  const fromDeposit =
+    charge.fromDeposit.amount > 0 ? money(charge.fromDeposit.amount, charge.fromDeposit.currency) : null;
 
   if (charge.status === "PAID") {
     return (
       <Alert variant="success">
         <CircleCheck />
-        <AlertTitle>You paid {owed}</AlertTitle>
+        <AlertTitle>
+          {charge.due.amount > 0 ? `You paid ${owed}` : `Your security deposit paid ${fromDeposit ?? owed}`}
+        </AlertTitle>
         <AlertDescription>
-          {charge.cardBrand && charge.cardLast4 && `With your ${charge.cardBrand} ending in ${charge.cardLast4}. `}
+          {charge.due.amount > 0 &&
+            charge.cardBrand &&
+            charge.cardLast4 &&
+            `With your ${charge.cardBrand} ending in ${charge.cardLast4}. `}
+          {charge.due.amount > 0 && fromDeposit && `Your security deposit paid the other ${fromDeposit}. `}
           The claim is settled.
         </AlertDescription>
       </Alert>
@@ -112,7 +120,11 @@ export function ClaimPaymentCard({ claimId, onPaid }: ClaimPaymentCardProps) {
       <CheckoutPaymentCard
         cards={cards}
         disabled={busy}
-        note={`You owe ${owed} for this claim. It's charged once, now, and goes to the host.`}
+        note={
+          fromDeposit
+            ? `Your security deposit paid ${fromDeposit} of this claim; you owe the other ${owed}. It's charged once, now, and goes to the host.`
+            : `You owe ${owed} for this claim. It's charged once, now, and goes to the host.`
+        }
       />
       <Card>
         <CardHeader>
