@@ -78,7 +78,8 @@ export type Booking = {
   placedAt: string | null;
   /** Requests only: when the request expires unless the host answers (ISO instant). */
   responseDeadline: string | null;
-  declineReason: "DECLINED_BY_HOST" | "DATES_TAKEN" | null;
+  /** `ACCOUNT_RESTRICTED`: our team ended the request because the renter's or the host's account was terminated. */
+  declineReason: "DECLINED_BY_HOST" | "DATES_TAKEN" | "ACCOUNT_RESTRICTED" | null;
   declineMessage: string | null;
   carName: string | null;
   thumbnailUrl: string | null;

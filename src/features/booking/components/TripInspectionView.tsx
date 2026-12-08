@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -13,18 +14,25 @@ import { CarThumbnail } from "./CarThumbnail";
 type TripInspectionViewProps = {
   bookingId: string;
   stage: InspectionStage;
+  /**
+   * Check-in only: the trip's security deposit card (payments' `TripDepositCard`, passed in by the app page), shown
+   * above the inspection while the trip waits to start, so the renter can hold the deposit without leaving it.
+   */
+  securityDeposit?: ReactNode;
 };
 
 /**
  * The renter's check-in (`/trips/[id]/check-in`) or check-out (`/trips/[id]/check-out`): the trip on top, the guided
  * inspection below. Finishing it starts the trip (check-in) or ends it (check-out), then goes back to the trip.
  */
-export function TripInspectionView({ bookingId, stage }: TripInspectionViewProps) {
+export function TripInspectionView({ bookingId, stage, securityDeposit }: TripInspectionViewProps) {
   const view = useTrip(bookingId);
   const router = useRouter();
   const trip = view.trip;
   const tripHref = `/trips/${bookingId}`;
   const checkIn = stage === "CHECK_IN";
+  // Opened again after the trip started (or ended): finishing only goes back to the trip.
+  const alreadyMoved = trip !== null && trip.status !== (checkIn ? "CONFIRMED" : "IN_PROGRESS");
 
   const header = (
     <div className="flex flex-col gap-3">
@@ -45,12 +53,15 @@ export function TripInspectionView({ bookingId, stage }: TripInspectionViewProps
           </div>
         </div>
       )}
+      {checkIn && trip?.status === "CONFIRMED" && trip.securityDepositAmount !== null && securityDeposit}
     </div>
   );
 
   const onFinished = async () => {
-    await (checkIn ? view.start.run() : view.end.run());
-    toast.success(checkIn ? "Check-in saved. Enjoy the drive!" : "Check-out saved. Thanks for driving with us.");
+    if (!alreadyMoved) {
+      await (checkIn ? view.start.run() : view.end.run());
+      toast.success(checkIn ? "Check-in saved. Enjoy the drive!" : "Check-out saved. Thanks for driving with us.");
+    }
     router.push(tripHref);
   };
 
