@@ -3,3 +3,4 @@
 import "server-only";
 
 export { HostSidebar } from "./components/HostSidebar";
+export { getMyHostRestriction } from "./api/myRestriction";

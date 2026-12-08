@@ -10,6 +10,7 @@ export type CaseTopic =
   | "ACCOUNT"
   | "LISTING"
   | "SAFETY"
+  | "APPEAL"
   | "OTHER";
 
 type TopicOption = { value: CaseTopic; label: string; hint: string; sides: readonly SupportSide[] };
@@ -28,9 +29,11 @@ export const caseTopics: readonly TopicOption[] = [
   { value: "OTHER", label: "Something else", hint: "Anything that doesn't fit above", sides: BOTH },
 ];
 
+/** Topics the "Contact support" form offers; an appeal has its own page (/appeal, /host/appeal). */
 export const topicsFor = (side: SupportSide) => caseTopics.filter((topic) => topic.sides.includes(side));
 
-export const topicLabel = (topic: CaseTopic) => caseTopics.find((option) => option.value === topic)?.label ?? topic;
+export const topicLabel = (topic: CaseTopic) =>
+  topic === "APPEAL" ? "Appeal of a decision" : (caseTopics.find((option) => option.value === topic)?.label ?? topic);
 
 /** Topics where someone may need help right now: the form shows the emergency notice first. */
 export const isUrgentTopic = (topic: CaseTopic | undefined) => topic === "TRIP_PROBLEM" || topic === "SAFETY";

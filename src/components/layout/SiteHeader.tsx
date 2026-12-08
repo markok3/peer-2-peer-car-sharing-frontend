@@ -6,6 +6,7 @@ import { RenterAccountMenu, RenterAccountMenuButton } from "@/features/renters/s
 import { SupportUnreadBadge } from "@/features/support";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./BrandLogo";
+import { RenterRestrictionStrip } from "./RenterRestrictionStrip";
 import { ThemeToggle } from "./ThemeToggle";
 
 type SiteHeaderProps = {
@@ -13,10 +14,12 @@ type SiteHeaderProps = {
   children?: ReactNode;
   /** Full-width header for screens with a map. */
   fluid?: boolean;
+  /** Show a suspended or terminated renter why and where to appeal (not on the appeal page itself). */
+  restrictionNotice?: boolean;
 };
 
 /** Top bar of the renter site: logo, optional centre slot, "Become a host", theme toggle, favourites and the renter account menu. The host portal has its own layout (app/host). */
-export function SiteHeader({ children, fluid = false }: SiteHeaderProps) {
+export function SiteHeader({ children, fluid = false, restrictionNotice = true }: SiteHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <div
@@ -42,6 +45,11 @@ export function SiteHeader({ children, fluid = false }: SiteHeaderProps) {
           </Suspense>
         </nav>
       </div>
+      {restrictionNotice && (
+        <Suspense fallback={null}>
+          <RenterRestrictionStrip fluid={fluid} />
+        </Suspense>
+      )}
     </header>
   );
 }

@@ -4,7 +4,7 @@ import type { ListingStepProps } from "./ListingStepProps";
 export type HostOnboardingItem = "PROFILE_PHOTO" | "PHONE_NUMBER" | "PAYOUT_ACCOUNT" | "CONTRACTOR_AGREEMENT";
 
 type HostOnboardingAccount = {
-  status: "ONBOARDING" | "ACTIVE" | "SUSPENDED" | "CLOSED";
+  status: "ONBOARDING" | "ACTIVE" | "SUSPENDED" | "CLOSED" | "TERMINATED";
   missingForActivation: HostOnboardingItem[];
   requiredAgreementVersion: string;
 };

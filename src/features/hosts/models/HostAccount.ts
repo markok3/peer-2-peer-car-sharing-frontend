@@ -1,3 +1,4 @@
+import type { AccountRestriction } from "@/models/AccountRestriction";
 import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { SmsPreferences } from "./SmsPreferences";
 
@@ -14,7 +15,9 @@ export type HostAccount = {
   firstName: string;
   lastName: string;
   email: string;
-  status: "ONBOARDING" | "ACTIVE" | "SUSPENDED" | "CLOSED";
+  status: "ONBOARDING" | "ACTIVE" | "SUSPENDED" | "CLOSED" | "TERMINATED";
+  /** Set while our team has suspended or terminated the account. */
+  restriction: AccountRestriction | null;
   /** Public profile photo with its permanent URLs; null until added. */
   profilePhoto: {
     imageId: string;
