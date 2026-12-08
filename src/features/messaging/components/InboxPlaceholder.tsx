@@ -10,7 +10,7 @@ export function InboxPlaceholder() {
           <MessageCircleMore />
         </EmptyMedia>
         <EmptyTitle>Pick a conversation</EmptyTitle>
-        <EmptyDescription>Your chats about trips show up on the left.</EmptyDescription>
+        <EmptyDescription>Your conversations show up on the left.</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );

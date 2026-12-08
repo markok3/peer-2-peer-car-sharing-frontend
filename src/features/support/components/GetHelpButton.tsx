@@ -1,18 +1,16 @@
-import Link from "next/link";
-import { LifeBuoy } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { newSupportCasePath, type SupportSide } from "../models/SupportSide";
+import type { SupportSide } from "../models/SupportSide";
+import { ContactSupportButton } from "./ContactSupportButton";
 
 type GetHelpButtonProps = { side: SupportSide; bookingId?: string; className?: string };
 
-/** "Get help with this trip": opens the support form with the trip already attached. */
+/** "Get help with this trip": the support form in a dialog, with the trip already attached. */
 export function GetHelpButton({ side, bookingId, className }: GetHelpButtonProps) {
   return (
-    <Button asChild variant="outline" size="sm" className={cn("w-fit", className)}>
-      <Link href={newSupportCasePath(side, bookingId)}>
-        <LifeBuoy /> {bookingId ? "Get help with this trip" : "Contact support"}
-      </Link>
-    </Button>
+    <ContactSupportButton
+      side={side}
+      bookingId={bookingId}
+      label={bookingId ? "Get help with this trip" : "Contact support"}
+      className={className}
+    />
   );
 }

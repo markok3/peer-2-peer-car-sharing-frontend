@@ -36,12 +36,12 @@ const NAV = [
   { href: "/host/performance", label: "Performance", icon: ChartLine },
   { href: "/host/reviews", label: "Reviews", icon: Star },
   { href: "/host/claims", label: "Damage claims", icon: FileWarning },
-  { href: "/host/support", label: "Support", icon: LifeBuoy },
+  { href: "/host/messages?filter=support", label: "Support", icon: LifeBuoy },
   { href: "/host/settings", label: "Settings", icon: Settings },
 ] as const;
 
 type HostSidebarNavProps = {
-  /** Slot on the Support item: the page puts the support feature's unread badge here. */
+  /** Slot on the Support item (Messages, Support filter): the page puts the support feature's unread badge here. */
   supportBadge?: ReactNode;
 };
 
@@ -57,7 +57,7 @@ export function HostSidebarNav({ supportBadge }: HostSidebarNavProps) {
             <SidebarMenuItem key={href}>
               <SidebarMenuButton
                 asChild
-                isActive={href === "/host" ? pathname === href : pathname.startsWith(href)}
+                isActive={href === "/host" ? pathname === href : !href.includes("?") && pathname.startsWith(href)}
                 tooltip={label}
               >
                 <Link href={href}>
@@ -70,7 +70,7 @@ export function HostSidebarNav({ supportBadge }: HostSidebarNavProps) {
                   {unreadMessages > 99 ? "99+" : unreadMessages}
                 </SidebarMenuBadge>
               )}
-              {href === "/host/support" && supportBadge}
+              {label === "Support" && supportBadge}
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
