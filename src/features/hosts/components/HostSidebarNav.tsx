@@ -11,6 +11,7 @@ import {
   LifeBuoy,
   MapPinned,
   MessagesSquare,
+  Scale,
   Settings,
   Star,
   Wallet,
@@ -34,6 +35,7 @@ const NAV = [
   { href: "/host/earnings", label: "Earnings", icon: Wallet },
   { href: "/host/performance", label: "Performance", icon: ChartLine },
   { href: "/host/reviews", label: "Reviews", icon: Star },
+  { href: "/host/resolution-centre", label: "Resolution centre", icon: Scale },
   { href: "/host/messages?filter=support", label: "Support", icon: LifeBuoy },
   { href: "/host/settings", label: "Settings", icon: Settings },
 ] as const;

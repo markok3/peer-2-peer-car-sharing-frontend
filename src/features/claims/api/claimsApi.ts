@@ -33,6 +33,16 @@ export async function fileClaim(bookingId: string, input: FileClaimInput) {
   });
 }
 
+/** Host: every claim I filed, newest first (the resolution centre). */
+export async function getMyClaims() {
+  return callApi<ClaimSummary[]>("/v1/claims/mine");
+}
+
+/** Renter: every claim about my trips, newest first (the resolution centre). */
+export async function getClaimsAboutMe() {
+  return callApi<ClaimSummary[]>("/v1/claims/about-me");
+}
+
 /** Host or renter: the claim about one of my trips (an empty list when there is none). */
 export async function getTripClaims(bookingId: string) {
   return callApi<ClaimSummary[]>(`/v1/claims?bookingId=${encodeURIComponent(bookingId)}`);

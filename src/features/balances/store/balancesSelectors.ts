@@ -69,7 +69,12 @@ export const selectEarningViews = createSelector([selectEarnings], (earnings): H
     .map((earning) => ({
       ...earning,
       car: earning.carName ?? "Your car",
-      dates: earning.tripStart && earning.tripEnd ? `${day(earning.tripStart)} – ${day(earning.tripEnd)}` : "",
+      dates:
+        earning.kind === "CLAIM"
+          ? "Damage claim"
+          : earning.tripStart && earning.tripEnd
+            ? `${day(earning.tripStart)} – ${day(earning.tripEnd)}`
+            : "",
       price: money(earning.gross),
       feeLabel: `${money(earning.fee)} (${earning.feePercent}%)`,
       earned: money(earning.net),

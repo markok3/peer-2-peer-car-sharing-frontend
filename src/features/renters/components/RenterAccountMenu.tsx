@@ -78,6 +78,9 @@ export async function RenterAccountMenu({ supportBadge }: { supportBadge?: React
               <Link href="/favourites">Favourites</Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
+              <Link href="/resolution-centre">Resolution centre</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
               <Link href="/inbox">
                 Inbox
                 <UnreadMessagesBadge className="ml-auto" />
