@@ -24,7 +24,7 @@ export function CaseReplyBox({ caseId, solved }: { caseId: string; solved: boole
                 rows={1}
                 aria-label="Message support"
                 aria-invalid={fieldState.invalid}
-                placeholder={solved ? "Not sorted after all? Write here to open it again" : "Message support"}
+                placeholder={solved ? "Not sorted? Write to reopen" : "Message support"}
                 className="max-h-40 min-h-11 resize-none overflow-y-auto wrap-anywhere"
                 onKeyDown={reply.onKeyDown}
               />
