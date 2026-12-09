@@ -84,7 +84,13 @@ export const selectAgenda = createSelector(
           : trip.status === "IN_PROGRESS"
             ? "return"
             : null;
-      const date = kind === "pick-up" ? trip.startDate : trip.endDate;
+      // A return goes on the day the car is due: the agreed early return day, if the host accepted one.
+      const date =
+        kind === "pick-up"
+          ? trip.startDate
+          : trip.earlyReturn?.status === "ACCEPTED"
+            ? trip.earlyReturn.returnDate
+            : trip.endDate;
       if (!kind || date > until) continue;
       entries.push({
         id: `${trip.id}-${kind}`,
@@ -143,6 +149,18 @@ export const selectAttentionItems = createSelector(
           ? `Answer by ${formatMoment(deadline)}, or the request expires.`
           : "Accept or decline before the request expires.",
         href: "/host/trips",
+        action: "Answer",
+        urgent: true,
+      });
+    }
+    for (const trip of overview.bookings ?? []) {
+      if (trip.status !== "IN_PROGRESS" || trip.earlyReturn?.status !== "REQUESTED") continue;
+      items.push({
+        id: `early-return-${trip.id}`,
+        kind: "early-return",
+        title: `${trip.renterFirstName ?? "A renter"} asks to return your ${carName(trip)} early`,
+        description: `On ${day(trip.earlyReturn.returnDate)} instead of ${day(trip.earlyReturn.bookedReturnDate)}. Accept or decline before that day.`,
+        href: `/host/trips/${trip.id}`,
         action: "Answer",
         urgent: true,
       });

@@ -5,6 +5,7 @@ import {
   CirclePause,
   Hourglass,
   MessagesSquare,
+  Undo2,
   ShieldAlert,
   UserRoundCog,
   Wallet,
@@ -19,6 +20,7 @@ import type { AttentionItem, AttentionKind } from "../models/DashboardViews";
 
 const ICONS: Record<AttentionKind, React.ComponentType<{ className?: string }>> = {
   requests: Hourglass,
+  "early-return": Undo2,
   messages: MessagesSquare,
   setup: UserRoundCog,
   payouts: Wallet,
