@@ -1,4 +1,4 @@
-# The web app as a container image, for Kubernetes (the backend repo's deploy/k8s/frontend chart).
+# The web app as a container image, for Kubernetes (chart charts/frontend in the peer-2-peer-car-sharing-gitops repo).
 #   docker build -t carsharing/frontend .
 # The browser calls the API on the app's own origin (/api), so one image works behind any Ingress that sends
 # /api/v1 and /ws to the gateway and /auth to Keycloak. The server's own settings (Keycloak, client secrets, where it
