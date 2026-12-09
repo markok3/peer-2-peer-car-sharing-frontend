@@ -25,7 +25,11 @@ import { StepError } from "./StepError";
 
 const MIN_TRIP_OPTIONS = [1, 2, 3, 5, 7];
 const MAX_TRIP_OPTIONS = [3, 5, 7, 14, 30, 60, 90];
-const CURRENCIES = ["EUR", "MKD", "USD", "GBP", "CHF"];
+/**
+ * Renters can only pay in euros for now (Payments' settlement currency), so a car priced in anything else could be
+ * listed but never booked. A listing saved earlier in another currency keeps it in the list until the host changes it.
+ */
+const CURRENCIES = ["EUR"];
 
 const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
@@ -189,13 +193,14 @@ export function AvailabilityStep({ eyebrow, onBack, onContinue }: ListingStepPro
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {CURRENCIES.map((currency) => (
+                    {[...new Set([...CURRENCIES, field.value])].map((currency) => (
                       <SelectItem key={currency} value={currency}>
                         {currency}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                <FieldDescription>Renters pay in euros for now.</FieldDescription>
                 <FieldError errors={[fieldState.error]} />
               </Field>
             )}
