@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import { CheckoutPaymentCard } from "@/features/payments";
 import { LicenseCheckCard } from "@/features/renters";
-import { formatFee, formatPrice } from "@/lib/format";
+import { formatFee, formatMoney, formatPrice } from "@/lib/format";
 import { useCheckout } from "../hooks/useCheckout";
 import { CarThumbnail } from "./CarThumbnail";
 import { CheckoutDeliveryCard } from "./CheckoutDeliveryCard";
@@ -203,6 +203,8 @@ export function CheckoutView({ car, startDate, endDate }: CheckoutViewProps) {
                     {car.securityDeposit
                       ? "You may renew the security deposit hold on this card while my trip needs it, and use it for a damage claim I accept or your team approves. If the deposit doesn't cover the claim and I don't pay the rest within 7 days, you may charge this card for it."
                       : "If I damage the car and accept the host's claim, or your team approves it, and I don't pay it within 7 days, you may charge this card for it."}
+                    {car.dailyMileageLimit !== null && car.extraKmFee &&
+                      ` When the trip ends you may also charge this card for the kilometres I drive over the trip's allowance, at ${formatMoney(car.extraKmFee.amount, car.extraKmFee.currency)} a km.`}
                   </FieldLabel>
                   <FieldError errors={[fieldState.error]} />
                 </FieldContent>

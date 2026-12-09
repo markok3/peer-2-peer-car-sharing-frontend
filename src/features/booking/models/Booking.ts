@@ -51,6 +51,23 @@ export type EarlyReturn = {
 };
 
 /**
+ * Backend `MileageResponse` (extra mileage v1): the kilometres the booking includes, and once the trip ended the
+ * odometer readings and the kilometres over the allowance. The charge itself is Payments' (the trip's mileage card).
+ */
+export type TripMileage = {
+  dailyLimitKm: number;
+  /** The whole trip's allowance: km a day × the trip's days. */
+  includedKm: number;
+  extraKmFeeAmount: number;
+  /** Only once the trip ended with both odometer readings. */
+  pickUpOdometerKm: number | null;
+  returnOdometerKm: number | null;
+  drivenKm: number | null;
+  extraKm: number | null;
+  extraChargeAmount: number | null;
+};
+
+/**
  * Backend `BookingResponse`: a booking as its renter and host see it. The car fields are the car as it was when the
  * renter booked; they are null on bookings made before trips had them.
  */
@@ -106,4 +123,6 @@ export type Booking = {
   hostPhotoUrl: string | null;
   /** The renter's latest request to return early; null if they never asked. */
   earlyReturn: EarlyReturn | null;
+  /** Extra mileage v1: the trip's kilometre allowance; null for unlimited kilometres (and older bookings). */
+  mileage: TripMileage | null;
 };

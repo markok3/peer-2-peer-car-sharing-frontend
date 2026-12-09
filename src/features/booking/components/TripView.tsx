@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Camera, KeyRound, MapPin, Plane, Truck } from "lucide-react";
+import { ArrowLeft, CalendarDays, Camera, Gauge, KeyRound, MapPin, Plane, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PersonAvatar } from "@/components/avatar/PersonAvatar";
@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { TripInspectionsCard, useTripInspections } from "@/features/inspections";
 import { MessageCounterpartButton } from "@/features/messaging";
 import { RenterReviewsCard, TripReviewCard } from "@/features/reviews";
-import { formatFee, formatPrice } from "@/lib/format";
+import { formatFee, formatMoney, formatPrice } from "@/lib/format";
 import { useTrip } from "../hooks/useTrip";
 import { daysBetween } from "../models/earlyReturn";
 import { formatLongTripDate, formatTripDate } from "../models/tripDates";
@@ -43,6 +43,11 @@ type TripViewProps = {
    * which the renter holds before starting the trip.
    */
   securityDeposit?: ReactNode;
+  /**
+   * Slot under the trip's details: the page puts the payments feature's extra kilometres charge here (extra mileage
+   * v1), which the renter pays or disputes after the trip.
+   */
+  mileageCharge?: ReactNode;
 };
 
 const daysLabel = (count: number) => (count === 1 ? "1 day" : `${count} days`);
@@ -62,6 +67,7 @@ export function TripView({
   getHelp,
   damageClaim,
   securityDeposit,
+  mileageCharge,
 }: TripViewProps) {
   const view = useTrip(bookingId);
   const { trip } = view;
@@ -293,6 +299,25 @@ export function TripView({
               </div>
             </div>
           )}
+          <div className="flex gap-3">
+            <Gauge className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <div>
+              <p className="font-medium">
+                {trip.mileage
+                  ? `${trip.mileage.includedKm.toLocaleString("en-GB")} km included (${trip.mileage.dailyLimitKm.toLocaleString("en-GB")} km a day)`
+                  : "Unlimited kilometres"}
+              </p>
+              <p className="text-muted-foreground">
+                {trip.mileage?.drivenKm != null
+                  ? `${trip.mileage.drivenKm.toLocaleString("en-GB")} km driven (odometer ${trip.mileage.pickUpOdometerKm?.toLocaleString("en-GB")} to ${trip.mileage.returnOdometerKm?.toLocaleString("en-GB")} km)${
+                      trip.mileage.extraKm ? `, ${trip.mileage.extraKm.toLocaleString("en-GB")} km over` : ", within the allowance"
+                    }.`
+                  : trip.mileage
+                    ? `Then ${formatMoney(trip.mileage.extraKmFeeAmount, trip.totalPriceCurrency)} per extra km, from the odometer photos at check-in and check-out.`
+                    : "No charge per kilometre on this trip."}
+              </p>
+            </div>
+          </div>
           {side === "host" && <TripPerson role="Renter" name={trip.renterFirstName ?? "Renter"} photoUrl={null} />}
           {side === "renter" && trip.hostFirstName && (
             <TripPerson role="Host" name={trip.hostFirstName} photoUrl={trip.hostPhotoUrl} />
@@ -337,6 +362,8 @@ export function TripView({
           )}
         </CardContent>
       </Card>
+
+      {trip.mileage?.extraKm ? mileageCharge : null}
 
       {damageClaim}
 
