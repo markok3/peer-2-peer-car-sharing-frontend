@@ -1,5 +1,6 @@
 "use server";
 
+import { serviceArea } from "@/config/serviceArea";
 import type { ApiResult } from "@/lib/api/apiResult";
 import type { Place } from "../models/Place";
 
@@ -21,6 +22,7 @@ export async function geocodePlace(query: string): Promise<ApiResult<Place | nul
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("limit", "1");
+  url.searchParams.set("countrycodes", serviceArea.regionCode);
   url.searchParams.set("q", query);
   try {
     const response = await fetch(url, {

@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { browseDirectory } from "../data/browseDirectory";
+import { browseDirectory, type BrowseLink } from "../data/browseDirectory";
 
 const VISIBLE_LINKS = 8;
 
@@ -29,13 +29,13 @@ export function BrowseDirectory() {
             <Collapsible>
               <ul className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
                 {group.links.slice(0, VISIBLE_LINKS).map((link) => (
-                  <DirectoryLink key={link} label={link} />
+                  <DirectoryLink key={link.label} link={link} />
                 ))}
               </ul>
               <CollapsibleContent>
                 <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
                   {group.links.slice(VISIBLE_LINKS).map((link) => (
-                    <DirectoryLink key={link} label={link} />
+                    <DirectoryLink key={link.label} link={link} />
                   ))}
                 </ul>
               </CollapsibleContent>
@@ -56,11 +56,11 @@ export function BrowseDirectory() {
   );
 }
 
-function DirectoryLink({ label }: { label: string }) {
+function DirectoryLink({ link }: { link: BrowseLink }) {
   return (
     <li>
-      <Link href="/search" className="text-body-sm text-muted-foreground hover:text-foreground hover:underline">
-        {label}
+      <Link href={link.href} className="text-body-sm text-muted-foreground hover:text-foreground hover:underline">
+        {link.label}
       </Link>
     </li>
   );
