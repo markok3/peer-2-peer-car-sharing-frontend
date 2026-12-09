@@ -24,6 +24,8 @@ export type InspectionsState = {
   tripStatus: Record<string, Loadable>;
   /** Each car's known damage (not repaired), by listing id. */
   knownDamage: Record<string, CarDamage[]>;
+  /** Cars whose known damage could not be loaded, by listing id. */
+  knownDamageFailed: Record<string, boolean>;
   /** Each car's whole damage register, for its host, by listing id. */
   damageHistory: Record<string, CarDamage[]>;
   damageHistoryStatus: Record<string, Loadable>;
@@ -37,6 +39,7 @@ const initialState: InspectionsState = {
   byKey: {},
   tripStatus: {},
   knownDamage: {},
+  knownDamageFailed: {},
   damageHistory: {},
   damageHistoryStatus: {},
   saving: false,
@@ -80,8 +83,14 @@ const inspectionsSlice = createSlice({
         state.tripStatus[action.meta.arg] = "failed";
         state.error = toError(action.payload, action.error.message);
       })
+      .addCase(loadKnownDamage.pending, (state, action) => {
+        delete state.knownDamageFailed[action.meta.arg];
+      })
       .addCase(loadKnownDamage.fulfilled, (state, action) => {
         state.knownDamage[action.meta.arg] = action.payload;
+      })
+      .addCase(loadKnownDamage.rejected, (state, action) => {
+        state.knownDamageFailed[action.meta.arg] = true;
       })
       .addCase(loadDamageHistory.pending, (state, action) => {
         state.damageHistoryStatus[action.meta.arg] = "loading";
