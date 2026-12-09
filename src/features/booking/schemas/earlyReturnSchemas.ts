@@ -32,7 +32,8 @@ export const acceptEarlyReturnSchema = (max: number, maxLabel: string) =>
           path: ["refundAmount"],
           message: `You can give back at most ${maxLabel}, the price of the days returned.`,
         });
-      } else if (Math.round(value.refundAmount * 100) !== value.refundAmount * 100) {
+      } else if (Math.abs(value.refundAmount * 100 - Math.round(value.refundAmount * 100)) > 1e-6) {
+        // With a tolerance: in floating point 4.35 * 100 is 434.99999999999994, not 435.
         context.addIssue({ code: "custom", path: ["refundAmount"], message: "Use at most two decimals." });
       }
     });
