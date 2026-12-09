@@ -67,7 +67,7 @@ const sections: LegalSection[] = [
     paragraphs: ["Each car has its own rules, shown on the car page. Breaking them can lead to a claim or to the account being restricted."],
     bullets: [
       "Only the verified renter drives, and they must meet the car's minimum age and years of driving.",
-      "Stay within the kilometres a day the host includes, if there is a limit.",
+      "Stay within the kilometres a day the host includes, if there is a limit. Kilometres over the trip's allowance are charged at the host's fee per km after the trip, from the odometer photos; you can dispute the charge on the trip page within 14 days.",
       "No smoking or pets unless the host allows them.",
       "Return the car on time, as clean as you found it and with the same fuel or charge.",
       "Fuel, tolls, parking and traffic fines during the trip are the renter's.",
