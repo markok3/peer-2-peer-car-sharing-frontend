@@ -39,6 +39,11 @@ export async function getHostDashboard(): Promise<ApiResult<HostDashboard>> {
   if (!bookings.ok) {
     return bookings;
   }
+  // No account yet: linking the login at sign-in failed (see the hosts feature's getMyHostAccount); link it now.
+  const account =
+    !hostAccount.ok && hostAccount.error.status === 404
+      ? await callApi<HostAccount>("/v1/hosts/me", { method: "PUT" })
+      : hostAccount;
   const cars = (orNull(listings) ?? []).filter(listed);
   const damage = await Promise.all(
     cars.map((car) => callPublicApi<CarDamage[]>(`/v1/car-damages?listingId=${encodeURIComponent(car.id)}`)),
@@ -48,7 +53,7 @@ export async function getHostDashboard(): Promise<ApiResult<HostDashboard>> {
     data: {
       bookings: bookings.data,
       listings: orNull(listings),
-      hostAccount: orNull(hostAccount),
+      hostAccount: orNull(account),
       balance: orNull(balance),
       payoutAccount: orNull(payoutAccount),
       payouts: orNull(payouts),
