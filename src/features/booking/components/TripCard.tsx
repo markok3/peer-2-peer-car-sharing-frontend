@@ -25,7 +25,7 @@ export function TripCard({ trip, href, detail, person, children }: TripCardProps
   return (
     <Card className="gap-4 p-4">
       <Link href={href} className="flex gap-4 rounded-md focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
-        <CarThumbnail url={trip.thumbnailUrl} alt={name} className="w-24 sm:w-32" />
+        <CarThumbnail url={trip.thumbnailUrl} alt={name} className="w-24 self-start sm:w-32" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="truncate font-semibold">{name}</span>
