@@ -45,33 +45,36 @@ export function HostReviewsView() {
       ) : (
         view.data && (
           <>
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Star className="size-5 fill-primary text-primary" /> {ratingLabel(view.data.rating)}
-                </CardTitle>
-                <CardDescription>
-                  {view.data.rating.rating === null
-                    ? "Your rating shows to renters once you have 3 reviews."
-                    : "Your rating over all your cars, as renters see it."}
-                </CardDescription>
-              </CardHeader>
-              {view.data.rating.categories.length > 0 && (
-                <CardContent>
-                  <CategoryAverages categories={view.data.rating.categories} />
-                </CardContent>
-              )}
-            </Card>
+            {view.data.reviews.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Star className="size-5 fill-primary text-primary" /> {ratingLabel(view.data.rating)}
+                  </CardTitle>
+                  <CardDescription>
+                    {view.data.rating.rating === null
+                      ? "Your rating shows to renters once you have 3 reviews."
+                      : "Your rating over all your cars, as renters see it."}
+                  </CardDescription>
+                </CardHeader>
+                {view.data.rating.categories.length > 0 && (
+                  <CardContent>
+                    <CategoryAverages categories={view.data.rating.categories} />
+                  </CardContent>
+                )}
+              </Card>
+            )}
 
             {view.data.reviews.length === 0 ? (
-              <Empty>
+              <Empty className="border border-dashed">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
                     <Star />
                   </EmptyMedia>
                   <EmptyTitle>No reviews yet</EmptyTitle>
                   <EmptyDescription>
-                    Renters can review a trip for 14 days after it ends. Reviews show here once published.
+                    Renters can review a trip for 14 days after it ends. Reviews show here once published, and your
+                    rating shows to renters from 3 reviews.
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
