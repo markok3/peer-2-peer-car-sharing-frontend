@@ -340,7 +340,7 @@ export function TripView({
 
       {damageClaim}
 
-      <TripReviewCard bookingId={bookingId} side={side} tripStatus={trip.status} />
+      <TripReviewCard bookingId={bookingId} side={side} tripStatus={trip.status} tripEndDate={trip.endDate} />
 
       {side === "host" && (
         <RenterReviewsCard bookingId={bookingId} renterName={trip.renterFirstName ?? "this renter"} />
