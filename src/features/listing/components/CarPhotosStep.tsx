@@ -71,7 +71,7 @@ export function CarPhotosStep({ eyebrow, onBack, onContinue }: ListingStepProps)
         </Empty>
       ) : (
         <div className="space-y-4">
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {step.tiles.map((tile, index) => (
               <li key={tile.imageId} className="overflow-hidden rounded-lg border bg-card">
                 <AspectRatio ratio={4 / 3} className="relative bg-muted">
