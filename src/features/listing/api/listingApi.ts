@@ -13,6 +13,7 @@ import type { ListingSearchResult } from "../models/ListingSearchResult";
 import type { PublicListing } from "../models/PublicListing";
 import type {
   DescribeCarRequest,
+  ChangeMileageRequest,
   DescribeVehicleRequest,
   SetAvailabilityRequest,
   SetGoalsRequest,
@@ -81,6 +82,11 @@ export async function changeDelivery(listingId: string, request: ChangeDeliveryR
 /** Security deposit v1: what renters hold on their card for this car (a whole amount); null asks for none. */
 export async function changeSecurityDeposit(listingId: string, amount: Money | null) {
   return callApi<Listing>(`/v1/listings/${listingId}/security-deposit`, { method: "PUT", body: { amount } });
+}
+
+/** Extra mileage v1: the kilometres a day the car includes and the fee per extra km (null limit: unlimited). */
+export async function changeMileage(listingId: string, request: ChangeMileageRequest) {
+  return callApi<Listing>(`/v1/listings/${listingId}/mileage`, { method: "PUT", body: request });
 }
 
 /** The host's delivery settings page: the car and the airports to choose from, in one call from the browser. */

@@ -78,7 +78,7 @@ const reasons: IconItem[] = [
   {
     icon: ReceiptText,
     title: "One clear price",
-    description: "The daily price, any delivery fee and the deposit are shown before you pay. Nothing is added at the counter, because there isn't one.",
+    description: "The daily price, any delivery fee, the deposit and the kilometres included (with the fee per extra km) are shown before you pay. Nothing is added at the counter, because there isn't one.",
   },
   {
     icon: Star,

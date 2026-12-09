@@ -58,7 +58,7 @@ const renterTopics: HelpTopic[] = [
       {
         question: "Why do I need to take photos at pick-up and return?",
         answer:
-          "The check-in and check-out photos record the car's condition, the fuel and the kilometres. They protect you if there is ever a question about damage.",
+          "The check-in and check-out photos record the car's condition, the fuel and the kilometres. They protect you if there is ever a question about damage, and the odometer readings decide any extra kilometres charge.",
       },
     ],
   },

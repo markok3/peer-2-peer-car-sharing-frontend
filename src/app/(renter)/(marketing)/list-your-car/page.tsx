@@ -68,7 +68,7 @@ const control: IconItem[] = [
   {
     icon: Gauge,
     title: "Your rules",
-    description: "Minimum age and years of driving, kilometres a day, smoking and pets: renters see your rules before they book.",
+    description: "Minimum age and years of driving, kilometres a day and your fee per extra km, smoking and pets: renters see your rules before they book, and extra kilometres are charged to their card after the trip.",
   },
 ];
 

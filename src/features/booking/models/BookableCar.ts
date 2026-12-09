@@ -21,6 +21,8 @@ export type BookableCar = {
   securityDeposit: { amount: number; currency: string } | null;
   /** Kilometres per day; null for unlimited. */
   dailyMileageLimit: number | null;
+  /** Extra mileage v1: charged per km over the allowance after the trip; null with unlimited kilometres. */
+  extraKmFee: { amount: number; currency: string } | null;
   /** Delivery v1: how the host delivers the car (radius and fees, airports). */
   delivery: CarDelivery;
 };
