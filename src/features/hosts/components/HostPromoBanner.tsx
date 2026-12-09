@@ -23,7 +23,7 @@ export function HostPromoBanner() {
             variant="ghost"
             className="text-secondary-foreground hover:bg-secondary-foreground/10 hover:text-secondary-foreground"
           >
-            <Link href="/how-it-works">How hosting works</Link>
+            <Link href="/how-it-works#hosting">How hosting works</Link>
           </Button>
         </div>
       </div>
