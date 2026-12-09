@@ -45,7 +45,8 @@ export const selectRenterTripTabs = createSelector([myTrips], (trips) =>
   trips
     ? {
         upcoming: trips.filter((trip) => ACTIVE_STATUSES.includes(trip.status)).sort(byStart),
-        past: trips.filter((trip) => !ACTIVE_STATUSES.includes(trip.status)),
+        // The API lists bookings in no particular order.
+        past: trips.filter((trip) => !ACTIVE_STATUSES.includes(trip.status)).sort((a, b) => byStart(b, a)),
       }
     : null,
 );
