@@ -48,8 +48,8 @@ export function SiteFooter() {
   return (
     <footer className="mt-24 border-t bg-card">
       <div className="mx-auto max-w-page px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.2fr_repeat(4,1fr)]">
-          <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.2fr_repeat(4,1fr)]">
+          <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
             <BrandLogo />
             <p className="max-w-xs text-body-sm text-muted-foreground">
               Book cars from local hosts, or share your own car and earn when you are not driving it.
@@ -73,7 +73,7 @@ export function SiteFooter() {
         <Separator className="my-8" />
         <div className="flex flex-col gap-3 text-body-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 {siteConfig.name}. Placeholder content.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="flex items-center gap-1.5">
               <Globe className="size-4" /> English (EUR)
             </span>
