@@ -37,7 +37,7 @@ export function CarReviewsSection({ listingId }: { listingId: string }) {
         </Alert>
       ) : view.data && view.data.reviews.length === 0 ? (
         <p className="text-body-sm text-muted-foreground">
-          No reviews yet. Renters review the car and its host after their trip.
+          Renters review the car and its host after their trip.
         </p>
       ) : (
         view.data && (

@@ -31,6 +31,10 @@ const EMPTY: never[] = [];
 export const selectKnownDamage = (state: RootState, listingId: string | null) =>
   listingId ? (state.inspections.knownDamage[listingId] ?? null) : EMPTY;
 
+/** Whether a car's known damage failed to load (the car page shows a retry instead of a skeleton). */
+export const selectKnownDamageFailed = (state: RootState, listingId: string) =>
+  state.inspections.knownDamageFailed[listingId] ?? false;
+
 export const selectDamageHistory = (state: RootState, listingId: string) =>
   state.inspections.damageHistory[listingId] ?? null;
 

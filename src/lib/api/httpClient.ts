@@ -20,6 +20,10 @@ type RequestOptions = {
  * The access token goes in the Authorization header; the API derives the account (and whether it is a renter or a
  * host) from it, so no account id is ever sent by the client.
  */
+/** Shown when the API can't be reached or a proxy answers 5xx without a message of its own. */
+const UNAVAILABLE_MESSAGE = "This part of the service is not available right now. Please try again in a moment.";
+const UNREACHABLE_MESSAGE = "We couldn't reach our servers. Please try again in a moment.";
+
 export async function httpClient<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.body !== undefined) {
@@ -42,7 +46,8 @@ export async function httpClient<T>(path: string, options: RequestOptions = {}):
       cache: "no-store",
     });
   } catch (cause) {
-    throw { status: 0, error: "Network error", message: String(cause) } satisfies ApiError;
+    console.error("API request failed", path, cause);
+    throw { status: 0, error: "Network error", message: UNREACHABLE_MESSAGE } satisfies ApiError;
   }
 
   if (!response.ok) {
@@ -50,7 +55,8 @@ export async function httpClient<T>(path: string, options: RequestOptions = {}):
     throw {
       status: response.status,
       error: body?.error ?? response.statusText,
-      message: body?.message ?? response.statusText,
+      // A gateway or proxy answer without our JSON body ("no available server"): say it in words, not "Service Unavailable".
+      message: body?.message ?? (response.status >= 500 ? UNAVAILABLE_MESSAGE : response.statusText),
       fieldErrors: body?.fieldErrors,
       path: body?.path,
       timestamp: body?.timestamp,
