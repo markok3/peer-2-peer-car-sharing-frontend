@@ -6,9 +6,17 @@ import type { EmailChangeValues, NameValues } from "@/lib/forms/accountSchemas";
 import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { LicenseCheckStart, RenterAccount } from "../models/RenterAccount";
 
-/** The logged-in renter's own account (`/v1/renters/me`), backend module `renters`. */
+/**
+ * The logged-in renter's own account (`/v1/renters/me`), backend module `renters`. The login is linked to its account
+ * at sign-in (`linkLogin`); when that failed (the API was briefly unavailable) there is no account yet, so it is linked
+ * now: `PUT /v1/renters/me` opens it, and is safe to repeat.
+ */
 export async function getMyRenterAccount() {
-  return callApi<RenterAccount>("/v1/renters/me");
+  const result = await callApi<RenterAccount>("/v1/renters/me");
+  if (!result.ok && result.error.status === 404) {
+    return callApi<RenterAccount>("/v1/renters/me", { method: "PUT" });
+  }
+  return result;
 }
 
 /**
