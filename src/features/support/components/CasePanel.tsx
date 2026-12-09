@@ -91,7 +91,8 @@ export function CasePanel({ side, caseId, fallback }: CasePanelProps) {
       }
     : supportCase.listing
       ? {
-          href: side === "host" ? `/host/vehicles/${supportCase.listing.listingId}` : null,
+          // There is no page per car in the host portal: My cars shows its status (and why our team removed it).
+          href: side === "host" ? "/host/vehicles" : null,
           label: supportCase.listing.carName ?? "Your car",
         }
       : null;
