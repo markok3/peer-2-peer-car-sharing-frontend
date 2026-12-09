@@ -47,3 +47,21 @@ npm run build-keycloak-theme   # needs Maven (brew install maven); writes dist_k
 The backend's docker-compose mounts that jar into Keycloak; restart the Keycloak container after rebuilding it.
 To work on a page without Keycloak, uncomment the mock block in `keycloak-theme/src/main.tsx` and run `npm run dev`
 there.
+
+## Container image (Kubernetes)
+
+`Dockerfile` builds the standalone Next.js server for the backend's Kubernetes setup (`deploy/k8s/frontend`, see
+`../peer-2-peer-car-sharing/deploy/k8s/README.md`). There an Ingress puts everything on one address: `/api/v1` and
+`/ws` go to the gateway, `/auth` to Keycloak, the rest (pages and this app's `/api/auth`) here. So the browser calls
+the API on its own origin (`NEXT_PUBLIC_API_BASE_URL=/api`) and this server calls the gateway directly
+(`API_INTERNAL_BASE_URL=http://gateway:8080/api`); no CORS.
+
+`NEXT_PUBLIC_*` values are built into the browser's code, so they are build arguments. Build with the public keys of
+your `.env.local` (Maps, Stripe's publishable key; the secrets never go into the image):
+
+```bash
+docker build -t carsharing/frontend \
+  $(grep -E '^NEXT_PUBLIC_(GOOGLE_MAPS_API_KEY|GOOGLE_MAPS_MAP_ID|STRIPE_PUBLISHABLE_KEY)=' .env.local | sed 's/^/--build-arg /') .
+```
+
+Everything else (Keycloak, client secrets, `AUTH_SECRET`, `AUTH_URL`) is set at run time by the chart.
