@@ -109,9 +109,9 @@ export function TripStatusAlert({ trip, side }: TripStatusAlertProps) {
             )}
             <span>
               {renter
-                ? trip.cancelledBy === "SUPPORT"
-                  ? "You get back everything you paid."
-                  : "You weren't charged."
+                ? trip.cancelledBy === "SUPPORT" || trip.cancelledBy === "HOST"
+                  ? "You get back everything you paid, on the card you paid with."
+                  : "Any refund goes back to the card you paid with."
                 : "The days are free again on your calendar."}
             </span>
           </AlertDescription>
