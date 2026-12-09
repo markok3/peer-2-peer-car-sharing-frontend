@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMapsLibrary } from "@vis.gl/react-google-maps";
+import { serviceArea } from "@/config/serviceArea";
 import type { LatLng } from "@/lib/geo";
 import {
   placeFields,
@@ -53,6 +54,7 @@ export function usePlaceAutocomplete({ input, enabled, kind, bias }: Options) {
           input: query,
           sessionToken: session.current,
           includedPrimaryTypes: placeTypesOf[kind],
+          includedRegionCodes: [serviceArea.regionCode],
           locationBias:
             biasLatitude !== undefined && biasLongitude !== undefined
               ? { center: { lat: biasLatitude, lng: biasLongitude }, radius: BIAS_RADIUS_METERS }

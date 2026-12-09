@@ -38,7 +38,7 @@ src/
 │   ├── api/auth/[...nextauth]/    # Auth.js routes (Keycloak callbacks)
 │   ├── (renter)/                  # RENTER SIDE: the public site and the renter's own pages (SiteHeader)
 │   │   ├── page.tsx               # Home: hero search (where, from, until)
-│   │   ├── (marketing)/           # how-it-works/, list-your-car/ ("Become a host" landing), help/
+│   │   ├── (marketing)/           # Information pages with SiteHeader/SiteFooter (layout.tsx); see "Information pages"
 │   │   ├── (auth)/                # login/ and signup/ are route handlers that start the Keycloak login; forgot-password/
 │   │   ├── (guest)/
 │   │   │   ├── search/            # Results list + map with price pins, filters, sort
@@ -270,6 +270,28 @@ development); without a key every piece falls back (plain inputs, OpenStreetMap 
   never sends the exact spot publicly.
 - **Trip page**: `TripPickupSpot` under "Pick-up and return" once confirmed (`Booking.pickupSpot`): map, the host's
   instructions and a Google Maps "Directions" link.
+
+## Information pages (footer links)
+
+Every footer and header link has a page in `app/(renter)/(marketing)/` (layout with `SiteHeader` and `SiteFooter`),
+laid out after Turo's and Getaround's equivalents but written for this product: how-it-works (renting and #hosting),
+list-your-car ("Become a host", sign-up as a plain `<a>` to `authRoutes.host.signup`), earnings-calculator,
+host-tools, insurance-and-protection, trust-and-safety, help (Renting / Hosting `Tabs` of FAQ topics, 112 alert,
+contact buttons to `/support/new` and `/host/support/new`), locations, about, team, careers, press, policies, terms,
+privacy. Feature `marketing` (no backend, imports no feature) holds the shared pieces, all shadcn compositions:
+`MarketingHero`, `MarketingPage`, `MarketingSection`, `IconCardGrid` (optional link per card, `prefetch={false}` since
+host links are guarded), `NumberedSteps`, `ChecklistCard`, `FaqAccordion`, `CallToAction`, `LegalDocument` (policies,
+terms, privacy: "On this page" list and numbered sections), `CityGrid`, and the `EarningsCalculator` (RHF + zod
+`earningsCalculatorSchema`, `useEarningsCalculator`, `estimateEarnings`). Fee and release numbers come from
+`marketing/data/hostFees.ts`, which mirrors the backend's `FeePolicy.V1` (20 %) and `balances.release-after` (3 days);
+change them together. Copy states only what the app and backend do (cancellation, deposits, claim windows from the
+backend's config); company pages (team, careers, press) are example copy to adjust.
+- **Service area: North Macedonia only.** `config/serviceArea.ts` lists the cities (with region and a line each) and
+  the airports (SKP, OHD). The footer's Locations column, Browse's Cities and Airports tabs (links to
+  `/search?location=`, `searchPathFor`) and the Locations page read it, and place lookups are limited to its
+  `regionCode`: Nominatim `countrycodes` in `geocodePlace` and `geocodeAddress`, Google Places `includedRegionCodes`
+  in `usePlaceAutocomplete`. Never add places outside it.
+- Screenshots: `docs/screenshots/marketing-pages-v1/`.
 
 ## Delivery (address and airport)
 

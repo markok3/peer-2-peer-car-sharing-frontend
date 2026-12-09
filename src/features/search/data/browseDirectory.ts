@@ -1,24 +1,31 @@
-// Static link lists for the "Browse" directory at the bottom of the home page.
-export const browseDirectory = [
+import { searchPathFor, serviceArea } from "@/config/serviceArea";
+
+export type BrowseLink = { label: string; href: string };
+
+const toSearch = (label: string): BrowseLink => ({ label, href: "/search" });
+
+// Static link lists for the "Browse" directory at the bottom of the home page. Cities and airports are the
+// service area's (North Macedonia only) and open the search there.
+export const browseDirectory: { id: string; label: string; links: BrowseLink[] }[] = [
   {
     id: "types",
     label: "Vehicle types",
-    links: ["Cars", "SUVs", "Minivans", "Trucks", "Vans", "Convertibles", "Electric cars", "Hybrid cars", "Luxury cars", "Sports cars", "Classic cars", "7-seaters"],
+    links: ["Cars", "SUVs", "Minivans", "Trucks", "Vans", "Convertibles", "Electric cars", "Hybrid cars", "Luxury cars", "Sports cars", "Classic cars", "7-seaters"].map(toSearch),
   },
   {
     id: "makes",
     label: "Makes",
-    links: ["Audi", "BMW", "Dacia", "Fiat", "Ford", "Hyundai", "Kia", "Mazda", "Mercedes-Benz", "Renault", "Škoda", "Tesla", "Toyota", "Volkswagen", "Volvo"],
+    links: ["Audi", "BMW", "Dacia", "Fiat", "Ford", "Hyundai", "Kia", "Mazda", "Mercedes-Benz", "Renault", "Škoda", "Tesla", "Toyota", "Volkswagen", "Volvo"].map(toSearch),
   },
   {
     id: "cities",
     label: "Cities",
-    links: ["Skopje", "Ohrid", "Bitola", "Tetovo", "Kumanovo", "Prilep", "Struga", "Belgrade", "Novi Sad", "Sofia", "Plovdiv", "Thessaloniki", "Tirana", "Podgorica", "Zagreb"],
+    links: serviceArea.cities.map((city) => ({ label: city.name, href: searchPathFor(city.name) })),
   },
   {
     id: "airports",
     label: "Airports",
-    links: ["Skopje (SKP)", "Ohrid (OHD)", "Belgrade (BEG)", "Niš (INI)", "Sofia (SOF)", "Thessaloniki (SKG)", "Tirana (TIA)", "Podgorica (TGD)", "Zagreb (ZAG)"],
+    links: serviceArea.airports.map((airport) => ({ label: `${airport.city} (${airport.code})`, href: searchPathFor(airport.name) })),
   },
 ];
 

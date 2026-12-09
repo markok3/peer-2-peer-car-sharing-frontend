@@ -26,6 +26,7 @@ const featureDependencies = {
   search: ["favourites", "listing"],
   support: ["media", "reviews"],
   claims: ["media"],
+  marketing: [],
   dashboard: ["balances", "booking", "hosts", "inspections", "listing", "messaging", "reviews"],
 };
 
