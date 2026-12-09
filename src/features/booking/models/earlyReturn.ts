@@ -27,9 +27,12 @@ export const daysBetween = (from: string, to: string) =>
 export const unusedDays = (returnDate: string, bookedReturnDate: string) =>
   Math.max(0, daysBetween(returnDate, bookedReturnDate) - 1);
 
-/** What one booked day cost the renter: the total divided by the booked days, rounded down to the cent. */
-export const pricePerChargedDay = (trip: Pick<Booking, "totalPriceAmount" | "days">) =>
-  Math.floor((trip.totalPriceAmount / Math.max(trip.days, 1)) * 100) / 100;
+/**
+ * What one booked day cost the renter, as Booking works it out (`Booking.pricePerChargedDay`): the trip price (the
+ * total without a delivery fee, which stays paid) divided by the booked days, rounded down to the cent.
+ */
+export const pricePerChargedDay = (trip: Pick<Booking, "tripPriceAmount" | "totalPriceAmount" | "days">) =>
+  Math.floor(((trip.tripPriceAmount ?? trip.totalPriceAmount) / Math.max(trip.days, 1)) * 100) / 100;
 
 /** The day the car is due back: the agreed early return day while one is accepted, otherwise the booked one. */
 export const returnDay = (trip: Pick<Booking, "endDate" | "earlyReturn">) =>
