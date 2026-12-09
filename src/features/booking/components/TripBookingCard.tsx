@@ -10,7 +10,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegen
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import type { AccountKind } from "@/features/auth";
-import { formatPrice } from "@/lib/format";
+import { formatMoney, formatPrice } from "@/lib/format";
 import type { BookableCar } from "../models/BookableCar";
 import { useTripBooking } from "../hooks/useTripBooking";
 
@@ -171,6 +171,12 @@ export function TripBookingCard({ car, viewer }: TripBookingCardProps) {
                   : booking.includedKm !== null
                     ? `${booking.includedKm.toLocaleString("en-GB")} km for this trip (${car.dailyMileageLimit} km a day)`
                     : `${car.dailyMileageLimit} km a day`}
+                {car.dailyMileageLimit !== null && car.extraKmFee && (
+                  <>
+                    . Then {formatMoney(car.extraKmFee.amount, car.extraKmFee.currency)} per extra km, charged after the
+                    trip from the odometer readings.
+                  </>
+                )}
               </dd>
             </div>
           </div>

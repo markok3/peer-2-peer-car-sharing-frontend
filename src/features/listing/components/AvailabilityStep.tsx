@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { WizardActions } from "@/components/wizard/WizardActions";
 import { WizardStepHeader } from "@/components/wizard/WizardStepHeader";
 import { useAvailabilityStep } from "../hooks/useListingSteps";
+import { MileageFields } from "./MileageFields";
 import { advanceNoticeLabels, type AdvanceNotice } from "../models/ListingEnums";
 import type { ListingStepProps } from "../models/ListingStepProps";
 import { StepError } from "./StepError";
@@ -33,7 +34,10 @@ const CURRENCIES = ["EUR"];
 
 const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
-/** Step "Car availability": how renters book, notice before a trip, shortest and longest trip, and the daily price. */
+/**
+ * Step "Car availability": how renters book, notice before a trip, shortest and longest trip, the daily price and the
+ * kilometres included (extra mileage v1).
+ */
 export function AvailabilityStep({ eyebrow, onBack, onContinue }: ListingStepProps) {
   const step = useAvailabilityStep(onContinue);
   const { control } = step.form;
@@ -206,6 +210,14 @@ export function AvailabilityStep({ eyebrow, onBack, onContinue }: ListingStepPro
             )}
           />
         </FieldGroup>
+      </FieldSet>
+      <FieldSet>
+        <FieldLegend>Distance</FieldLegend>
+        <FieldDescription>
+          With a limit, renters see the kilometres included before they book and pay for any extra after the trip,
+          from the odometer photos at check-in and check-out.
+        </FieldDescription>
+        <MileageFields control={control} currency={step.currency} />
       </FieldSet>
       <StepError message={step.error?.message} />
       <WizardActions onBack={onBack} busy={step.busy} />

@@ -4,6 +4,7 @@ import { callApi, callPublicApi } from "@/lib/api/serverApi";
 import type { CancellationRefund } from "../models/CancellationRefund";
 import type { CardSetup } from "../models/CardSetup";
 import type { ClaimCharge } from "../models/ClaimCharge";
+import type { MileageCharge } from "../models/MileageCharge";
 import type { PaymentMethod } from "../models/PaymentMethod";
 import type { PaymentsConfig } from "../models/PaymentsConfig";
 import type { SecurityDeposit } from "../models/SecurityDeposit";
@@ -87,6 +88,37 @@ export async function payClaimCharge(claimId: string, paymentMethodId: string) {
 /** After 3-D Secure: the backend reads the payment from the provider. */
 export async function confirmClaimCharge(claimId: string) {
   return callApi<ClaimCharge>(`${claimChargePath(claimId)}/confirmation`, { method: "POST" });
+}
+
+/** A trip's extra kilometres charge, for its renter or host (extra mileage v1); no content when there is none. */
+export async function getMileageCharge(bookingId: string) {
+  return callApi<MileageCharge | null>(`/v1/payments/mileage-charges/${encodeURIComponent(bookingId)}`);
+}
+
+/** My extra kilometres charges (as a renter what I owe, as a host what my renters owe), newest first. */
+export async function getMileageCharges() {
+  return callApi<MileageCharge[]>("/v1/payments/mileage-charges");
+}
+
+const myMileageChargePath = (bookingId: string) =>
+  `/v1/payments/me/mileage-charges/${encodeURIComponent(bookingId)}`;
+
+/** Pays a trip's extra kilometres with one of my saved cards; the amount always comes from the charge. */
+export async function payMileageCharge(bookingId: string, paymentMethodId: string) {
+  return callApi<MileageCharge>(`${myMileageChargePath(bookingId)}/payment`, {
+    method: "POST",
+    body: { paymentMethodId },
+  });
+}
+
+/** After the bank's window (3-D Secure): the backend reads the result from the payment provider. */
+export async function confirmMileageCharge(bookingId: string) {
+  return callApi<MileageCharge>(`${myMileageChargePath(bookingId)}/confirmation`, { method: "POST" });
+}
+
+/** Disputes a trip's extra kilometres: our team compares the odometer photos and decides. */
+export async function disputeMileageCharge(bookingId: string, reason: string) {
+  return callApi<MileageCharge>(`${myMileageChargePath(bookingId)}/dispute`, { method: "POST", body: { reason } });
 }
 
 /** A trip's security deposit, for its renter or host (security deposit v1); no content when the car asks for none. */

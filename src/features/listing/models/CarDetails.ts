@@ -3,7 +3,7 @@ import type { PublicDelivery } from "./Delivery";
 import type { PublicHost } from "./PublicListing";
 
 export type CarSpecKind = "seats" | "doors" | "fuel" | "transmission" | "body";
-export type CarRuleKind = "smoking" | "pets" | "age" | "license";
+export type CarRuleKind = "smoking" | "pets" | "age" | "license" | "mileage";
 
 /** A photo on the car page: the large variant for the gallery viewer, a medium one for the page. */
 export type CarDetailsPhoto = { src: string; large: string };
