@@ -14,7 +14,7 @@ import { MyListingsSkeleton } from "./MyListingsSkeleton";
 
 /** "My cars": every listing of the host with its status; resume a setup, pause a listed car or list it again. */
 export function MyListings() {
-  const { listings, busy, error, pause, resume } = useMyListings();
+  const { listings, busy, error, pause, resume, relist } = useMyListings();
 
   const header = (
     <div className="flex flex-wrap items-center justify-between gap-4">
@@ -160,6 +160,12 @@ export function MyListings() {
                     <Button disabled={busy} onClick={() => resume(listing.id).catch(() => undefined)}>
                       <Play />
                       Resume listing
+                    </Button>
+                  )}
+                  {listing.status === "DELISTED" && (
+                    <Button disabled={busy} onClick={() => relist(listing.id).catch(() => undefined)}>
+                      <Play />
+                      List again
                     </Button>
                   )}
                   {listing.status === "REMOVED" && (
