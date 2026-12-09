@@ -26,7 +26,7 @@ export function LoginSecurityCard({ returnTo }: { returnTo: string }) {
             </ItemMedia>
             <ItemContent>
               <ItemTitle>Two-step verification</ItemTitle>
-              <ItemDescription>
+              <ItemDescription className="line-clamp-none">
                 Ask for a code from an authenticator app (like Google Authenticator) when you log in.
               </ItemDescription>
             </ItemContent>
