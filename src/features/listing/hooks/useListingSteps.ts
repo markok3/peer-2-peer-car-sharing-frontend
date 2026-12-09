@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isApiError } from "@/lib/api/apiResult";
 import { applyServerErrors } from "@/lib/forms/applyServerErrors";
@@ -16,6 +16,7 @@ import {
   type MonthlyTripsStepInput,
   type VehicleDetailsStepInput,
 } from "../schemas/listingStepSchemas";
+import { mileageDefaults, toMileageRequest } from "../schemas/mileageSchema";
 import { useListingActions } from "./useListingActions";
 
 /** Step "Your goals" (optional). */
@@ -75,6 +76,8 @@ export function useAvailabilityStep(onSaved: () => void) {
       maxTripDays: saved?.availability?.maxTripDays ?? 30,
       price: saved?.dailyPrice ? String(saved.dailyPrice.amount) : "",
       currency: saved?.dailyPrice?.currency ?? "EUR",
+      // A car whose availability isn't saved yet starts with a suggested allowance (extra mileage v1).
+      ...mileageDefaults(saved?.availability ? saved.rentalTerms : null),
     },
   });
   return {
@@ -87,12 +90,14 @@ export function useAvailabilityStep(onSaved: () => void) {
           maxTripDays: values.maxTripDays,
           dailyPrice: { amount: Number(values.price), currency: values.currency },
           bookingMode: values.bookingMode,
+          mileage: toMileageRequest(values, values.currency),
         });
         onSaved();
       } catch (error) {
         applyServerErrors(form, error);
       }
     }),
+    currency: useWatch({ control: form.control, name: "currency" }),
     busy: actions.busy,
     error: actions.error,
   };

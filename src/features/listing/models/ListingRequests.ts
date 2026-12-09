@@ -37,6 +37,14 @@ export type SetAvailabilityRequest = {
   maxTripDays: number;
   dailyPrice: Money;
   bookingMode: BookingMode;
+  /** Extra mileage v1: the allowance and the fee per extra km; left out, the car keeps what it has. */
+  mileage?: ChangeMileageRequest;
+};
+
+/** Backend `ChangeMileageRequest` (extra mileage v1): `dailyMileageLimit: null` for unlimited, then no fee. */
+export type ChangeMileageRequest = {
+  dailyMileageLimit: number | null;
+  extraKmFee: Money | null;
 };
 
 /** Backend `DescribeVehicleRequest`. */

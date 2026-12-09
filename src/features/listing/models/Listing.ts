@@ -60,6 +60,8 @@ export type Listing = {
     minAge: number;
     minLicenseYears: number;
     dailyMileageLimit: number | null;
+    /** Extra mileage v1: what renters pay per km over the allowance; null with unlimited kilometres. */
+    extraKmFee: Money | null;
     smokingAllowed: boolean;
     petsAllowed: boolean;
   };
