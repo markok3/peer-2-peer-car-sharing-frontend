@@ -36,9 +36,11 @@ export function HeroSearch() {
             )}
           />
         ))}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-secondary via-secondary/50 to-secondary/10" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-secondary via-secondary/55 to-secondary/40 sm:via-secondary/50 sm:to-secondary/10" />
         <div className="flex flex-col gap-3 p-6 pb-18 text-secondary-foreground sm:p-10 sm:pb-20">
-          <p className="text-label text-pink-200">{siteConfig.tagline}</p>
+          <p className="w-fit rounded-full bg-secondary/60 px-3 py-1 text-label text-pink-100 backdrop-blur-sm">
+            {siteConfig.tagline}
+          </p>
           <h1 aria-live="polite" className="max-w-2xl text-h1 md:text-display">
             {slide.headline}
           </h1>
@@ -57,7 +59,7 @@ export function HeroSearch() {
                     key={item.value}
                     value={item.value}
                     className={cn(
-                      "flex-none px-3 text-body text-secondary-foreground/70 after:bg-secondary-foreground",
+                      "flex-none px-2 text-body text-secondary-foreground/70 sm:px-3 after:bg-secondary-foreground",
                       "hover:text-secondary-foreground data-[state=active]:text-secondary-foreground",
                       "dark:text-secondary-foreground/70 dark:hover:text-secondary-foreground dark:data-[state=active]:text-secondary-foreground",
                     )}

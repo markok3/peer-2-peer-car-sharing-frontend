@@ -51,7 +51,7 @@ export function SearchBar({ variant = "hero", defaultLocation, className }: Sear
             placeholder="City, airport, address or hotel"
             className={cn(
               "h-auto w-full min-w-0 rounded-none border-0 bg-transparent p-0 shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent",
-              compact ? "text-body-sm md:text-body-sm" : "text-body md:text-body",
+              compact ? "text-body md:text-body-sm" : "text-body md:text-body",
             )}
           />
         </span>
