@@ -25,9 +25,8 @@ export function DeliverySettings({ listingId }: { listingId: string }) {
       <header className="flex flex-col gap-2">
         <h1 className="text-h2">Delivery</h1>
         <p className="text-muted-foreground">
-          {settings.data ? `${settings.data.carName}: ` : ""}
-          bring the car to renters and pick it up again, for a fee you set. The car still shows at its own spot on the
-          map; delivery is an extra option at checkout.
+          {settings.data ? `${settings.data.carName}: bring` : "Bring"} the car to renters and pick it up again, for a
+          fee you set. The car still shows at its own spot on the map; delivery is an extra option at checkout.
         </p>
       </header>
       {settings.error && (
