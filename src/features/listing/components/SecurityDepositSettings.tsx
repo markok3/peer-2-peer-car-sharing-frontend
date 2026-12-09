@@ -40,8 +40,7 @@ export function SecurityDepositSettings({ listingId }: { listingId: string }) {
       <header className="flex flex-col gap-2">
         <h1 className="text-h2">Security deposit</h1>
         <p className="text-muted-foreground">
-          {settings.listing ? `${listingTitle(settings.listing)}: ` : ""}
-          ask renters to hold an amount on their card during the trip, so a damage claim is covered.
+          {settings.listing ? `${listingTitle(settings.listing)}: ask` : "Ask"} renters to hold an amount on their card during the trip, so a damage claim is covered.
         </p>
       </header>
       {settings.error && (
