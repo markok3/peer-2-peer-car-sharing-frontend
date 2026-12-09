@@ -4,18 +4,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { cn } from "@/lib/utils";
 import type { StatTile } from "../models/DashboardViews";
 
-/** A row of headline numbers (four on large screens, two on tablets, one on phones). */
+/** A row of headline numbers (four on large screens, two on tablets and phones, smaller on phones). */
 export function StatTiles({ tiles }: { tiles: StatTile[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       {tiles.map((tile) => {
         const card = (
-          <Card className={cn("h-full gap-2", tile.href && "transition-colors hover:bg-accent/40")}>
-            <CardHeader>
+          <Card className={cn("h-full gap-1.5 py-4 sm:gap-2 sm:py-6", tile.href && "transition-colors hover:bg-accent/40")}>
+            <CardHeader className="px-4 sm:px-6">
               <CardDescription>{tile.label}</CardDescription>
-              <CardTitle className="text-h3 tabular-nums">{tile.value}</CardTitle>
+              <CardTitle className="text-h4 tabular-nums sm:text-h3">{tile.value}</CardTitle>
             </CardHeader>
-            <CardContent className="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <CardContent className="flex items-center gap-1.5 px-4 text-sm text-muted-foreground sm:px-6">
               {tile.trend === "up" && <TrendingUp className="size-4 shrink-0 text-success" aria-hidden />}
               {tile.trend === "down" && <TrendingDown className="size-4 shrink-0 text-destructive" aria-hidden />}
               <span>{tile.hint}</span>

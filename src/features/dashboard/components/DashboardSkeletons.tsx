@@ -3,15 +3,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function TilesSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       {Array.from({ length: 4 }, (_, index) => (
-        <Card key={index} className="gap-2">
-          <CardHeader className="gap-2">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-8 w-24" />
+        <Card key={index} className="gap-1.5 py-4 sm:gap-2 sm:py-6">
+          <CardHeader className="gap-2 px-4 sm:px-6">
+            <Skeleton className="h-4 w-28 max-w-full" />
+            <Skeleton className="h-7 w-24 sm:h-8" />
           </CardHeader>
-          <CardContent>
-            <Skeleton className="h-4 w-40" />
+          <CardContent className="px-4 sm:px-6">
+            <Skeleton className="h-4 w-40 max-w-full" />
           </CardContent>
         </Card>
       ))}
