@@ -7,6 +7,11 @@ type RequestOptions = {
   /** Keycloak access token of the logged-in renter or host. Omit for public endpoints (search). */
   accessToken?: string;
   signal?: AbortSignal;
+  /**
+   * Server code only: the browser's X-Forwarded-For as the Ingress gave it, passed on so the gateway's rate limits count
+   * the visitor, not this server (every visitor would share one bucket otherwise).
+   */
+  forwardedFor?: string;
 };
 
 /**
@@ -22,6 +27,9 @@ export async function httpClient<T>(path: string, options: RequestOptions = {}):
   }
   if (options.accessToken) {
     headers.Authorization = `Bearer ${options.accessToken}`;
+  }
+  if (options.forwardedFor) {
+    headers["X-Forwarded-For"] = options.forwardedFor;
   }
 
   let response: Response;
