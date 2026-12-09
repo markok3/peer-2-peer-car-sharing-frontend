@@ -50,8 +50,8 @@ there.
 
 ## Container image (Kubernetes)
 
-`Dockerfile` builds the standalone Next.js server for the backend's Kubernetes setup (`deploy/k8s/frontend`, see
-`../peer-2-peer-car-sharing/deploy/k8s/README.md`). There an Ingress puts everything on one address: `/api/v1` and
+`Dockerfile` builds the standalone Next.js server for the Kubernetes setup, which lives in its own repository
+(`../peer-2-peer-car-sharing-gitops`: chart `charts/frontend`, see its README; Argo CD deploys from it). There an Ingress puts everything on one address: `/api/v1` and
 `/ws` go to the gateway, `/auth` to Keycloak, the rest (pages and this app's `/api/auth`) here. So the browser calls
 the API on its own origin (`NEXT_PUBLIC_API_BASE_URL=/api`) and this server calls the gateway directly
 (`API_INTERNAL_BASE_URL=http://gateway:8080/api`); no CORS.
