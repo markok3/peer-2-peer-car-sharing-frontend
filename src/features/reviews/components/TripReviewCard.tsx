@@ -22,6 +22,8 @@ type TripReviewCardProps = {
   side: "renter" | "host";
   /** The trip's booking status: reviews exist only for a completed trip. */
   tripStatus: string | undefined;
+  /** The trip's return day (yyyy-MM-dd): a trip that just ended gets its reviews a moment later. */
+  tripEndDate?: string;
 };
 
 /**
@@ -29,8 +31,8 @@ type TripReviewCardProps = {
  * neither side reads the other's review until both have written theirs or the 14-day period ends; until then each
  * may change their own. Afterwards both show here, and the host may reply once under the renter's review.
  */
-export function TripReviewCard({ bookingId, side, tripStatus }: TripReviewCardProps) {
-  const view = useTripReview(bookingId, tripStatus);
+export function TripReviewCard({ bookingId, side, tripStatus, tripEndDate }: TripReviewCardProps) {
+  const view = useTripReview(bookingId, tripStatus, tripEndDate);
   if (!view.shown) return null;
 
   if (!view.review) {
