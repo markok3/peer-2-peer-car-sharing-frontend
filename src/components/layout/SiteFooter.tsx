@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Globe } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { searchPathFor, serviceArea } from "@/config/serviceArea";
 import { siteConfig } from "@/config/site";
 import { BrandLogo } from "./BrandLogo";
 
@@ -8,18 +9,18 @@ const columns = [
   {
     title: siteConfig.name,
     links: [
-      { label: "About", href: "#" },
-      { label: "Team", href: "#" },
-      { label: "Policies", href: "#" },
-      { label: "Careers", href: "#" },
-      { label: "Press", href: "#" },
+      { label: "About", href: "/about" },
+      { label: "Team", href: "/team" },
+      { label: "Policies", href: "/policies" },
+      { label: "Careers", href: "/careers" },
+      { label: "Press", href: "/press" },
     ],
   },
   {
     title: "Explore",
     links: [
       { label: "Book a car", href: "/search" },
-      { label: "Trust & safety", href: "#" },
+      { label: "Trust & safety", href: "/trust-and-safety" },
       { label: "Get help", href: "/help" },
       { label: "How it works", href: "/how-it-works" },
     ],
@@ -28,18 +29,19 @@ const columns = [
     title: "Hosting",
     links: [
       { label: "List your car", href: "/list-your-car" },
-      { label: "Calculator", href: "#" },
-      { label: "Host tools", href: "#" },
-      { label: "Insurance & protection", href: "#" },
+      { label: "Calculator", href: "/earnings-calculator" },
+      { label: "Host tools", href: "/host-tools" },
+      { label: "Insurance & protection", href: "/insurance-and-protection" },
     ],
   },
   {
     title: "Locations",
     links: [
-      { label: "North Macedonia", href: "#" },
-      { label: "Serbia", href: "#" },
-      { label: "Bulgaria", href: "#" },
-      { label: "Greece", href: "#" },
+      ...serviceArea.cities
+        .filter((city) => city.featured)
+        .slice(0, 4)
+        .map((city) => ({ label: city.name, href: searchPathFor(city.name) })),
+      { label: `All of ${serviceArea.country}`, href: "/locations" },
     ],
   },
 ];
@@ -72,13 +74,13 @@ export function SiteFooter() {
         </div>
         <Separator className="my-8" />
         <div className="flex flex-col gap-3 text-body-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 {siteConfig.name}. Placeholder content.</p>
+          <p>© 2026 {siteConfig.name}. Car sharing in {serviceArea.country}.</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="flex items-center gap-1.5">
               <Globe className="size-4" /> English (EUR)
             </span>
-            <Link href="#" className="hover:text-foreground">Terms</Link>
-            <Link href="#" className="hover:text-foreground">Privacy</Link>
+            <Link href="/terms" className="hover:text-foreground">Terms</Link>
+            <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
           </div>
         </div>
       </div>
