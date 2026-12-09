@@ -82,13 +82,16 @@ export function dayBar(calendar: HostCalendar, day: string): CalendarDayBar | nu
   }
 }
 
-/** Bar colours: the booking status colours (`BookingStatusBadge`), blocked days in neutral. */
+/**
+ * Bar colours: the booking status colours (`BookingStatusBadge`), blocked days in neutral. On phones the bar is a thin
+ * line without the name, where the soft fills nearly vanish on a white day, so there it takes the status's solid colour.
+ */
 export const calendarBarToneClassNames: Record<CalendarBarTone, string> = {
-  pending: "bg-warning-soft text-warning-soft-foreground",
-  booked: "bg-info-soft text-info-soft-foreground",
-  inProgress: "bg-primary-soft text-primary-soft-foreground",
-  completed: "bg-success-soft text-success-soft-foreground",
-  blocked: "bg-neutral-soft text-neutral-soft-foreground",
+  pending: "bg-warning-soft text-warning-soft-foreground max-sm:bg-warning",
+  booked: "bg-info-soft text-info-soft-foreground max-sm:bg-info",
+  inProgress: "bg-primary-soft text-primary-soft-foreground max-sm:bg-primary",
+  completed: "bg-success-soft text-success-soft-foreground max-sm:bg-success",
+  blocked: "bg-neutral-soft text-neutral-soft-foreground max-sm:bg-muted-foreground/50",
 };
 
 export const isoDay = (date: Date) => format(date, "yyyy-MM-dd");
