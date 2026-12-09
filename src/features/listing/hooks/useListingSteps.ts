@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isApiError } from "@/lib/api/apiResult";
 import { applyServerErrors } from "@/lib/forms/applyServerErrors";
 import { useImageUpload, type UploadedImage } from "@/features/media";
 import {
@@ -128,6 +129,10 @@ export function useVehicleDetailsStep(onSaved: () => void) {
   };
 }
 
+/** How often, and how long apart, adding photos to a live listing is tried while Listing hears they are processed. */
+const LIVE_PHOTO_ATTEMPTS = 6;
+const LIVE_PHOTO_RETRY_MS = 1500;
+
 export type PhotoTile = { imageId: string; url: string | null; processing: boolean };
 
 /**
@@ -167,7 +172,24 @@ export function useCarPhotosStep() {
     setRejected(uploaded.filter((image) => image.status === "REJECTED").map((image) => image.rejectionReason ?? ""));
     const ready = uploaded.filter((image) => image.status === "READY").map((image) => image.id);
     if (ready.length) {
-      await actions.savePhotos([...ids, ...ready].slice(0, 20));
+      await savePhotosOnceKnown([...ids, ...ready].slice(0, 20));
+    }
+  }
+
+  /**
+   * Media says the photos are ready, but Listing hears it a moment later (Media's event travels through Kafka). A
+   * listing in progress keeps them as processing meanwhile; a live one only shows processed photos and refuses them
+   * (422) until the event arrived, so that save is tried again for a few seconds.
+   */
+  async function savePhotosOnceKnown(photoIds: string[]) {
+    const live = actions.listing !== null && actions.listing.status !== "IN_PROGRESS";
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await actions.savePhotos(photoIds);
+      } catch (error) {
+        if (!live || attempt >= LIVE_PHOTO_ATTEMPTS || !isApiError(error) || error.status !== 422) throw error;
+        await new Promise((resolve) => setTimeout(resolve, LIVE_PHOTO_RETRY_MS));
+      }
     }
   }
 
