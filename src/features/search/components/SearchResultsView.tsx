@@ -32,7 +32,9 @@ export function SearchResultsView() {
         <section aria-labelledby="results-heading" aria-busy={search.loading} className="px-4 py-6 sm:px-6 lg:px-8">
           <div className="mb-6 flex flex-col gap-1">
             <h1 id="results-heading" className="text-h4">
-              {search.firstLoad
+              {search.error
+                ? "Search results"
+                : search.firstLoad
                 ? "Finding cars…"
                 : `${results.length} ${results.length === 1 ? "car" : "cars"} available in this area`}
             </h1>
@@ -93,10 +95,13 @@ export function SearchResultsView() {
           )}
         </section>
 
+        {/* Below lg the list view keeps the map laid out but invisible: a hidden (display: none) map never settles,
+            so it never reported its area and the list stayed on skeletons. */}
         <aside
           className={cn(
-            "lg:sticky lg:top-[125px] lg:block lg:h-[calc(100dvh-125px)]",
-            mobileView === "map" ? "fixed inset-x-0 top-[180px] bottom-0 z-20 md:top-[125px]" : "hidden",
+            "fixed inset-x-0 top-[180px] bottom-0 md:top-[125px]",
+            "lg:pointer-events-auto lg:visible lg:sticky lg:inset-x-auto lg:top-[125px] lg:bottom-auto lg:z-auto lg:block lg:h-[calc(100dvh-125px)]",
+            mobileView === "map" ? "z-20" : "pointer-events-none invisible -z-10",
           )}
         >
           <ResultsMap search={search} />
