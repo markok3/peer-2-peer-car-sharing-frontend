@@ -313,7 +313,7 @@ function ItemCard({
                 type="file"
                 multiple
                 accept="image/jpeg,image/png,image/webp"
-                className="sr-only"
+                hidden
                 tabIndex={-1}
                 aria-label={`Photos for item ${number}`}
                 onChange={(event) => {
