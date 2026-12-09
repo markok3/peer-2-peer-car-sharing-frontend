@@ -11,7 +11,7 @@ export type StatTile = {
   trend: "up" | "down" | null;
 };
 
-export type AttentionKind = "requests" | "messages" | "setup" | "payouts" | "paused-payouts" | "listing" | "paused" | "removed" | "damage";
+export type AttentionKind = "requests" | "early-return" | "messages" | "setup" | "payouts" | "paused-payouts" | "listing" | "paused" | "removed" | "damage";
 
 /** Something the host should act on, most urgent first. */
 export type AttentionItem = {
