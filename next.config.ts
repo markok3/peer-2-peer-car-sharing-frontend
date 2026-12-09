@@ -7,7 +7,9 @@ import type { NextConfig } from "next";
 const keycloakInternalUrl = (process.env.KEYCLOAK_INTERNAL_URL ?? "http://localhost:8180/auth").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // The container image (Dockerfile) builds the self-contained server: NEXT_OUTPUT=standalone. `next dev` and
+  // `next start` are unchanged.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
   // Free Unsplash car photos until listings come from the backend

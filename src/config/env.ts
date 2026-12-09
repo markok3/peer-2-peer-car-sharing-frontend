@@ -1,14 +1,31 @@
+/**
+ * Base URL of the Spring Boot API as the browser calls it: absolute (http://localhost:8080/api, the gateway in Compose)
+ * or a path on the app's own origin (/api, when an Ingress in front of both sends /api/v1 to the gateway, as in the
+ * Kubernetes setup).
+ */
+const publicApiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api";
+
+/** A path on the app's own origin made absolute in the browser (WebSockets need a ws:// or wss:// URL). */
+function onThisOrigin(url: string): string {
+  return url.startsWith("/") && typeof window !== "undefined" ? `${window.location.origin}${url}` : url;
+}
+
 /** Environment values used in the browser (NEXT_PUBLIC_*). Server-only values live in `serverEnv.ts`. */
 export const env = {
-  /** Base URL of the Spring Boot API, e.g. http://localhost:8080/api */
-  apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api",
+  /**
+   * Base URL of the Spring Boot API, e.g. http://localhost:8080/api. On the server (server components and actions)
+   * API_INTERNAL_BASE_URL wins when set: there is no origin to resolve a path against, and inside a cluster the server
+   * reaches the gateway directly (http://gateway:8080/api). Read at run time, never built into the browser's code.
+   */
+  apiBaseUrl:
+    typeof window === "undefined" ? (process.env.API_INTERNAL_BASE_URL ?? publicApiBaseUrl) : publicApiBaseUrl,
   /**
    * The API's WebSocket (STOMP) for real-time messaging, e.g. ws://localhost:8080/ws. Defaults to the API's origin with
    * ws:// or wss:// and the path /ws.
    */
   realtimeUrl:
     process.env.NEXT_PUBLIC_REALTIME_URL ??
-    (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api").replace(/^http/, "ws").replace(/\/api\/?$/, "/ws"),
+    onThisOrigin(publicApiBaseUrl).replace(/^http/, "ws").replace(/\/api\/?$/, "/ws"),
   /**
    * Google Maps JavaScript API key for the search map (browser key, restricted by HTTP referrer). Without it the
    * map shows a note and search still works around the searched place.
