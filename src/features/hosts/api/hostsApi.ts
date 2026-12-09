@@ -7,9 +7,17 @@ import type { EmailPreferences } from "@/models/EmailPreferences";
 import type { HostAccount } from "../models/HostAccount";
 import type { SmsPreferences } from "../models/SmsPreferences";
 
-/** The logged-in host's own account (`/v1/hosts/me`), backend module `hosts`. */
+/**
+ * The logged-in host's own account (`/v1/hosts/me`), backend module `hosts`. The login is linked to its account at
+ * sign-in (`linkLogin`); when that failed (the API was briefly unavailable) there is no account yet, so it is linked
+ * now: `PUT /v1/hosts/me` opens it, and is safe to repeat.
+ */
 export async function getMyHostAccount() {
-  return callApi<HostAccount>("/v1/hosts/me");
+  const result = await callApi<HostAccount>("/v1/hosts/me");
+  if (!result.ok && result.error.status === 404) {
+    return callApi<HostAccount>("/v1/hosts/me", { method: "PUT" });
+  }
+  return result;
 }
 
 /** Sets the profile photo, then renews it in the session so the header and sidebar show it at once. */
