@@ -1,3 +1,4 @@
+import { formatMoney } from "@/lib/format";
 import { featureGroups } from "../data/featureGroups";
 import type { CarDetails, CarDetailsPhoto } from "./CarDetails";
 import {
@@ -85,6 +86,20 @@ export function toCarDetails(listing: PublicListing): CarDetails {
               ]
             : []),
           {
+            kind: "mileage" as const,
+            allowed: true,
+            title:
+              terms.dailyMileageLimit === null
+                ? "Unlimited kilometres"
+                : `${terms.dailyMileageLimit.toLocaleString("en-GB")} km a day included`,
+            description:
+              terms.dailyMileageLimit === null
+                ? "Drive as far as you like: no charge per kilometre."
+                : terms.extraKmFee
+                  ? `Each extra km costs ${formatMoney(terms.extraKmFee.amount, terms.extraKmFee.currency)}, charged to your card after the trip from the odometer readings.`
+                  : "Extra kilometres are charged after the trip from the odometer readings.",
+          },
+          {
             kind: "smoking" as const,
             allowed: terms.smokingAllowed,
             title: terms.smokingAllowed ? "Smoking allowed" : "No smoking",
@@ -115,6 +130,7 @@ export function toCarDetails(listing: PublicListing): CarDetails {
             advanceNoticeLabel: advanceNoticeLabels[availability.advanceNotice],
             city,
             dailyMileageLimit: terms?.dailyMileageLimit ?? null,
+            extraKmFee: terms?.dailyMileageLimit ? (terms.extraKmFee ?? null) : null,
             securityDeposit: listing.securityDeposit ?? null,
             delivery: {
               near: location ? { latitude: location.latitude, longitude: location.longitude } : null,

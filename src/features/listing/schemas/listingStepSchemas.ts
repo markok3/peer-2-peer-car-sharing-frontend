@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mileageFields, refineMileage } from "./mileageSchema";
 
 // Validation of the listing steps of "List your car" (React Hook Form + zod). The backend checks the same rules
 // again; these give the host a message under each field before anything is sent.
@@ -83,11 +84,13 @@ export const availabilityStepSchema = z
       .min(1, "Enter the daily price.")
       .refine((value) => Number(value) > 0, { message: "The price must be more than 0." }),
     currency: z.string().length(3),
+    ...mileageFields,
   })
   .refine((values) => values.maxTripDays >= values.minTripDays, {
     path: ["maxTripDays"],
     message: "Must be at least the shortest trip.",
-  });
+  })
+  .superRefine(refineMileage);
 export type AvailabilityStepInput = z.input<typeof availabilityStepSchema>;
 
 /** Step "Vehicle details". */

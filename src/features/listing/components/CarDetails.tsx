@@ -8,6 +8,7 @@ import {
   CircleCheck,
   DoorOpen,
   Fuel,
+  Gauge,
   IdCard,
   MapPin,
   PawPrint,
@@ -240,6 +241,7 @@ const ruleIcons: Record<CarRuleKind, { allowed: LucideIcon; notAllowed: LucideIc
   license: { allowed: IdCard, notAllowed: IdCard },
   smoking: { allowed: Cigarette, notAllowed: Ban },
   pets: { allowed: PawPrint, notAllowed: Ban },
+  mileage: { allowed: Gauge, notAllowed: Gauge },
 };
 
 /**
@@ -304,7 +306,7 @@ function CarDelivery({ delivery }: { delivery: CarDetailsModel["delivery"] }) {
   );
 }
 
-/** Turo's "Rules of the road": the host's terms for drivers, smoking and pets. */
+/** Turo's "Rules of the road": the host's terms for drivers, distance, smoking and pets. */
 function CarRules({ rules }: { rules: CarDetailsModel["rules"] }) {
   return (
     <CarSection title="Rules of the road">

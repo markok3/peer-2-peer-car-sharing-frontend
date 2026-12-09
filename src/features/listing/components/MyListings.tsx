@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Car, CircleAlert, LifeBuoy, Pause, Play, Plus, ShieldAlert, ShieldCheck, Truck } from "lucide-react";
+import { CalendarDays, Car, CircleAlert, Gauge, LifeBuoy, Pause, Play, Plus, ShieldAlert, ShieldCheck, Truck } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -139,6 +139,14 @@ export function MyListings() {
                       <Link href={`/host/vehicles/${listing.id}/deposit`}>
                         <ShieldCheck />
                         Deposit
+                      </Link>
+                    </Button>
+                  )}
+                  {listing.status !== "IN_PROGRESS" && listing.status !== "DELISTED" && listing.status !== "REMOVED" && (
+                    <Button asChild variant="outline">
+                      <Link href={`/host/vehicles/${listing.id}/mileage`}>
+                        <Gauge />
+                        Kilometres
                       </Link>
                     </Button>
                   )}
