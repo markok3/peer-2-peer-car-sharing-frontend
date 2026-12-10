@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/markok3/peer-2-peer-car-sharing-frontend/compare/frontend-v1.2.0...frontend-v1.2.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **booking:** keep the Delist warning's title short enough to show whole ([dd448cf](https://github.com/markok3/peer-2-peer-car-sharing-frontend/commit/dd448cf6a7380a47c603242e5cb870a000a697f4))
+
 ## [1.2.0](https://github.com/markok3/peer-2-peer-car-sharing-frontend/compare/frontend-v1.1.0...frontend-v1.2.0) (2026-12-10)
 
 
