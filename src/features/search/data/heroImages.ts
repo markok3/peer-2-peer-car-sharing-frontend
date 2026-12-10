@@ -12,7 +12,7 @@ export type HeroSlide = {
 export const heroSlides: Record<CollectionCategory, HeroSlide> = {
   all: {
     image: unsplash("1537041373298-55dbb337e651"),
-    headline: "Skip the rental counter. Drive a car from a local host.",
+    headline: "Your next car is parked just around the corner.",
   },
   suv: {
     image: unsplash("1597858520171-563a8e8b9925"),
