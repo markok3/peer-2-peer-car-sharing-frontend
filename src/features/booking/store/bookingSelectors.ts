@@ -79,3 +79,18 @@ export const makeSelectOverlappingRequests = () =>
         )
       : [],
   );
+
+/**
+ * A host's car before it is delisted (car removal v1): how many of its trips are confirmed and not started (they get
+ * cancelled as the host's cancellations) and under way (the car can't be delisted then). Null until the host's trips
+ * are loaded.
+ */
+export const makeSelectCarTripCounts = () =>
+  createSelector([myTrips, (_state: RootState, listingId: string) => listingId], (trips, listingId) => {
+    if (!trips) return null;
+    const ofCar = trips.filter((trip) => trip.listingId === listingId);
+    return {
+      upcoming: ofCar.filter((trip) => trip.status === "CONFIRMED").length,
+      underWay: ofCar.filter((trip) => trip.status === "IN_PROGRESS").length,
+    };
+  });
