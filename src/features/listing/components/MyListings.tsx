@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { CalendarDays, Car, CircleAlert, Gauge, LifeBuoy, Pause, Play, Plus, ShieldAlert, ShieldCheck, Truck } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -13,8 +14,11 @@ import { DelistCarDialog } from "./DelistCarDialog";
 import { ListingStatusBadge } from "./ListingStatusBadge";
 import { MyListingsSkeleton } from "./MyListingsSkeleton";
 
-/** "My cars": every listing of the host with its status; resume a setup, pause, delist a listed car or list it again. */
-export function MyListings() {
+/**
+ * "My cars": every listing of the host with its status; resume a setup, pause, delist a listed car or list it again.
+ * `delistWarning` is a slot for the page: what delisting a car does to its trips (the booking feature's counts).
+ */
+export function MyListings({ delistWarning }: { delistWarning?: (listingId: string) => ReactNode } = {}) {
   const { listings, busy, error, pause, resume, relist } = useMyListings();
 
   const header = (
@@ -194,7 +198,11 @@ export function MyListings() {
                     </Button>
                   )}
                   {(listing.status === "ACTIVE" || listing.status === "PAUSED") && (
-                    <DelistCarDialog listingId={listing.id} carName={listingTitle(listing)} />
+                    <DelistCarDialog
+                      listingId={listing.id}
+                      carName={listingTitle(listing)}
+                      warning={delistWarning?.(listing.id)}
+                    />
                   )}
                 </CardFooter>
               </Card>
