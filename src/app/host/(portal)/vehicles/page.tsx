@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { MyListings } from "@/features/listing";
+import { MyCarsContent } from "./_components/MyCarsContent";
 
 export const metadata: Metadata = {
   title: "My cars",
 };
 
 export default function HostVehiclesPage() {
-  return <MyListings />;
+  return <MyCarsContent />;
 }
