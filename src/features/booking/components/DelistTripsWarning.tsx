@@ -40,10 +40,11 @@ export function DelistTripsWarning({ listingId }: { listingId: string }) {
     return (
       <Alert variant="warning">
         <CalendarX />
-        <AlertTitle>
-          This will cancel {trips(counts.upcoming)} and count as {cancellations(counts.upcoming)}
-        </AlertTitle>
-        <AlertDescription>The renters get everything back and we email them right away.</AlertDescription>
+        <AlertTitle>This will cancel {trips(counts.upcoming)}</AlertTitle>
+        <AlertDescription>
+          {counts.upcoming === 1 ? "It counts" : "They count"} as {cancellations(counts.upcoming)}. The renters get
+          everything back and we email them right away.
+        </AlertDescription>
       </Alert>
     );
   }
