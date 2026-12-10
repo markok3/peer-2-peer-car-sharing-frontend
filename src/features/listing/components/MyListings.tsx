@@ -9,10 +9,11 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { useMyListings } from "../hooks/useMyListings";
 import { listingRemovalReasonLabels } from "../models/ListingEnums";
 import { listingTitle } from "../models/listingTitle";
+import { DelistCarDialog } from "./DelistCarDialog";
 import { ListingStatusBadge } from "./ListingStatusBadge";
 import { MyListingsSkeleton } from "./MyListingsSkeleton";
 
-/** "My cars": every listing of the host with its status; resume a setup, pause a listed car or list it again. */
+/** "My cars": every listing of the host with its status; resume a setup, pause, delist a listed car or list it again. */
 export function MyListings() {
   const { listings, busy, error, pause, resume, relist } = useMyListings();
 
@@ -191,6 +192,9 @@ export function MyListings() {
                     <Button asChild variant="ghost">
                       <Link href={`/host/vehicles/${listing.id}/setup`}>Edit</Link>
                     </Button>
+                  )}
+                  {(listing.status === "ACTIVE" || listing.status === "PAUSED") && (
+                    <DelistCarDialog listingId={listing.id} carName={listingTitle(listing)} />
                   )}
                 </CardFooter>
               </Card>
