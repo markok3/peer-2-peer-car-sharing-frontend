@@ -416,3 +416,20 @@ trip, let go 24 hours after the return unless the host filed a damage claim by t
 - **Claims:** `ClaimPayment` / `ClaimCharge` carry `fromDeposit` and `due`; `claimStage` and `ClaimPaymentCard` ask only
   for `due` ("Your security deposit paid X"). A host's earning of kind `DEPOSIT` shows as "Damage claim, from the
   deposit".
+
+## Commits and releases (CI/CD)
+
+Design: `../peer-2-peer-car-sharing/docs/architecture/migration-step-12-kubernetes-v7-ci-cd-release-please-and-ghcr.md`.
+
+- **Every commit message is a Conventional Commit** (`commitlint.config.mjs`, checked by `.github/workflows/ci.yml`):
+  `feat` releases a minor version, `fix` / `perf` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major; `docs`,
+  `chore`, `refactor`, `build`, `ci`, `style`, `test` release nothing. The scope is the feature when it helps
+  (`feat(support): photos in replies`). Local merge commits stay `Merge: <what>`.
+- **CI** (`ci.yml`, pull requests and pushes to `main`): commit messages, `npm run lint`, `npm run build`.
+- **Releases** (`release.yml`): release-please keeps a Release PR with the next version (`package.json`) and
+  `CHANGELOG.md` (never edit those by hand); merging it tags `frontend-v<version>`, builds the Dockerfile's image
+  `ghcr.io/markok3/carsharing-frontend:<version>` and `:<version>-<short sha>` and commits the second tag to the GitOps
+  repository (`environments/local/images.yaml`, global.imageTags.frontend), which Argo CD deploys. "Run workflow" builds
+  the current version by hand. The image's `NEXT_PUBLIC_*` build arguments come from the repository's Actions
+  variables (`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`,
+  optionally the same-day switches and `NEXT_PUBLIC_ROADSIDE_PHONE`); one not set keeps the Dockerfile's default.
