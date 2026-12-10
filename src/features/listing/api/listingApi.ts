@@ -74,6 +74,14 @@ export async function pauseListing(listingId: string) {
   return callApi<Listing>(`/v1/listings/${listingId}/pause`, { method: "POST" });
 }
 
+/**
+ * Takes the car off the platform. The backend refuses while the car is out on a trip (422) and cancels the car's
+ * upcoming trips, everything back to the renters (car removal v1).
+ */
+export async function delistListing(listingId: string) {
+  return callApi<Listing>(`/v1/listings/${listingId}/delisting`, { method: "POST" });
+}
+
 /** Delivery v1: to the renter's address within a radius, and airport handovers, with the host's fees. */
 export async function changeDelivery(listingId: string, request: ChangeDeliveryRequest) {
   return callApi<Listing>(`/v1/listings/${listingId}/delivery`, { method: "PUT", body: request });

@@ -52,6 +52,8 @@ export const acknowledgeSafety = listingThunk<Step<string>>("listing/acknowledge
 export const publish = listingThunk<string>("listing/publish", (id) => listingApi.publishListing(id));
 export const pause = listingThunk<string>("listing/pause", (id) => listingApi.pauseListing(id));
 export const resume = listingThunk<string>("listing/resume", (id) => listingApi.resumeListing(id));
+/** Kept out of the slice's shared busy/error: the delist dialog shows its own error (car removal v1). */
+export const delist = listingThunk<string>("listing/delist", (id) => listingApi.delistListing(id));
 
 export const loadMyListings = createAppAsyncThunk("listing/loadMine", async (_: void, { rejectWithValue }) => {
   try {
