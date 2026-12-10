@@ -6,6 +6,7 @@ import type { Listing } from "../models/Listing";
 import type { PublicListing } from "../models/PublicListing";
 import {
   acknowledgeSafety,
+  delist,
   loadCarDetails,
   loadHomeCollections,
   loadListing,
@@ -99,6 +100,11 @@ export const listingSlice = createSlice({
           data: null,
           error: action.payload ?? { status: 0, error: "Error", message: action.error.message ?? "Something went wrong." },
         };
+      })
+      .addCase(delist.fulfilled, (state, action) => {
+        if (!state.mine) return;
+        const index = state.mine.findIndex((listing) => listing.id === action.payload.id);
+        if (index >= 0) state.mine[index] = action.payload;
       })
       .addCase(loadMyListings.fulfilled, (state, action) => {
         state.busy = false;
