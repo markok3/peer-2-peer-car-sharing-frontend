@@ -2,7 +2,8 @@ import type { BookingDelivery } from "./Delivery";
 
 /**
  * Backend `CancellationReason`: why a confirmed booking was cancelled (the host always says why). `SAFETY_CONCERN`,
- * `LISTING_REMOVED` and `ACCOUNT_RESTRICTED` are given only by our support team (support v6).
+ * `LISTING_REMOVED` and `ACCOUNT_RESTRICTED` are given only by our support team (support v6). `CAR_DELISTED` is set by
+ * the backend when the host delisted the car (car removal v1); nobody picks it.
  */
 export type CancellationReason =
   | "CAR_UNAVAILABLE"
@@ -12,7 +13,8 @@ export type CancellationReason =
   | "OTHER"
   | "SAFETY_CONCERN"
   | "LISTING_REMOVED"
-  | "ACCOUNT_RESTRICTED";
+  | "ACCOUNT_RESTRICTED"
+  | "CAR_DELISTED";
 
 export type BookingStatus =
   | "REQUESTED"
