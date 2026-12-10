@@ -17,6 +17,7 @@ const labels: Record<CancellationReason, string> = {
   SAFETY_CONCERN: "A safety concern",
   LISTING_REMOVED: "The car was taken off the platform",
   ACCOUNT_RESTRICTED: "An account was restricted",
+  CAR_DELISTED: "The host took the car off the platform",
 };
 
 export const cancellationReasonLabel = (reason: CancellationReason) => labels[reason];
